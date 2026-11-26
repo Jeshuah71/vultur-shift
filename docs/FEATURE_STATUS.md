@@ -6,7 +6,7 @@ Acceptance is recorded only after verified criteria; evidence and limitations ar
 - [x] F03 — process-local target metadata registration accepted; allowlist/contracts, 58 regression tests and independent QA; no execution or Flagsmith authorization.
 - [x] F04 — scoped read-only compatibility reporting accepted; 76 tests, independent QA and human-reported live check; version unknown and writes/target execution untested.
 - [x] F05 — validated pure boolean generator accepted; 10-flag/1024-case hard ceilings, deterministic IDs/counts/uniqueness, 91 tests and independent QA.
-- [ ] F06
+- [x] F06 — pure Boolean graph builder accepted; one-flag directed metadata, retained-state/budget guards, 106 tests and independent QA; transitions remain possible only.
 - [ ] F07
 - [ ] F08
 - [ ] F09

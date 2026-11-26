@@ -40,3 +40,7 @@ Human-transcribed and QA-accepted target registration stores immutable reset/obs
 ## Implemented F05 policy — 2026-11-26
 
 Human-transcribed, tested and QA-accepted generator policy: maximum 10 selected flags and 1024 boolean cases, with lower per-call budgets permitted; IDs are unique positive signed-64-bit integers. Empty selection has one empty configuration. These local bounds keep planning/enumeration modest on the M1 and are not upstream Flagsmith limits. Stable numeric ordering and versioned canonical assignment fingerprints identify configurations; external context and history remain separate. Only generator-produced states are covered by current validation guarantees. Future finite-value domains may retain the assignment-pair shape; they are not implemented here.
+
+## Implemented F06 policy — 2026-11-26
+
+Human-transcribed and QA-accepted graph construction uses validated F05 plans, direct bit-flip/hash-map neighbor lookup and immutable adjacency. Hard bounds derive from F05: 1024 retained nodes and 10240 directed edges, with lower per-call budgets supported. Actual subset edges are counted before allocation. Retained-ID subsetting omits absent neighbors without implementing constraints. All transitions are possible only; execution, observed coverage, safe paths and broader value domains remain separate future work.

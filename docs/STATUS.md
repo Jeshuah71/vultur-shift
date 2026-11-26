@@ -1,5 +1,5 @@
 # Current status
-F01–F05 accepted within the documented local scopes. F06–F40 remain unaccepted. Prior learning sandbox: Docker self-hosted Flagsmith, Python SDK boolean and integer remote config reads, Management API GET projects HTTP 200. Agent harness instructions, custom skill, Docs MCP and QA delegation validated for both agents; Codex audit and blocking hook validated. Claude hook configuration and shared log observed, exact source/blocking not independently verified. Backend regression tests and human-reported live F01/F02/F04 evidence are recorded below.
+F01–F06 accepted within the documented local scopes. F07–F40 remain unaccepted. Prior learning sandbox: Docker self-hosted Flagsmith, Python SDK boolean and integer remote config reads, Management API GET projects HTTP 200. Agent harness instructions, custom skill, Docs MCP and QA delegation validated for both agents; Codex audit and blocking hook validated. Claude hook configuration and shared log observed, exact source/blocking not independently verified. Backend regression tests and human-reported live F01/F02/F04 evidence are recorded below.
 
 ## Repository migration — 2026-11-25
 
@@ -23,7 +23,7 @@ Existing work preserved: AGENTS.md was already modified; README.md, docs/ and .e
 
 The stack and modular monolith are approved. F03 registration declarations are implemented and validated: an allowlisted target origin, a POST reset path and a GET observation path. These are metadata contracts only; the Bank Sandbox execution/request-response protocols and actual reset/observation endpoints remain unimplemented or unverified. Safety/recovery execution contracts, remaining feature routes, exact dependency versions and broader resource budgets remain proposed or undefined. Dependency version locking and final license selection remain tasks before the public release; MIT is proposed, not selected. Official hackathon rules/deadline still need verification.
 
-Current next task, when requested: F06 State Graph through Guided Implementation, consuming validated F05 generator output. No F06–F08 implementation is included in the completed F05 work. External contracts require official sources; live credentials, environments and infrastructure changes require separate authorization. All 40 features remain targets.
+Current next task, when requested: F07 Pairwise Generator through Guided Implementation, with independent feasible-pair coverage verification. No F07/F08 engine, BFS or transition execution is included in completed F06 work. External contracts require official sources; live credentials, environments and infrastructure changes require separate authorization. All 40 features remain targets.
 
 ## Independent custom QA review
 
@@ -261,3 +261,27 @@ Contract: tuple of unique positive signed-64-bit numeric IDs; stable numeric ord
 QA's nonblocking caveat is documented in ALGORITHMS.md: ConfigurationState's annotations do not validate arbitrary direct construction; current generator outputs are canonical immutable tuples. The class is an internal typed value object, not a validation/security boundary. Future graph code must consume validated generator outputs or validate external states. IDs identify assignments only; context, application history and passing-test evidence remain separate.
 
 Application source was manually transcribed by the human and reviewed by the agent; the agent added tests/documentation only. No credentials accessed, dependencies installed, Flagsmith/target calls made, flags changed, commits created or pushes performed. Existing unrelated TestClient warning remains non-failing. F06 is the next feature only when requested; no F06/F07/F08 code implemented in this task.
+
+## F06 checkpoint — graph representations reviewed
+
+Inspected the human's saved app/graph_models.py. Full existing suite: 91 tests passed; Ruff passed. Additional in-process checks of the saved models verified two nodes/two directed edges, distinct reverse-edge IDs and immutable possible-only transition status. No builder or F06 acceptance claimed yet. The graph models are internal outputs, not validation boundaries for arbitrary external input; the builder must validate plans and provide read-only mappings.
+
+Next human source section: app/state_graph.py, reusing F05 plans and identifiers, with direct integer-neighbor lookup, optional explicit retained-state subset, preflight node/edge budgets and immutable adjacency lists. Intended hard graph bounds derive from F05: 1024 nodes and 10240 directed edges. Excluded neighbor support is graph subsetting, not implementation of the F08 constraint engine. No application code edited by the agent, external requests, flag mutations, dependency installation, commit or push.
+
+## F06 checkpoint — builder regression results
+
+Inspected the human's saved graph_models.py and state_graph.py. Added 15 methods in tests/test_state_graph.py. Full suite: `.venv/bin/python -B -m unittest discover -s tests -q` -> 106 passed; `.venv/bin/python -B -m ruff check --no-cache app tests` -> passed after shortening one generated test line. Existing unrelated TestClient deprecation warning remains non-failing.
+
+Verified required hypercube counts for 1/2/3/6 flags and maximum 10 flags; F05 ID reuse; Hamming distance one and changed-flag/previous/new metadata; reverse edges; endpoint integrity; no duplicates/self-loops; stable node/adjacency ordering; exclusions against an independent small pairwise test oracle; disconnected, empty and zero-flag spaces; hard/lower budgets and pre-allocation rejection; altered-plan revalidation; read-only generated graph maps/tuples and possible-only edge status; collision rejection. No application source modified by the agent or external service accessed.
+
+F06 uses only standard-library components and F05. No graph API endpoint, execution, BFS, F07 or F08 engine implemented. Retained-ID subsetting supports missing neighbors without evaluating constraints. Independent custom QA requested; F06 checkbox remains unchecked until its acceptance recommendation. No live check is needed for this pure graph criterion.
+
+## Final F06 acceptance — pure graph-building core
+
+Independent custom QA recommends acceptance of build_state_graph outputs, with no blocking algorithm, integrity or resource-limit defect. QA independently reran all 106 tests and Ruff successfully. As supplemental QA evidence (not additional persisted test methods), all 256 retained subsets of a three-flag space matched an independent pairwise Hamming-distance oracle. git diff --check passed. F06 checkbox now checked; prior pending checkpoints are superseded.
+
+The approved F06 criterion is satisfied: generated states are nodes, directed one-change transitions have metadata, and full-space counts follow 2^n nodes / n*2^n edges. F05 fingerprints are reused. Retained neighbor membership, actual edge budgets, ordering, endpoint integrity, immutability and possible-only status are verified. No API endpoint or live-service test is required or claimed for this pure core.
+
+Scope limits retained: direct graph-model constructors are internal typed objects, not arbitrary-input validation boundaries; the builder reconstructs validated F05 input. Nonempty filtering still scans bounded F05 candidates; max_nodes bounds retained storage, not candidate visits. Numerical limits are local policies, not measured RAM guarantees. IDs describe configurations, not external context or application history. Graph subsetting is not F08; edges are not executed, observed passing, proven safe or BFS-discovered paths. No F07/F08 implementation added.
+
+The human manually transcribed both application files. Agent changes were limited to regression tests and documentation. No credentials accessed, dependencies installed, external calls, flag mutations, commits or pushes performed. Existing unrelated TestClient warning remains non-failing. The human reports F05 committed/pushed; current F06 Git operations remain manual. Next feature is F07 only when requested.

@@ -10,11 +10,11 @@ From backend/ with the existing virtual environment:
 .venv/bin/python -m ruff check app tests
 ```
 
-The eleven test files contain 91 test methods and use standard-library unittest (also collectable by Pytest). All configuration values are synthetic. Adapter/route tests block real HTTP transport and use HTTPX MockTransport or in-process TestClient. No external service, credential files or real process environment is required. Live read-only F01/F02 evidence is recorded separately as human-reported verification in STATUS.md; unit success alone does not establish live connectivity.
+The twelve test files contain 106 test methods and use standard-library unittest (also collectable by Pytest). All configuration values are synthetic. Adapter/route tests block real HTTP transport and use HTTPX MockTransport or in-process TestClient. No external service, credential files or real process environment is required. Live read-only F01/F02 evidence is recorded separately as human-reported verification in STATUS.md; unit success alone does not establish live connectivity.
 
 ## F03 registration coverage
 
-The same local unittest/Ruff commands cover target contracts, registry and routes. Target route tests replace registry dependencies, reject any Flagsmith settings dependency, and block outbound HTTP. Coverage includes conflict/idempotency, in-memory isolation, short-lived two-thread duplicate registration, disallowed destinations/paths, validation-bypass rechecks, Origin/JSON guards and fixed validation error redaction. No running target, credentials or live Flagsmith required. Current full suite: 91 tests passing; see STATUS.md for review and acceptance.
+The same local unittest/Ruff commands cover target contracts, registry and routes. Target route tests replace registry dependencies, reject any Flagsmith settings dependency, and block outbound HTTP. Coverage includes conflict/idempotency, in-memory isolation, short-lived two-thread duplicate registration, disallowed destinations/paths, validation-bypass rechecks, Origin/JSON guards and fixed validation error redaction. No running target, credentials or live Flagsmith required. Current full suite: 106 tests passing; see STATUS.md for review and acceptance.
 
 ## F04 compatibility coverage
 
@@ -22,4 +22,8 @@ Compatibility model, service and route tests use only synthetic values and mocke
 
 ## F05 state generator coverage
 
-The standard-library-only core has pure regression tests for ordering/count/uniqueness, zero-to-ten flags, the empty configuration contract, invalid inputs and duplicates, caller/hard budgets, pre-generation guards, stable fingerprints across process hash seeds, laziness and immutability. Synthetic F02 feature models verify the selected-ID boundary without importing them into the algorithm. Cross-process checks disable site packages and supply a minimal synthetic environment; no credentials or external services are needed. Current full suite: 91 tests; see STATUS.md for QA and acceptance.
+The standard-library-only core has pure regression tests for ordering/count/uniqueness, zero-to-ten flags, the empty configuration contract, invalid inputs and duplicates, caller/hard budgets, pre-generation guards, stable fingerprints across process hash seeds, laziness and immutability. Synthetic F02 feature models verify the selected-ID boundary without importing them into the algorithm. Cross-process checks disable site packages and supply a minimal synthetic environment; no credentials or external services are needed. Current full suite: 106 tests; see STATUS.md for QA and acceptance.
+
+## F06 state graph coverage
+
+Pure tests cover required 1/2/3/6-flag counts plus the hard ceiling, one-flag metadata and reverse edges, F05 identifiers, deterministic adjacency, excluded neighbors checked with an independent small all-pairs oracle, zero/empty/disconnected subsets, resource guards before enumeration/edge allocation, invalid inputs and ID collisions, and immutable possible-only output. Production uses direct integer-neighbor lookup, not the test oracle's pairwise method. Current full suite: 106 tests; see STATUS.md for independent QA and acceptance.
