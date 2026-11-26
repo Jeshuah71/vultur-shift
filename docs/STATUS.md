@@ -1,5 +1,5 @@
 # Current status
-F01–F06 accepted within the documented local scopes. F07–F40 remain unaccepted. Prior learning sandbox: Docker self-hosted Flagsmith, Python SDK boolean and integer remote config reads, Management API GET projects HTTP 200. Agent harness instructions, custom skill, Docs MCP and QA delegation validated for both agents; Codex audit and blocking hook validated. Claude hook configuration and shared log observed, exact source/blocking not independently verified. Backend regression tests and human-reported live F01/F02/F04 evidence are recorded below.
+F01–F07 accepted within the documented local scopes. F08–F40 remain unaccepted. Prior learning sandbox: Docker self-hosted Flagsmith, Python SDK boolean and integer remote config reads, Management API GET projects HTTP 200. Agent harness instructions, custom skill, Docs MCP and QA delegation validated for both agents; Codex audit and blocking hook validated. Claude hook configuration and shared log observed, exact source/blocking not independently verified. Backend regression tests and human-reported live F01/F02/F04 evidence are recorded below.
 
 ## Repository migration — 2026-11-25
 
@@ -23,7 +23,7 @@ Existing work preserved: AGENTS.md was already modified; README.md, docs/ and .e
 
 The stack and modular monolith are approved. F03 registration declarations are implemented and validated: an allowlisted target origin, a POST reset path and a GET observation path. These are metadata contracts only; the Bank Sandbox execution/request-response protocols and actual reset/observation endpoints remain unimplemented or unverified. Safety/recovery execution contracts, remaining feature routes, exact dependency versions and broader resource budgets remain proposed or undefined. Dependency version locking and final license selection remain tasks before the public release; MIT is proposed, not selected. Official hackathon rules/deadline still need verification.
 
-Current next task, when requested: F07 Pairwise Generator through Guided Implementation, with independent feasible-pair coverage verification. No F07/F08 engine, BFS or transition execution is included in completed F06 work. External contracts require official sources; live credentials, environments and infrastructure changes require separate authorization. All 40 features remain targets.
+Current next task: F08 Constraint Engine through Guided Implementation. Use bounded data-only Boolean rules, reject unknown flag references, and pass feasible IDs to existing graph/pairwise services; no eval or execution. External contracts require official sources; live credentials, environments and infrastructure changes require separate authorization. All 40 features remain targets.
 
 ## Independent custom QA review
 
@@ -285,3 +285,25 @@ The approved F06 criterion is satisfied: generated states are nodes, directed on
 Scope limits retained: direct graph-model constructors are internal typed objects, not arbitrary-input validation boundaries; the builder reconstructs validated F05 input. Nonempty filtering still scans bounded F05 candidates; max_nodes bounds retained storage, not candidate visits. Numerical limits are local policies, not measured RAM guarantees. IDs describe configurations, not external context or application history. Graph subsetting is not F08; edges are not executed, observed passing, proven safe or BFS-discovered paths. No F07/F08 implementation added.
 
 The human manually transcribed both application files. Agent changes were limited to regression tests and documentation. No credentials accessed, dependencies installed, external calls, flag mutations, commits or pushes performed. Existing unrelated TestClient warning remains non-failing. The human reports F05 committed/pushed; current F06 Git operations remain manual. Next feature is F07 only when requested.
+
+## F07 checkpoint — independent pairwise coverage verifier
+
+Inspected the human's saved app/pairwise_coverage.py. Added eight methods in tests/test_pairwise_coverage.py. Full suite: 114 tests passed; Ruff passed after shortening one generated test line. Verified full Boolean pair universe 4*choose(n,2) through 10 flags, actual partial coverage/missing interactions, feasible rather than unconstrained denominator, separate exhaustive/feasible reduction baselines, no-pair percentage None, invalid or unknown IDs, early infeasible-selection/oversized-ID rejection, altered-plan revalidation and collision rejection. No application code edits or external calls by the agent.
+
+The independent verifier enumerates pairs with indexed loops and reconstructs actual selected/feasible states from F05 fingerprints. The forthcoming greedy selector will use itertools.combinations independently. For zero/one flags, the selector contract is to retain all feasible F05 configurations; pair coverage is not applicable (None). Empty feasibility explicitly reports zero candidates and no pair percentage. included_state_ids follows F06's retained-state interface without implementing F08 rules. F07 remains unchecked until the selector and QA pass.
+
+## F07 checkpoint — greedy selector tested
+
+Inspected the human's saved pairwise_generator.py. Added 12 selector regression methods. Full suite: 126 tests passed; Ruff passed after shortening four generated test lines. Tests cover full 2/3/6/10-flag feasible-pair coverage, reductions where achievable, exact deterministic tie behavior, no duplicates, F06 subset-ID compatibility, actual feasible denominators, zero/one/empty-feasibility contracts, budgets and invalid inputs. Adversarial cache tests prove independent verification rejects fabricated coverage and missing gains cannot loop or claim success.
+
+Independent custom QA requested. F07 remains unchecked until its review. No application source edited by the agent; no credentials, dependencies, network requests, configuration execution, mutations, commits or pushes. Existing unrelated TestClient warning remains non-failing. F08 starts only after F07 acceptance, using data-only rules without eval.
+
+## Final F07 acceptance — pure pairwise generator
+
+Independent custom QA recommends acceptance with no blocking correctness/budget defect. QA independently ran all 126 tests and Ruff successfully and checked all 256 feasible subsets of three flags against a separate value-projection oracle; all matched. git diff --check passed. F07 checkbox updated; earlier pending checkpoints are superseded. No live service test required or claimed.
+
+Measured deterministic examples with synthetic IDs 1..n: three flags select 4/8 states and cover 12/12 interactions; six select 7/64 and cover 60/60; ten select 9/1024 and cover 180/180. QA also confirmed two flags need 4/4 states for 4/4 interactions. These are actual local fixture results, not general optimality or performance claims.
+
+Coverage and reductions are recomputed from actual selected configurations and feasible candidates. Zero/one flags retain feasible configurations with no applicable pair percentage; empty feasibility has no suite and no applicable percentage. Greedy optimality remains unproven. An insufficient-budget error means this greedy attempt did not complete within the budget, not proof that no other suite could fit. Pair coverage is not sequence, execution or safety coverage. Bounded full F05 candidates are still scanned for filtering.
+
+Only human-transcribed application code and agent-generated tests/documentation were involved. No credentials, dependencies, external calls, flag mutations, commits or pushes. Existing unrelated TestClient warning remains non-failing. F08 remains unchecked and starts next with declarative data-only rules; no F08 engine implemented in F07.

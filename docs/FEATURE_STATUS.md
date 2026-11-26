@@ -7,7 +7,7 @@ Acceptance is recorded only after verified criteria; evidence and limitations ar
 - [x] F04 — scoped read-only compatibility reporting accepted; 76 tests, independent QA and human-reported live check; version unknown and writes/target execution untested.
 - [x] F05 — validated pure boolean generator accepted; 10-flag/1024-case hard ceilings, deterministic IDs/counts/uniqueness, 91 tests and independent QA.
 - [x] F06 — pure Boolean graph builder accepted; one-flag directed metadata, retained-state/budget guards, 106 tests and independent QA; transitions remain possible only.
-- [ ] F07
+- [x] F07 — deterministic greedy pairwise suite and independent feasible-pair verification accepted; 126 tests and QA; no global-optimum or sequence-coverage claim.
 - [ ] F08
 - [ ] F09
 - [ ] F10

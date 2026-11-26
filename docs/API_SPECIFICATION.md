@@ -63,3 +63,7 @@ Version stays {value: null, status: untested, reason: no_verified_version_contra
 ## F05/F06 pure library capabilities
 
 F05 BooleanStateSpace and F06 build_state_graph are tested pure Python library components, not HTTP routes. Graph outputs reuse state fingerprints and contain directed possible transitions with changed-flag/previous/new metadata. There is no state-generation/graph endpoint, graph visualization, transition execution or BFS path route implemented by these features. Future API adapters must preserve validation, case/node/edge limits and the distinction between possible and experimentally verified edges.
+
+## F07 pure pairwise library
+
+Pairwise selection and independent coverage verification are pure library capabilities; no HTTP endpoint is implemented. PairwiseResult contains selected F05 states, actual PairwiseCoverage metrics, algorithm label and optimality=not_proven. Reports distinguish exhaustive and feasible reduction baselines; no-pair percentage is None. Feasible subsets share the F06 ID interface. No configurations are executed and coverage does not imply passing tests or transition coverage.
