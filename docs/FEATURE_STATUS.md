@@ -8,7 +8,7 @@ Acceptance is recorded only after verified criteria; evidence and limitations ar
 - [x] F05 — validated pure boolean generator accepted; 10-flag/1024-case hard ceilings, deterministic IDs/counts/uniqueness, 91 tests and independent QA.
 - [x] F06 — pure Boolean graph builder accepted; one-flag directed metadata, retained-state/budget guards, 106 tests and independent QA; transitions remain possible only.
 - [x] F07 — deterministic greedy pairwise suite and independent feasible-pair verification accepted; 126 tests and QA; no global-optimum or sequence-coverage claim.
-- [ ] F08
+- [x] F08 — declarative Boolean constraints accepted; retained invalid-state diagnostics, feasible/impossible pair denominators, 144 tests and independent QA; no execution or safety claim.
 - [ ] F09
 - [ ] F10
 - [ ] F11

@@ -67,3 +67,7 @@ F05 BooleanStateSpace and F06 build_state_graph are tested pure Python library c
 ## F07 pure pairwise library
 
 Pairwise selection and independent coverage verification are pure library capabilities; no HTTP endpoint is implemented. PairwiseResult contains selected F05 states, actual PairwiseCoverage metrics, algorithm label and optimality=not_proven. Reports distinguish exhaustive and feasible reduction baselines; no-pair percentage is None. Feasible subsets share the F06 ID interface. No configurations are executed and coverage does not imply passing tests or transition coverage.
+
+## F08 pure constraint library
+
+ConstraintSet and ConstraintEngine are accepted library capabilities, not HTTP endpoints. Evaluations retain satisfied/violated rule IDs and invalid configurations. ConstraintResult supplies feasible IDs and feasible/impossible pair sets for existing graph/pairwise functions. Future API serialization must sort unordered pair sets and preserve the distinction between rule validity and experimentally verified safety. No Flagsmith write permission is granted.

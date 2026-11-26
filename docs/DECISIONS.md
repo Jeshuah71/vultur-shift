@@ -44,3 +44,7 @@ Human-transcribed, tested and QA-accepted generator policy: maximum 10 selected 
 ## Implemented F06 policy — 2026-11-26
 
 Human-transcribed and QA-accepted graph construction uses validated F05 plans, direct bit-flip/hash-map neighbor lookup and immutable adjacency. Hard bounds derive from F05: 1024 retained nodes and 10240 directed edges, with lower per-call budgets supported. Actual subset edges are counted before allocation. Retained-ID subsetting omits absent neighbors without implementing constraints. All transitions are possible only; execution, observed coverage, safe paths and broader value domains remain separate future work.
+
+## Implemented F08 policy — 2026-11-26
+
+Human-transcribed and independently QA-accepted Boolean constraints use bounded declarative forbidden conjunctions rather than executable expressions. Dependencies and exclusion are encoded by Boolean equivalence. Limits are 32 rules, 10 conditions per rule and existing F05 ceilings. Preserve rejected states for future controlled negative testing; use only feasible IDs when requesting constrained graph/pairwise generation. Report impossible interactions separately from the feasible coverage denominator. No API, execution authorization or experimental-safety guarantee is introduced.

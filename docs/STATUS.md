@@ -1,5 +1,5 @@
 # Current status
-F01–F07 accepted within the documented local scopes. F08–F40 remain unaccepted. Prior learning sandbox: Docker self-hosted Flagsmith, Python SDK boolean and integer remote config reads, Management API GET projects HTTP 200. Agent harness instructions, custom skill, Docs MCP and QA delegation validated for both agents; Codex audit and blocking hook validated. Claude hook configuration and shared log observed, exact source/blocking not independently verified. Backend regression tests and human-reported live F01/F02/F04 evidence are recorded below.
+F01–F08 accepted within the documented local scopes. F09–F40 remain unaccepted. Prior learning sandbox: Docker self-hosted Flagsmith, Python SDK boolean and integer remote config reads, Management API GET projects HTTP 200. Agent harness instructions, custom skill, Docs MCP and QA delegation validated for both agents; Codex audit and blocking hook validated. Claude hook configuration and shared log observed, exact source/blocking not independently verified. Backend regression tests and human-reported live F01/F02/F04 evidence are recorded below.
 
 ## Repository migration — 2026-11-25
 
@@ -23,7 +23,7 @@ Existing work preserved: AGENTS.md was already modified; README.md, docs/ and .e
 
 The stack and modular monolith are approved. F03 registration declarations are implemented and validated: an allowlisted target origin, a POST reset path and a GET observation path. These are metadata contracts only; the Bank Sandbox execution/request-response protocols and actual reset/observation endpoints remain unimplemented or unverified. Safety/recovery execution contracts, remaining feature routes, exact dependency versions and broader resource budgets remain proposed or undefined. Dependency version locking and final license selection remain tasks before the public release; MIT is proposed, not selected. Official hackathon rules/deadline still need verification.
 
-Current next task: F08 Constraint Engine through Guided Implementation. Use bounded data-only Boolean rules, reject unknown flag references, and pass feasible IDs to existing graph/pairwise services; no eval or execution. External contracts require official sources; live credentials, environments and infrastructure changes require separate authorization. All 40 features remain targets.
+Current next task: F09 Transition Generator when requested, through Guided Implementation. F08 is accepted as a pure constraint library; transition execution remains unimplemented and requires separate safety contracts. External contracts require official sources; live credentials, environments and infrastructure changes require separate authorization. All 40 features remain targets.
 
 ## Independent custom QA review
 
@@ -307,3 +307,23 @@ Measured deterministic examples with synthetic IDs 1..n: three flags select 4/8 
 Coverage and reductions are recomputed from actual selected configurations and feasible candidates. Zero/one flags retain feasible configurations with no applicable pair percentage; empty feasibility has no suite and no applicable percentage. Greedy optimality remains unproven. An insufficient-budget error means this greedy attempt did not complete within the budget, not proof that no other suite could fit. Pair coverage is not sequence, execution or safety coverage. Bounded full F05 candidates are still scanned for filtering.
 
 Only human-transcribed application code and agent-generated tests/documentation were involved. No credentials, dependencies, external calls, flag mutations, commits or pushes. Existing unrelated TestClient warning remains non-failing. F08 remains unchecked and starts next with declarative data-only rules; no F08 engine implemented in F07.
+
+## F08 checkpoint — declarative models validated
+
+Inspected the human's saved constraint_models.py. Added seven regression methods for strict flag/Boolean types, list-to-tuple normalization and nested immutability, malformed/unknown operators/expressions, repeated flags, duplicate rule IDs and order-independent duplicate definitions, 32-rule/10-condition bounds and rejection of arbitrary input iterators. Full suite: 133 tests passed; Ruff passed after shortening two generated test lines. No application source edited by the agent, external calls, credentials or dependencies involved.
+
+Rule semantics: a forbid rule is violated only when all declared flag/value conditions match. Dependency A=>B forbids A=True/B=False; mutual exclusion forbids A=True/B=True. Models validate structure only; the forthcoming engine validates references against the selected F05 plan before evaluation. No rules means unrestricted. Contradictory but well-formed rules are permitted and can yield zero feasible states. All evaluated states and satisfied/violated rule IDs will be retained for future authorized negative testing; constraint validity is not experimental safety. F08 stays unchecked pending engine, tests and independent QA.
+
+## F08 checkpoint — engine regression validation
+
+Inspected the human-transcribed constraint_engine.py. Added eleven engine test methods; full backend suite now has 144 methods across sixteen files. `.venv/bin/python -B -m unittest discover -s tests -q` passed all 144; `.venv/bin/python -B -m ruff check --no-cache app tests` passed. The existing non-failing TestClient deprecation warning remains; a deliberate malformed-model fixture also emits a non-failing Pydantic serializer warning before rejection.
+
+Verified dependency/exclusion truth tables, simultaneous rule violations, unknown references, malformed direct states, empty/contradictory constraints, deterministic rule ordering, immutable retained evaluations, resource ceilings and F06/F07 feasible-ID integration. Invalid states remain available separately; they are excluded from feasible graph/pairwise inputs. Feasible and impossible pair sets partition the unrestricted pair universe. No safe-execution claim or new endpoint. Independent QA pending; acceptance remains unchecked at this checkpoint. No application source edits, credentials, installations, live requests, mutations, commits or pushes by the agent.
+
+## F08 acceptance — 2026-11-26
+
+Independent custom QA recommends accepting the pure Boolean constraint engine with no blocking correctness/security defect. QA independently reran all 144 tests, Ruff and diff checks successfully. Supplemental oracle checks covered all 256 feasible subsets of three flags and their feasible/impossible pair denominators; all matched. These oracle checks are additional review evidence, not persisted test methods. F08 is now checked; earlier pending checkpoints are superseded. F01–F08 are accepted within their documented scopes; all remaining 32 features remain targets.
+
+ConstraintSet supports up to 32 declarative forbid rules, each with up to 10 distinct Boolean conditions, within F05's 10-flag/1024-case ceilings. Dependency and exclusion use Boolean equivalences; no executable expressions or eval. The engine validates selected flag references, returns sorted satisfied/violated rule IDs, preserves all rejected configurations, and supplies feasible IDs to F06/F07. Contradictory rules can legitimately yield no feasible states. Pair sets are immutable and unordered; sort them when serializing for deterministic presentation. Constraint-valid never means experimentally verified safe. No new HTTP API or transition execution is implemented.
+
+Human-transcribed application modules were inspected without agent edits. Agent changes are tests and shared documentation only. No credentials accessed, dependencies installed, live requests, Flagsmith mutations, commits or pushes. Optional future regression: test an explicitly altered F05 plan through the engine constructor. Next feature is F09 only when requested; no F09 code added.
