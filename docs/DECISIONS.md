@@ -36,3 +36,7 @@ F01 tests currently use unittest because it is available in Python without insta
 ## Implemented F03 scope — 2026-11-26
 
 Human-transcribed and QA-accepted target registration stores immutable reset/observation declarations in a process-local registry, one per explicitly allowed local Bank Sandbox origin. Registering an identical declaration is idempotent; conflicts are rejected. No availability probe, reset call or Flagsmith authorization is performed. This minimal scope avoids dependencies and remains separate from future execution, persistent experiment history and F29 environment-write authorization. API validation failures return fixed redacted messages rather than input-bearing details.
+
+## Implemented F05 policy — 2026-11-26
+
+Human-transcribed, tested and QA-accepted generator policy: maximum 10 selected flags and 1024 boolean cases, with lower per-call budgets permitted; IDs are unique positive signed-64-bit integers. Empty selection has one empty configuration. These local bounds keep planning/enumeration modest on the M1 and are not upstream Flagsmith limits. Stable numeric ordering and versioned canonical assignment fingerprints identify configurations; external context and history remain separate. Only generator-produced states are covered by current validation guarantees. Future finite-value domains may retain the assignment-pair shape; they are not implemented here.

@@ -1,5 +1,5 @@
 # Current status
-F01–F04 accepted within the documented local scopes. F05–F40 remain unaccepted. Prior learning sandbox: Docker self-hosted Flagsmith, Python SDK boolean and integer remote config reads, Management API GET projects HTTP 200. Agent harness instructions, custom skill, Docs MCP and QA delegation validated for both agents; Codex audit and blocking hook validated. Claude hook configuration and shared log observed, exact source/blocking not independently verified. Backend regression tests and human-reported live F01/F02/F04 evidence are recorded below.
+F01–F05 accepted within the documented local scopes. F06–F40 remain unaccepted. Prior learning sandbox: Docker self-hosted Flagsmith, Python SDK boolean and integer remote config reads, Management API GET projects HTTP 200. Agent harness instructions, custom skill, Docs MCP and QA delegation validated for both agents; Codex audit and blocking hook validated. Claude hook configuration and shared log observed, exact source/blocking not independently verified. Backend regression tests and human-reported live F01/F02/F04 evidence are recorded below.
 
 ## Repository migration — 2026-11-25
 
@@ -23,7 +23,7 @@ Existing work preserved: AGENTS.md was already modified; README.md, docs/ and .e
 
 The stack and modular monolith are approved. F03 registration declarations are implemented and validated: an allowlisted target origin, a POST reset path and a GET observation path. These are metadata contracts only; the Bank Sandbox execution/request-response protocols and actual reset/observation endpoints remain unimplemented or unverified. Safety/recovery execution contracts, remaining feature routes, exact dependency versions and broader resource budgets remain proposed or undefined. Dependency version locking and final license selection remain tasks before the public release; MIT is proposed, not selected. Official hackathon rules/deadline still need verification.
 
-Current next task: F05 State Generator through Guided Implementation. Start with pure deterministic boolean state generation and hard case-budget checks; no Flagsmith requests or mutations are needed. External contracts require official sources; live credentials, environments and infrastructure changes require separate authorization. All 40 features remain targets.
+Current next task, when requested: F06 State Graph through Guided Implementation, consuming validated F05 generator output. No F06–F08 implementation is included in the completed F05 work. External contracts require official sources; live credentials, environments and infrastructure changes require separate authorization. All 40 features remain targets.
 
 ## Independent custom QA review
 
@@ -243,3 +243,21 @@ Latest agent verification: `.venv/bin/python -B -m unittest discover -s tests -q
 F04 acceptance means truthful structured diagnostic reporting, not universal compatibility: version discovery remains untested with no verified endpoint; writes and target execution remain untested and unauthorized; unsupported status is not inferred from failed/absent read evidence. Read evidence covers the selected context and first-page discovery only. Existing HTTPX timeout/buffering limits and non-failing TestClient warning remain. F01–F03 acceptance is unchanged; F05–F40 remain unchecked.
 
 The human previously reported F01–F03 committed and pushed to the private repository. No F04 commit or push performed by the agent. Next is F05 State Generator: bounded deterministic pure algorithms with human-transcribed source, tests and independent QA at completion.
+
+## F05 checkpoint — pure state generator regression results
+
+Inspected the human's saved app/state_generator.py. Added 15 methods in tests/test_state_generator.py. Full suite: `.venv/bin/python -B -m unittest discover -s tests -q` -> 91 passed; `.venv/bin/python -B -m ruff check --no-cache app tests` -> passed. Two line-length issues in generated tests were corrected. Existing non-failing TestClient warning remains unrelated to the pure generator. No application source edits, dependencies, credentials, network requests, configuration mutations, commits or pushes by the agent.
+
+Verified: deterministic sorted-ID Cartesian boolean states, 2^n counts and assignment/fingerprint uniqueness for n=0..10; empty tuple gives one empty state; duplicates/invalid inputs/budgets rejected; maximum signed-64-bit ID works; hard ceilings 10 flags/1024 cases; lower budgets honored before product/state creation; flag count checked before exponent calculation; lazy/repeatable iteration; frozen data; selected synthetic F02 IDs consumed without changing discovery models. Separate Python subprocesses with minimal synthetic environments and site packages disabled produced identical IDs, confirming independence from hash randomization and framework imports.
+
+The human-transcribed numerical ceilings and empty-input contract are now documented in ALGORITHMS.md. State IDs describe configuration only, not context/history or execution results. F05 API integration, other value domains, F06 graph edges, F07 pairwise and F08 constraints are not implemented. Independent custom QA requested before F05 acceptance; checkbox remains unchecked until review. No live service check is needed for this pure algorithm criterion.
+
+## Final F05 acceptance — pure generator
+
+Independent custom QA recommends acceptance for states generated by validated BooleanStateSpace instances. QA independently ran all 91 tests and Ruff successfully and found no blocking algorithm or resource-budget defect. git diff --check passed. F05 acceptance criterion is satisfied: deterministic boolean configurations with a hard case budget and tested counts/uniqueness. Feature status updated only for F05; F06–F40 remain unchecked. No live service test is required or claimed.
+
+Contract: tuple of unique positive signed-64-bit numeric IDs; stable numeric ordering; False before True; 2^n states; zero flags yields one empty state; hard ceilings 10 flags and 1024 cases, caller budget may only lower the case ceiling. These are local application limits. State generation is lazy, standard-library-only and has no network or mutation effects. Selected F02 IDs can be supplied without coupling the algorithm to discovery services. No API endpoint, remote-value domain, graph, pairwise or constraint engine added.
+
+QA's nonblocking caveat is documented in ALGORITHMS.md: ConfigurationState's annotations do not validate arbitrary direct construction; current generator outputs are canonical immutable tuples. The class is an internal typed value object, not a validation/security boundary. Future graph code must consume validated generator outputs or validate external states. IDs identify assignments only; context, application history and passing-test evidence remain separate.
+
+Application source was manually transcribed by the human and reviewed by the agent; the agent added tests/documentation only. No credentials accessed, dependencies installed, Flagsmith/target calls made, flags changed, commits created or pushes performed. Existing unrelated TestClient warning remains non-failing. F06 is the next feature only when requested; no F06/F07/F08 code implemented in this task.

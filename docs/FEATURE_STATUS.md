@@ -5,7 +5,7 @@ Acceptance is recorded only after verified criteria; evidence and limitations ar
 - [x] F02 — accepted for Sandbox/Development; human-reported live project/environment/feature-state discovery, 39 regression tests and independent QA; raw values and keys excluded.
 - [x] F03 — process-local target metadata registration accepted; allowlist/contracts, 58 regression tests and independent QA; no execution or Flagsmith authorization.
 - [x] F04 — scoped read-only compatibility reporting accepted; 76 tests, independent QA and human-reported live check; version unknown and writes/target execution untested.
-- [ ] F05
+- [x] F05 — validated pure boolean generator accepted; 10-flag/1024-case hard ceilings, deterministic IDs/counts/uniqueness, 91 tests and independent QA.
 - [ ] F06
 - [ ] F07
 - [ ] F08
