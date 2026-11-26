@@ -79,3 +79,9 @@ No transition-planning HTTP route is implemented. generate_transition_sequences 
 ## F29 scoped safety library
 
 No safety-policy/grant HTTP route is implemented. EnvironmentSafetyGuard.check(settings, scope, target_id) returns SafetyDecision with a fixed reason; its allowed property is true only for scope_authorized. model_dump returns reason only. Requests never define policy, classify their own environment, select the server clock or submit a compatibility report to this method. The guard obtains fresh F04 evidence internally after policy authorization. It can perform read-only probes for an eligible scope; all tests block real HTTP. No mutation permission is inferred from reads, no execution token is issued and no flags are modified.
+
+## F30 internal snapshot library
+
+No snapshot HTTP route is implemented. SnapshotCaptureService takes a server-owned store, registry and InstanceBinding; capture(settings, scope, target_id, feature_ids) obtains fresh F04 read evidence, reads selected STANDARD defaults via the existing feature endpoint and atomically stores a ConfigurationSnapshot. It returns internal recovery data containing original values; never expose this model publicly. SnapshotStore.get requires expected scope and target, verifies canonical content/checksum and rejects mismatch. Snapshot creation does not require or create a mutation grant.
+
+Installed unauthenticated schema rechecked for F30: fingerprint d53ec32a86840b35b49c009007df85068f3e3a1b6c25198d6413db105fa5c8ae. ListFeature.type declares STANDARD/MULTIVARIATE; FeatureStateSerializerSmall declares id, enabled, feature_state_value (string/integer/Boolean/null), environment, identity and feature_segment. Capture requires explicit scope fields and state ID; missing required recovery data fails closed. This schema observation is not a live authenticated capture result or a verified restoration API contract.

@@ -30,7 +30,7 @@ Acceptance is recorded only after verified criteria; evidence and limitations ar
 - [ ] F27
 - [ ] F28
 - [x] F29 — scoped fail-closed authorization library accepted; protected-resource denial, exact target/scope binding, UTC grant checks, 178 tests and independent QA; mutation-path enforcement remains future work.
-- [ ] F30
+- [x] F30 — selected standard-default snapshots accepted; typed originals, canonical integrity checks, atomic append-only SQLite API, 198 tests and independent QA; overrides/restoration/pre-write wiring unsupported.
 - [ ] F31
 - [ ] F32
 - [ ] F33
