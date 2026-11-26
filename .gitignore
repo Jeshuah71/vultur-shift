@@ -1,0 +1,25 @@
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Node.js
+node_modules/
+dist/
+
+# Local agent settings
+.claude/settings.local.json
+
+# macOS
+.DS_Store
+
+# Local databases and reports
+*.db
+*.sqlite3
+coverage/
