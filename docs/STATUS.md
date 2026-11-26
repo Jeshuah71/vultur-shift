@@ -1,5 +1,5 @@
 # Current status
-F01 and F02 accepted for the configured local learning instance; F03 accepted as process-local target metadata registration. F04–F40 remain unaccepted. Prior learning sandbox: Docker self-hosted Flagsmith, Python SDK boolean and integer remote config reads, Management API GET projects HTTP 200. Agent harness instructions, custom skill, Docs MCP and QA delegation validated for both agents; Codex audit and blocking hook validated. Claude hook configuration and shared log observed, exact source/blocking not independently verified. Backend regression tests and human-reported live F01/F02 evidence are recorded below.
+F01–F04 accepted within the documented local scopes. F05–F40 remain unaccepted. Prior learning sandbox: Docker self-hosted Flagsmith, Python SDK boolean and integer remote config reads, Management API GET projects HTTP 200. Agent harness instructions, custom skill, Docs MCP and QA delegation validated for both agents; Codex audit and blocking hook validated. Claude hook configuration and shared log observed, exact source/blocking not independently verified. Backend regression tests and human-reported live F01/F02/F04 evidence are recorded below.
 
 ## Repository migration — 2026-11-25
 
@@ -23,7 +23,7 @@ Existing work preserved: AGENTS.md was already modified; README.md, docs/ and .e
 
 The stack and modular monolith are approved. F03 registration declarations are implemented and validated: an allowlisted target origin, a POST reset path and a GET observation path. These are metadata contracts only; the Bank Sandbox execution/request-response protocols and actual reset/observation endpoints remain unimplemented or unverified. Safety/recovery execution contracts, remaining feature routes, exact dependency versions and broader resource budgets remain proposed or undefined. Dependency version locking and final license selection remain tasks before the public release; MIT is proposed, not selected. Official hackathon rules/deadline still need verification.
 
-Current next task: F04 Compatibility Check through Guided Implementation. Report observed read capabilities, unknown exact application version and untested writes honestly; no write probe is authorized. External contracts require official sources; live credentials, environments and infrastructure changes require separate authorization. All 40 features remain targets.
+Current next task: F05 State Generator through Guided Implementation. Start with pure deterministic boolean state generation and hard case-budget checks; no Flagsmith requests or mutations are needed. External contracts require official sources; live credentials, environments and infrastructure changes require separate authorization. All 40 features remain targets.
 
 ## Independent custom QA review
 
@@ -207,3 +207,39 @@ Validation from backend/: `.venv/bin/python -B -m unittest discover -s tests -v`
 Repeated heuristic security review covered 46 tracked/untracked publishable files, all three reachable commits and 37 unique historical blobs, plus commit-message markers. No non-placeholder secret candidates, sensitive runtime-file paths in reachable history, or unnecessary local-user paths/email text in scanned project files were found. Ignored private/runtime file contents were not opened. Tracked MCP configuration uses a public documentation endpoint without credentials. No hosted Actions workflows or dependency on Actions minutes found. These checks are evidence-based heuristics, not a guarantee against every possible secret format.
 
 Current staging candidates: nine modified tracked files plus 16 untracked backend source/config/test files; no files staged. Git remote remains unconfigured. Existing commit metadata contains a non-GitHub-noreply email; the human must decide whether it is appropriate before making history public. Dependency version locking, clean-clone setup verification, final license selection (MIT proposed) and official submission requirement verification remain public-release tasks. No dependency installation, credential access, flag mutation, commit, push or history rewrite performed.
+
+## F04 checkpoint — compatibility report models
+
+Inspected the human's saved compatibility_models.py and added four model regression methods. Reports distinguish verified/unsupported/untested/failed, restrict public reasons to fixed codes, keep application version unknown/untested without a verified discovery contract, and use immutable report collections. Full local suite: 62 tests passed; Ruff passed. No network request, credential access or application source edit by the agent. F04 remains unchecked.
+
+Next human source section: compatibility.py service, reusing F01 check_connection, F02 list services and F03 registry lookup. Read probes are sequential and bounded to first-page discovery; selected project/environment must be observed before dependent probes. Empty/unavailable feature-state evidence remains untested, not unsupported. Target declarations do not imply target availability. Writes, target observation/reset and version discovery are not probed. No guessed version endpoint or write-permission inference is authorized. Independent QA follows the implemented service/routes and tests.
+
+## F04 checkpoint — compatibility service validated with mocks
+
+Inspected the human's saved compatibility.py. Added ten service regression methods using the actual F01/F02 services with MockTransport and F03 registry fixtures. Verified successful/failed/partial read reports, first-page prerequisite gating, no available state evidence remaining untested, target registration independent of read success, unknown target lookup, safe error-code fallback, selector validation before HTTP and no target calls/writes. Full suite: 72 tests passed; Ruff passed after correcting three generated test line lengths. No application source edited, credentials read or live request made by the agent.
+
+Read status summarizes only the four read checks; a missing target declaration can coexist with verified reads. Version stays null/untested, configuration writes and target observation/reset remain untested. No unsupported capability is inferred from a failed request or absent sample. Next human coding section: GET /api/compatibility with validated selection parameters and existing settings/registry dependencies. F04 remains unchecked pending route tests, independent QA and human-run live evidence.
+
+## F04 checkpoint — compatibility route regression coverage
+
+Inspected the human's saved GET /api/compatibility route. Added four API regression methods: no-credential diagnostic, redacted selection validation, redacted invalid configuration, and route composition with real compatibility/F01/F02 services and F03 registration across verified/partial/failed read cases. HTTP transport is mocked or blocked, settings are synthetic and registry dependencies are isolated. Full suite: 76 tests passed; Ruff passed. TestClient deprecation warning remains non-failing. No application code edits, credentials accessed, live requests or writes by the agent.
+
+GET /api/compatibility requires positive project_id/environment_id and optionally accepts a target_id UUID. HTTP 200 means a diagnostic report was generated, including failed/partial read results. Invalid query input returns redacted 422; invalid server configuration returns fixed 503. The version object is null/untested/no_verified_version_contract; no version endpoint is guessed. Reads summarize connection and page-1 selected-context discovery only. Missing or registered target declarations do not imply target availability or authorization. Writes and target observation/reset remain untested. Failed reads/404/auth errors are not automatically labeled unsupported.
+
+Independent custom QA requested. F04 remains unchecked pending review and human-run live check against Sandbox/Development. Only then update feature acceptance; no automatic commit or push.
+
+### Independent F04 QA — ready for live check
+
+Custom QA independently ran all 76 tests and Ruff successfully and found no blocking correctness or credential-disclosure defect. Additional mocked QA checks confirmed 404 is failed rather than unsupported, unobserved projects stop dependent probes, and raw synthetic upstream text stays excluded. F04 remains unchecked pending human-reported live read-only verification.
+
+One formatting issue remains for the human to correct: git diff --check reports trailing whitespace at backend/app/main.py:200. Application source remains user-owned; the agent did not edit it. Removing that whitespace or formatting main.py, followed by diff verification, resolves the issue. Existing TestClient warning and phase-timeout/body-buffering limitations remain documented.
+
+## Final F04 acceptance — human-reported live evidence
+
+The human reported F04 live compatibility check passed from the provided interactive verification script against Sandbox project 1 / Development environment 1. Script assertions required read_status verified, a null/untested application version, a verified temporary target declaration, and configuration_write/target_observation/target_reset all untested. Target registration was local metadata only; no Bank Sandbox endpoint was called and no Flagsmith configuration was changed. The live result is human-reported, not an agent-reproduced authenticated request; no management key was shared or accessed by the agent.
+
+Latest agent verification: `.venv/bin/python -B -m unittest discover -s tests -q` -> 76 tests passed; `.venv/bin/python -B -m ruff check --no-cache app tests` -> passed; git diff --check -> passed. Human formatting resolved the earlier main.py whitespace issue. Independent QA previously verified all 76 tests/Ruff and found no blocker, and now recommends scoped F04 acceptance after the live report. Feature status updated only for F04; earlier pending checkpoints above are superseded.
+
+F04 acceptance means truthful structured diagnostic reporting, not universal compatibility: version discovery remains untested with no verified endpoint; writes and target execution remain untested and unauthorized; unsupported status is not inferred from failed/absent read evidence. Read evidence covers the selected context and first-page discovery only. Existing HTTPX timeout/buffering limits and non-failing TestClient warning remain. F01–F03 acceptance is unchanged; F05–F40 remain unchecked.
+
+The human previously reported F01–F03 committed and pushed to the private repository. No F04 commit or push performed by the agent. Next is F05 State Generator: bounded deterministic pure algorithms with human-transcribed source, tests and independent QA at completion.

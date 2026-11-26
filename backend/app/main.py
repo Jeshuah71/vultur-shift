@@ -1,4 +1,5 @@
 """Local application entry point; importing this module performs no network I/O."""
+
 import os
 from typing import Annotated
 from uuid import UUID
@@ -8,6 +9,8 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import ValidationError
 
+from app.compatibility import check_compatibility
+from app.compatibility_models import CompatibilityReport
 from app.config import Settings, load_settings
 from app.integrations.feature_discovery import list_features
 from app.integrations.feature_models import FeaturePage
@@ -66,7 +69,7 @@ async def flagsmith_read_error(
         status_code=status_codes.get(error.code, 502),
         content={"detail": error.code},
     )
-        
+
 
 @app.get("/health")
 def health() -> dict[str, str]:
@@ -80,6 +83,7 @@ def connection(
 ) -> ConnectionResult:
     """Report an authenticated, read-only Flagsmith connection check."""
     return check_connection(settings)
+
 
 @app.get("/api/projects")
 def projects(
@@ -114,7 +118,7 @@ def features(
         environment_id,
         page=page,
     )
-    
+
 
 def get_target_registry(request: Request) -> TargetRegistry:
     """Independent of Flagsmith settings and management credentials."""
@@ -194,4 +198,22 @@ async def request_validation_error(
     return JSONResponse(
         status_code=422,
         content={"detail": "invalid_request"},
+    )
+
+
+@app.get("/api/compatibility")
+def compatibility(
+    settings: Annotated[Settings, Depends(get_settings)],
+    registry: Annotated[TargetRegistry, Depends(get_target_registry)],
+    project_id: Annotated[int, Query(gt=0)],
+    environment_id: Annotated[int, Query(gt=0)],
+    target_id: Annotated[UUID | None, Query()] = None,
+) -> CompatibilityReport:
+    """Report read evidence separately from registration and write permissions."""
+    return check_compatibility(
+        settings,
+        registry,
+        project_id,
+        environment_id,
+        target_id=target_id,
     )

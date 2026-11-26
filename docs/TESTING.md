@@ -1,7 +1,7 @@
 # Testing strategy
 Unit: state counts, stable ordering, constraints, pairwise coverage, BFS, failure fingerprint and minimizer; empty/invalid input, unreachable paths, budgets. Contract: verify real installed Flagsmith endpoints and response schemas; mocked error cases (401/403/404/429/5xx, timeout, malformed response). Integration: approved disposable environment, real flag writes/readback, SDK observation, deterministic target reset, identical final flags with different ledger outcomes, restore verification, interrupted recovery/conflict handling. E2E: UI and CLI show real data, replay, exports, unknown states; MCP reads only. Identity testing uses fixed synthetic identifiers and records effective variant; do not assume assignment distributions without evidence. Local quality gate: pytest, frontend tests, lint/typecheck/build, optional integration script with explicit human approval; no hosted CI dependency. Record commands, versions, actual outcomes and limitations. No fabricated metrics.
 
-## Current F01–F03 regression suite
+## Current backend regression suite
 
 From backend/ with the existing virtual environment:
 
@@ -10,8 +10,12 @@ From backend/ with the existing virtual environment:
 .venv/bin/python -m ruff check app tests
 ```
 
-The seven test files contain 58 test methods and use standard-library unittest (also collectable by Pytest). All configuration values are synthetic. Adapter/route tests block real HTTP transport and use HTTPX MockTransport or in-process TestClient. No external service, credential files or real process environment is required. Live read-only F01/F02 evidence is recorded separately as human-reported verification in STATUS.md; unit success alone does not establish live connectivity.
+The ten test files contain 76 test methods and use standard-library unittest (also collectable by Pytest). All configuration values are synthetic. Adapter/route tests block real HTTP transport and use HTTPX MockTransport or in-process TestClient. No external service, credential files or real process environment is required. Live read-only F01/F02 evidence is recorded separately as human-reported verification in STATUS.md; unit success alone does not establish live connectivity.
 
 ## F03 registration coverage
 
-The same local unittest/Ruff commands cover target contracts, registry and routes. Target route tests replace registry dependencies, reject any Flagsmith settings dependency, and block outbound HTTP. Coverage includes conflict/idempotency, in-memory isolation, short-lived two-thread duplicate registration, disallowed destinations/paths, validation-bypass rechecks, Origin/JSON guards and fixed validation error redaction. No running target, credentials or live Flagsmith required. Current full suite: 58 tests passing; see STATUS.md for review and acceptance.
+The same local unittest/Ruff commands cover target contracts, registry and routes. Target route tests replace registry dependencies, reject any Flagsmith settings dependency, and block outbound HTTP. Coverage includes conflict/idempotency, in-memory isolation, short-lived two-thread duplicate registration, disallowed destinations/paths, validation-bypass rechecks, Origin/JSON guards and fixed validation error redaction. No running target, credentials or live Flagsmith required. Current full suite: 76 tests passing; see STATUS.md for review and acceptance.
+
+## F04 compatibility coverage
+
+Compatibility model, service and route tests use only synthetic values and mocked/blocked HTTP. They cover successful/failed/partial reads, prerequisite gating, unavailable evidence, scoped target registration, missing credentials, safe error reasons, redaction, selector validation, unknown application version and writes remaining untested. No target is contacted or Flagsmith state changed. See STATUS.md for the latest actual suite and QA/live evidence.

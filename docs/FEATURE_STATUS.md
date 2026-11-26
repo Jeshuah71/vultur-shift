@@ -4,7 +4,7 @@ Acceptance is recorded only after verified criteria; evidence and limitations ar
 - [x] F01 — accepted for the configured local learning instance; human-reported live check plus 20 automated tests and independent QA.
 - [x] F02 — accepted for Sandbox/Development; human-reported live project/environment/feature-state discovery, 39 regression tests and independent QA; raw values and keys excluded.
 - [x] F03 — process-local target metadata registration accepted; allowlist/contracts, 58 regression tests and independent QA; no execution or Flagsmith authorization.
-- [ ] F04
+- [x] F04 — scoped read-only compatibility reporting accepted; 76 tests, independent QA and human-reported live check; version unknown and writes/target execution untested.
 - [ ] F05
 - [ ] F06
 - [ ] F07
