@@ -1,0 +1,11 @@
+approval_policy = "on-request"
+approvals_reviewer = "user"
+sandbox_mode = "workspace-write"
+allow_login_shell = false
+
+[sandbox_workspace_write]
+network_access = false
+
+[shell_environment_policy]
+ignore_default_excludes = false
+exclude = ["FLAGSMITH_*"]

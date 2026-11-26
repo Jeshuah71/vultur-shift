@@ -23,3 +23,6 @@ dist/
 *.db
 *.sqlite3
 coverage/
+
+# Agent audit logs
+.codex/hooks/audit.log
