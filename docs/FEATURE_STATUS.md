@@ -9,7 +9,7 @@ Acceptance is recorded only after verified criteria; evidence and limitations ar
 - [x] F06 — pure Boolean graph builder accepted; one-flag directed metadata, retained-state/budget guards, 106 tests and independent QA; transitions remain possible only.
 - [x] F07 — deterministic greedy pairwise suite and independent feasible-pair verification accepted; 126 tests and QA; no global-optimum or sequence-coverage claim.
 - [x] F08 — declarative Boolean constraints accepted; retained invalid-state diagnostics, feasible/impossible pair denominators, 144 tests and independent QA; no execution or safety claim.
-- [ ] F09
+- [x] F09 — bounded monotonic Boolean sequences accepted; stable ordered IDs, constrained graph paths, 156 tests and independent QA; candidate-only, no execution.
 - [ ] F10
 - [ ] F11
 - [ ] F12

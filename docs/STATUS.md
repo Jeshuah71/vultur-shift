@@ -1,5 +1,5 @@
 # Current status
-F01–F08 accepted within the documented local scopes. F09–F40 remain unaccepted. Prior learning sandbox: Docker self-hosted Flagsmith, Python SDK boolean and integer remote config reads, Management API GET projects HTTP 200. Agent harness instructions, custom skill, Docs MCP and QA delegation validated for both agents; Codex audit and blocking hook validated. Claude hook configuration and shared log observed, exact source/blocking not independently verified. Backend regression tests and human-reported live F01/F02/F04 evidence are recorded below.
+F01–F09 accepted within the documented local scopes. F10–F40 remain unaccepted. Prior learning sandbox: Docker self-hosted Flagsmith, Python SDK boolean and integer remote config reads, Management API GET projects HTTP 200. Agent harness instructions, custom skill, Docs MCP and QA delegation validated for both agents; Codex audit and blocking hook validated. Claude hook configuration and shared log observed, exact source/blocking not independently verified. Backend regression tests and human-reported live F01/F02/F04 evidence are recorded below.
 
 ## Repository migration — 2026-11-25
 
@@ -23,7 +23,7 @@ Existing work preserved: AGENTS.md was already modified; README.md, docs/ and .e
 
 The stack and modular monolith are approved. F03 registration declarations are implemented and validated: an allowlisted target origin, a POST reset path and a GET observation path. These are metadata contracts only; the Bank Sandbox execution/request-response protocols and actual reset/observation endpoints remain unimplemented or unverified. Safety/recovery execution contracts, remaining feature routes, exact dependency versions and broader resource budgets remain proposed or undefined. Dependency version locking and final license selection remain tasks before the public release; MIT is proposed, not selected. Official hackathon rules/deadline still need verification.
 
-Current next task: F09 Transition Generator when requested, through Guided Implementation. F08 is accepted as a pure constraint library; transition execution remains unimplemented and requires separate safety contracts. External contracts require official sources; live credentials, environments and infrastructure changes require separate authorization. All 40 features remain targets.
+Current next priority: F29–F32 safety and recovery through Guided Implementation, before live experiment execution. F09 is accepted as a pure candidate-sequence generator. F10 remains unimplemented; exact safety/recovery contracts must be agreed before execution. External contracts require official sources; live credentials, environments and infrastructure changes require separate authorization. All 40 features remain targets.
 
 ## Independent custom QA review
 
@@ -327,3 +327,17 @@ Independent custom QA recommends accepting the pure Boolean constraint engine wi
 ConstraintSet supports up to 32 declarative forbid rules, each with up to 10 distinct Boolean conditions, within F05's 10-flag/1024-case ceilings. Dependency and exclusion use Boolean equivalences; no executable expressions or eval. The engine validates selected flag references, returns sorted satisfied/violated rule IDs, preserves all rejected configurations, and supplies feasible IDs to F06/F07. Contradictory rules can legitimately yield no feasible states. Pair sets are immutable and unordered; sort them when serializing for deterministic presentation. Constraint-valid never means experimentally verified safe. No new HTTP API or transition execution is implemented.
 
 Human-transcribed application modules were inspected without agent edits. Agent changes are tests and shared documentation only. No credentials accessed, dependencies installed, live requests, Flagsmith mutations, commits or pushes. Optional future regression: test an explicitly altered F05 plan through the engine constructor. Next feature is F09 only when requested; no F09 code added.
+
+## F09 checkpoint — regression validation
+
+Inspected human-transcribed sequence_models.py and sequence_generator.py. Added twelve tests in test_sequence_generator.py. From backend/: `.venv/bin/python -B -m unittest discover -s tests -q` ran 156 methods, all passed. `.venv/bin/python -B -m ruff check --no-cache app tests` passed after correcting one long line in agent-generated tests. `git diff --check` passed. Existing non-failing TestClient and intentional malformed-model serializer warnings remain.
+
+Verified factorial counts 1/2/6/720, actual graph-edge continuity, endpoint correctness, deterministic IDs and ordering, mixed on/off changes, F08 constrained graph integration, blocked-order accounting, no-monotonic-path distinction, identical endpoints and strict budgets. Source remains human-transcribed. No network requests, credentials, dependency installs, mutations, commits or pushes. Independent QA pending; F09 stays unchecked at this checkpoint. Human reports F01–F08 committed/pushed. Approved next priority after F09 is F29–F32 safety/recovery before live execution, rather than F10.
+
+## F09 acceptance — 2026-11-26
+
+Independent custom QA recommends acceptance with no blocking correctness/security defect. QA independently ran all 156 tests, Ruff and diff checks successfully. A separate recursive graph-walk oracle matched all 256 retained subsets of three flags and 4,608 endpoint pairs, including order and blocked-count reporting. This is supplemental QA evidence, not additional persisted test methods. F09 is now checked; prior pending checkpoint is superseded.
+
+Scope: canonical F06 graphs, including F08-filtered node subsets; change every differing Boolean flag once toward its target. Maximum sequence length 10 and candidate-order ceiling 1024, lower caller limits allowed. Six differing flags yield 720 orders; seven exceed the ceiling before permutation enumeration, even if constraints would block most orders. Present but blocked endpoints return no_monotonic_path, not proof of general unreachability; missing endpoints are rejected. Identical endpoints yield one zero-transition candidate. Fingerprints encode initial state and ordered operations, not environment context, reset baselines or execution outcomes. No endpoint, F10 execution or flag writes.
+
+Agent changes were limited to tests/documentation; application code was manually transcribed and inspected. No installs, credentials, network calls, mutations, commits or pushes. Optional future regression: sequence IDs across process hash seeds. Next priority is F29–F32 safety/recovery before any live execution; all 40 features remain targets.

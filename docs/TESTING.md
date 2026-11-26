@@ -10,11 +10,11 @@ From backend/ with the existing virtual environment:
 .venv/bin/python -m ruff check app tests
 ```
 
-The sixteen test files contain 144 test methods and use standard-library unittest (also collectable by Pytest). All configuration values are synthetic. Adapter/route tests block real HTTP transport and use HTTPX MockTransport or in-process TestClient. No external service, credential files or real process environment is required. Live read-only F01/F02 evidence is recorded separately as human-reported verification in STATUS.md; unit success alone does not establish live connectivity.
+The seventeen test files contain 156 test methods and use standard-library unittest (also collectable by Pytest). All configuration values are synthetic. Adapter/route tests block real HTTP transport and use HTTPX MockTransport or in-process TestClient. No external service, credential files or real process environment is required. Live read-only F01/F02 evidence is recorded separately as human-reported verification in STATUS.md; unit success alone does not establish live connectivity.
 
 ## F03 registration coverage
 
-The same local unittest/Ruff commands cover target contracts, registry and routes. Target route tests replace registry dependencies, reject any Flagsmith settings dependency, and block outbound HTTP. Coverage includes conflict/idempotency, in-memory isolation, short-lived two-thread duplicate registration, disallowed destinations/paths, validation-bypass rechecks, Origin/JSON guards and fixed validation error redaction. No running target, credentials or live Flagsmith required. Current full suite: 144 tests passing; see STATUS.md for review and acceptance.
+The same local unittest/Ruff commands cover target contracts, registry and routes. Target route tests replace registry dependencies, reject any Flagsmith settings dependency, and block outbound HTTP. Coverage includes conflict/idempotency, in-memory isolation, short-lived two-thread duplicate registration, disallowed destinations/paths, validation-bypass rechecks, Origin/JSON guards and fixed validation error redaction. No running target, credentials or live Flagsmith required. Current full suite: 156 tests passing; see STATUS.md for review and acceptance.
 
 ## F04 compatibility coverage
 
@@ -22,16 +22,20 @@ Compatibility model, service and route tests use only synthetic values and mocke
 
 ## F05 state generator coverage
 
-The standard-library-only core has pure regression tests for ordering/count/uniqueness, zero-to-ten flags, the empty configuration contract, invalid inputs and duplicates, caller/hard budgets, pre-generation guards, stable fingerprints across process hash seeds, laziness and immutability. Synthetic F02 feature models verify the selected-ID boundary without importing them into the algorithm. Cross-process checks disable site packages and supply a minimal synthetic environment; no credentials or external services are needed. Current full suite: 144 tests; see STATUS.md for QA and acceptance.
+The standard-library-only core has pure regression tests for ordering/count/uniqueness, zero-to-ten flags, the empty configuration contract, invalid inputs and duplicates, caller/hard budgets, pre-generation guards, stable fingerprints across process hash seeds, laziness and immutability. Synthetic F02 feature models verify the selected-ID boundary without importing them into the algorithm. Cross-process checks disable site packages and supply a minimal synthetic environment; no credentials or external services are needed. Current full suite: 156 tests; see STATUS.md for QA and acceptance.
 
 ## F06 state graph coverage
 
-Pure tests cover required 1/2/3/6-flag counts plus the hard ceiling, one-flag metadata and reverse edges, F05 identifiers, deterministic adjacency, excluded neighbors checked with an independent small all-pairs oracle, zero/empty/disconnected subsets, resource guards before enumeration/edge allocation, invalid inputs and ID collisions, and immutable possible-only output. Production uses direct integer-neighbor lookup, not the test oracle's pairwise method. Current full suite: 144 tests; see STATUS.md for independent QA and acceptance.
+Pure tests cover required 1/2/3/6-flag counts plus the hard ceiling, one-flag metadata and reverse edges, F05 identifiers, deterministic adjacency, excluded neighbors checked with an independent small all-pairs oracle, zero/empty/disconnected subsets, resource guards before enumeration/edge allocation, invalid inputs and ID collisions, and immutable possible-only output. Production uses direct integer-neighbor lookup, not the test oracle's pairwise method. Current full suite: 156 tests; see STATUS.md for independent QA and acceptance.
 
 ## F07 pairwise coverage
 
-Verifier and selector tests cover complete and deliberately partial coverage, feasible-only denominators, deterministic ties, configuration reduction and uniqueness, zero/one/empty cases, input/resource rejection and F06 identifier compatibility. Fault-injected greedy caches must fail independent verification instead of producing false coverage metrics. The entire suite is local and uses no service credentials. Current full suite: 144 tests; see STATUS.md for QA and acceptance.
+Verifier and selector tests cover complete and deliberately partial coverage, feasible-only denominators, deterministic ties, configuration reduction and uniqueness, zero/one/empty cases, input/resource rejection and F06 identifier compatibility. Fault-injected greedy caches must fail independent verification instead of producing false coverage metrics. The entire suite is local and uses no service credentials. Current full suite: 156 tests; see STATUS.md for QA and acceptance.
 
 ## F08 constraint coverage
 
-Seven model tests and eleven engine tests cover declarative parsing/limits, dependency and exclusion truth tables, simultaneous violations, unknown references, contradictory rules, empty inputs, canonical state validation, deterministic diagnostics, retained rejected states and immutable output. Graph/pairwise integration verifies feasible-only nodes and pair denominators, including no feasible configurations. A 10-flag/1024-state fixture exercises the 32-rule ceiling. No external service or configuration execution is required. Current full suite: 144 tests passed; Ruff passed.
+Seven model tests and eleven engine tests cover declarative parsing/limits, dependency and exclusion truth tables, simultaneous violations, unknown references, contradictory rules, empty inputs, canonical state validation, deterministic diagnostics, retained rejected states and immutable output. Graph/pairwise integration verifies feasible-only nodes and pair denominators, including no feasible configurations. A 10-flag/1024-state fixture exercises the 32-rule ceiling. No external service or configuration execution is required. Current full suite: 156 tests passed; Ruff passed.
+
+## F09 transition generator coverage
+
+Twelve test methods verify 1/2/3/6-flag factorial counts (including 720 orders), endpoint and edge continuity, one changed flag per step, deterministic order/IDs, uniqueness, mixed activation/deactivation, constrained intermediates, blocked targets, valid longer detours outside monotonic scope, zero-transition plans, strict inputs, malformed graphs, immutable results and pre-enumeration resource rejection. Candidate budgets include orders blocked by constraints. Full suite: 156 tests passed; Ruff passed. No configurations are executed.

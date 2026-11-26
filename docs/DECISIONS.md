@@ -48,3 +48,7 @@ Human-transcribed and QA-accepted graph construction uses validated F05 plans, d
 ## Implemented F08 policy — 2026-11-26
 
 Human-transcribed and independently QA-accepted Boolean constraints use bounded declarative forbidden conjunctions rather than executable expressions. Dependencies and exclusion are encoded by Boolean equivalence. Limits are 32 rules, 10 conditions per rule and existing F05 ceilings. Preserve rejected states for future controlled negative testing; use only feasible IDs when requesting constrained graph/pairwise generation. Report impossible interactions separately from the feasible coverage denominator. No API, execution authorization or experimental-safety guarantee is introduced.
+
+## Implemented F09 policy — 2026-11-26
+
+Human-transcribed and QA-accepted F09 generates monotonic paths over canonical F06 Boolean graphs. Local limits: 10 transitions and 1024 proposed orders, including blocked orders, with lower caller budgets supported. Identical endpoints mean one empty plan. Missing endpoints are input errors; blocked monotonic paths are structured results, not general unreachability claims. No endpoint or execution is introduced. User-directed next priority is F29–F32 safety/recovery before live experimentation; F10 remains a target.

@@ -71,3 +71,7 @@ Pairwise selection and independent coverage verification are pure library capabi
 ## F08 pure constraint library
 
 ConstraintSet and ConstraintEngine are accepted library capabilities, not HTTP endpoints. Evaluations retain satisfied/violated rule IDs and invalid configurations. ConstraintResult supplies feasible IDs and feasible/impossible pair sets for existing graph/pairwise functions. Future API serialization must sort unordered pair sets and preserve the distinction between rule validity and experimentally verified safety. No Flagsmith write permission is granted.
+
+## F09 pure transition planning library
+
+No transition-planning HTTP route is implemented. generate_transition_sequences takes a canonical F06 StateGraph and existing initial/target IDs, with bounded length/order budgets. SequenceGenerationResult reports sequences, candidate_order_count, blocked_order_count, sequence_count and generated/unchanged/no_monotonic_path status. CandidateSequence exposes initial ID, ordered transitions, state IDs, target ID, transition count, versioned fingerprint and fixed candidate status. Missing endpoints and invalid/insufficient budgets raise ValueError; no_monotonic_path describes the bounded monotonic search only. No execution authorization or Flagsmith mutation is involved.
