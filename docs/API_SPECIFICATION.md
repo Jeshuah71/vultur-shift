@@ -75,3 +75,7 @@ ConstraintSet and ConstraintEngine are accepted library capabilities, not HTTP e
 ## F09 pure transition planning library
 
 No transition-planning HTTP route is implemented. generate_transition_sequences takes a canonical F06 StateGraph and existing initial/target IDs, with bounded length/order budgets. SequenceGenerationResult reports sequences, candidate_order_count, blocked_order_count, sequence_count and generated/unchanged/no_monotonic_path status. CandidateSequence exposes initial ID, ordered transitions, state IDs, target ID, transition count, versioned fingerprint and fixed candidate status. Missing endpoints and invalid/insufficient budgets raise ValueError; no_monotonic_path describes the bounded monotonic search only. No execution authorization or Flagsmith mutation is involved.
+
+## F29 scoped safety library
+
+No safety-policy/grant HTTP route is implemented. EnvironmentSafetyGuard.check(settings, scope, target_id) returns SafetyDecision with a fixed reason; its allowed property is true only for scope_authorized. model_dump returns reason only. Requests never define policy, classify their own environment, select the server clock or submit a compatibility report to this method. The guard obtains fresh F04 evidence internally after policy authorization. It can perform read-only probes for an eligible scope; all tests block real HTTP. No mutation permission is inferred from reads, no execution token is issued and no flags are modified.

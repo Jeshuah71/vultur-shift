@@ -7,3 +7,5 @@ Day 4: consistency, CLI/YAML/portable CI/MCP (F25–F28, F37–F40), QA, docs, r
 ## Current implementation order — 2026-11-26
 
 F01–F09 are accepted within their documented scopes. The human has prioritized F29–F32 safety and recovery next, before live experiment execution. F10 and all other remaining features stay implementation targets; planning candidate sequences does not authorize executing them.
+
+F29's scoped authorization library is now accepted (10/40 features). Continue F30 snapshots and F32/F31 recovery/restoration before live execution; F10 remains unimplemented. Guard-to-mutation wiring must be verified when a mutation adapter is introduced.

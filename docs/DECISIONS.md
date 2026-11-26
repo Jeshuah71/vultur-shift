@@ -52,3 +52,7 @@ Human-transcribed and independently QA-accepted Boolean constraints use bounded 
 ## Implemented F09 policy — 2026-11-26
 
 Human-transcribed and QA-accepted F09 generates monotonic paths over canonical F06 Boolean graphs. Local limits: 10 transitions and 1024 proposed orders, including blocked orders, with lower caller budgets supported. Identical endpoints mean one empty plan. Missing endpoints are input errors; blocked monotonic paths are structured results, not general unreachability claims. No endpoint or execution is introduced. User-directed next priority is F29–F32 safety/recovery before live experimentation; F10 remains a target.
+
+## Implemented F29 policy — 2026-11-26
+
+Human-transcribed and independently QA-accepted guard uses explicit server-owned instance/project/environment/target bindings, disposable classification and current-revision expiring grants. Own-control projects and production/reference/unknown scopes deny. Local policy ceilings are 128 classifications, 32 grants and a 15-minute actual lifetime. UTC normalization is required for duration and clock checks; QA exposed and regression tests now cover the original DST bug. Instance UUID is local operator identity, not a fabricated upstream API field. Policy activation, inventory correctness and instance replacement/rotation remain operator responsibilities. No grant endpoint or mutation adapter is introduced; mandatory guard wiring and F30–F32 protections precede live execution.

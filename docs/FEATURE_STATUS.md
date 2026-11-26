@@ -29,7 +29,7 @@ Acceptance is recorded only after verified criteria; evidence and limitations ar
 - [ ] F26
 - [ ] F27
 - [ ] F28
-- [ ] F29
+- [x] F29 — scoped fail-closed authorization library accepted; protected-resource denial, exact target/scope binding, UTC grant checks, 178 tests and independent QA; mutation-path enforcement remains future work.
 - [ ] F30
 - [ ] F31
 - [ ] F32

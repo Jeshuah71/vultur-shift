@@ -1,5 +1,5 @@
 # Current status
-F01–F09 accepted within the documented local scopes. F10–F40 remain unaccepted. Prior learning sandbox: Docker self-hosted Flagsmith, Python SDK boolean and integer remote config reads, Management API GET projects HTTP 200. Agent harness instructions, custom skill, Docs MCP and QA delegation validated for both agents; Codex audit and blocking hook validated. Claude hook configuration and shared log observed, exact source/blocking not independently verified. Backend regression tests and human-reported live F01/F02/F04 evidence are recorded below.
+F01–F09 and F29 accepted within the documented local scopes (10/40). F10–F28 and F30–F40 remain unaccepted. Prior learning sandbox: Docker self-hosted Flagsmith, Python SDK boolean and integer remote config reads, Management API GET projects HTTP 200. Agent harness instructions, custom skill, Docs MCP and QA delegation validated for both agents; Codex audit and blocking hook validated. Claude hook configuration and shared log observed, exact source/blocking not independently verified. Backend regression tests and human-reported live F01/F02/F04 evidence are recorded below.
 
 ## Repository migration — 2026-11-25
 
@@ -23,7 +23,7 @@ Existing work preserved: AGENTS.md was already modified; README.md, docs/ and .e
 
 The stack and modular monolith are approved. F03 registration declarations are implemented and validated: an allowlisted target origin, a POST reset path and a GET observation path. These are metadata contracts only; the Bank Sandbox execution/request-response protocols and actual reset/observation endpoints remain unimplemented or unverified. Safety/recovery execution contracts, remaining feature routes, exact dependency versions and broader resource budgets remain proposed or undefined. Dependency version locking and final license selection remain tasks before the public release; MIT is proposed, not selected. Official hackathon rules/deadline still need verification.
 
-Current next priority: F29–F32 safety and recovery through Guided Implementation, before live experiment execution. F09 is accepted as a pure candidate-sequence generator. F10 remains unimplemented; exact safety/recovery contracts must be agreed before execution. External contracts require official sources; live credentials, environments and infrastructure changes require separate authorization. All 40 features remain targets.
+Current next priority: F30 configuration snapshots and F32/F31 recovery/restoration through Guided Implementation, before live experiment execution. F09 is accepted as a pure candidate-sequence generator. F10 remains unimplemented; exact safety/recovery contracts must be agreed before execution. External contracts require official sources; live credentials, environments and infrastructure changes require separate authorization. All 40 features remain targets.
 
 ## Independent custom QA review
 
@@ -341,3 +341,29 @@ Independent custom QA recommends acceptance with no blocking correctness/securit
 Scope: canonical F06 graphs, including F08-filtered node subsets; change every differing Boolean flag once toward its target. Maximum sequence length 10 and candidate-order ceiling 1024, lower caller limits allowed. Six differing flags yield 720 orders; seven exceed the ceiling before permutation enumeration, even if constraints would block most orders. Present but blocked endpoints return no_monotonic_path, not proof of general unreachability; missing endpoints are rejected. Identical endpoints yield one zero-transition candidate. Fingerprints encode initial state and ordered operations, not environment context, reset baselines or execution outcomes. No endpoint, F10 execution or flag writes.
 
 Agent changes were limited to tests/documentation; application code was manually transcribed and inspected. No installs, credentials, network calls, mutations, commits or pushes. Optional future regression: sequence IDs across process hash seeds. Next priority is F29–F32 safety/recovery before any live execution; all 40 features remain targets.
+
+## F29 checkpoint — safety guard regression validation
+
+Inspected human-transcribed safety_models.py, safety_policy.py and safety_guard.py. Added twenty methods in tests/test_safety_guard.py. Full backend suite: `.venv/bin/python -B -m unittest discover -s tests -q` -> 176 passed. `.venv/bin/python -B -m ruff check --no-cache app tests` -> passed after correcting three line lengths in generated tests. `git diff --check` passed. Existing unrelated non-failing warnings remain.
+
+Tests use only synthetic scopes, grants and registered targets; real HTTP is blocked. Verified explicit target/scope authorization, empty/default-deny policies, production/reference/unknown/own-control denial, mismatched instance/URL/project/environment/target, revision and clock checks, expiration during read probes, capability completeness, fixed error codes, model-bypass revalidation and actual F04 service composition with synthetic read services. Registration/read access alone does not authorize. No real instance is allowlisted, no live request or mutation performed. Independent QA pending; F29 remains unchecked at this checkpoint.
+
+## F29 QA finding — UTC correction required
+
+Independent QA found a medium-severity timestamp defect: same-ZoneInfo subtraction/comparison during a DST repeated hour can accept a 70-minute grant as 10 minutes and can authorize before the actual issue instant. Primary agent independently reproduced it. Added two regression methods for America/Denver fallback; latest full run: 178 tests, 176 passed and two failed as expected. Ruff passed. This supersedes the earlier 176-pass checkpoint as current test status. F29 remains unchecked.
+
+Required human source corrections: normalize issued_at/expires_at to UTC before lifetime arithmetic in safety_models.py, and normalize the clock and both grant timestamps before comparisons in safety_guard.py. Application source remains untouched by the agent under Guided Implementation. Independent QA otherwise found no blocking authorization/disclosure issue and checked a supplemental 64-case authorization truth table. No real environment authorization or mutation occurred.
+
+## F29 UTC correction validated
+
+Inspected the human's saved corrections: grant duration arithmetic and guard clock/issue/expiration comparisons now normalize to UTC. Full suite from backend/: `.venv/bin/python -B -m unittest discover -s tests -q` -> 178 passed, including both DST regressions. `.venv/bin/python -B -m ruff check --no-cache app tests` -> passed; `git diff --check` -> passed. This supersedes the prior two-failure checkpoint. Independent QA revalidation requested; F29 remains unchecked until its recommendation. No application source edits, credentials, installations, live requests, mutations, commits or pushes by the agent.
+
+## F29 acceptance — 2026-11-26
+
+Independent custom QA recommends accepting the scoped authorization library with no remaining blocker. QA independently ran 178 tests, Ruff and diff checks successfully; an additional UTC oracle matched 64 DST lifetime combinations and 80 clock comparisons. Persisted regressions cover both original daylight-saving defects. F29 is now checked; earlier pending and failing checkpoints are superseded. Ten of forty features are accepted within documented scopes.
+
+The guard defaults to denial unless trusted server inventory classifies an exact instance/project/environment as disposable and an unexpired, current-revision grant binds it to a registered F03 target UUID. Own-control projects and production/reference/unknown environments deny. Fresh read-only F04 compatibility evidence is obtained internally after policy checks; read access cannot replace authorization. Limits: 128 classifications, 32 grants and a maximum 15-minute elapsed grant lifetime. Timestamps compare in UTC. No real policy or grant was activated.
+
+Acceptance covers library behavior only: no HTTP grant endpoint, mutation adapter or real write enforcement exists. Trusted operators must classify resources correctly, assign/rotate local instance IDs when instances are replaced, maintain server-owned policy revisions and replace active guards when policy changes. Scope decisions are not reusable execution tokens. Future writes must invoke the guard at their boundary and independently require snapshots, journaling, locking and recovery. F30/F32/F31 remain implementation targets before live execution.
+
+Human-transcribed source was inspected without agent edits. Agent additions are tests and shared documentation. No credentials accessed, dependencies installed, real HTTP requests, Flagsmith mutations, commits or pushes. Existing unrelated non-failing warnings remain recorded.
