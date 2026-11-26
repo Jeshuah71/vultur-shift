@@ -1,9 +1,9 @@
 # Feature status
-All application features initially unimplemented. Mark only after acceptance evidence.
+Acceptance is recorded only after verified criteria; evidence and limitations are in STATUS.md.
 
-- [ ] F01
-- [ ] F02
-- [ ] F03
+- [x] F01 — accepted for the configured local learning instance; human-reported live check plus 20 automated tests and independent QA.
+- [x] F02 — accepted for Sandbox/Development; human-reported live project/environment/feature-state discovery, 39 regression tests and independent QA; raw values and keys excluded.
+- [x] F03 — process-local target metadata registration accepted; allowlist/contracts, 58 regression tests and independent QA; no execution or Flagsmith authorization.
 - [ ] F04
 - [ ] F05
 - [ ] F06

@@ -1,2 +1,17 @@
 # Testing strategy
 Unit: state counts, stable ordering, constraints, pairwise coverage, BFS, failure fingerprint and minimizer; empty/invalid input, unreachable paths, budgets. Contract: verify real installed Flagsmith endpoints and response schemas; mocked error cases (401/403/404/429/5xx, timeout, malformed response). Integration: approved disposable environment, real flag writes/readback, SDK observation, deterministic target reset, identical final flags with different ledger outcomes, restore verification, interrupted recovery/conflict handling. E2E: UI and CLI show real data, replay, exports, unknown states; MCP reads only. Identity testing uses fixed synthetic identifiers and records effective variant; do not assume assignment distributions without evidence. Local quality gate: pytest, frontend tests, lint/typecheck/build, optional integration script with explicit human approval; no hosted CI dependency. Record commands, versions, actual outcomes and limitations. No fabricated metrics.
+
+## Current F01–F03 regression suite
+
+From backend/ with the existing virtual environment:
+
+```bash
+.venv/bin/python -m unittest discover -s tests -v
+.venv/bin/python -m ruff check app tests
+```
+
+The seven test files contain 58 test methods and use standard-library unittest (also collectable by Pytest). All configuration values are synthetic. Adapter/route tests block real HTTP transport and use HTTPX MockTransport or in-process TestClient. No external service, credential files or real process environment is required. Live read-only F01/F02 evidence is recorded separately as human-reported verification in STATUS.md; unit success alone does not establish live connectivity.
+
+## F03 registration coverage
+
+The same local unittest/Ruff commands cover target contracts, registry and routes. Target route tests replace registry dependencies, reject any Flagsmith settings dependency, and block outbound HTTP. Coverage includes conflict/idempotency, in-memory isolation, short-lived two-thread duplicate registration, disallowed destinations/paths, validation-bypass rechecks, Origin/JSON guards and fixed validation error redaction. No running target, credentials or live Flagsmith required. Current full suite: 58 tests passing; see STATUS.md for review and acceptance.

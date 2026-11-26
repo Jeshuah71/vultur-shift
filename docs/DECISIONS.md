@@ -15,8 +15,24 @@ Human approval confirms:
 
 Context: predecessor branding and mission conflicted with the expanded scope. The approved approach synchronizes context rather than replacing the harness. Product approval does not approve application architecture or remote mutations. Codex performed this migration with AI assistance; actual evidence is in STATUS.md.
 
-## Proposed — requires human approval
+## Approved — 2026-11-25: technical direction and learning scaffold
 
-FastAPI/React/SQLite/HTTPX stack, synthetic Bank Sandbox, modular monorepo, separate disposable test project/instance, sequential execution, graph approach and API routes. Algorithm notes describe candidate approaches, not implementation approval. Exact API/target schemas, tested versions and numerical resource budgets remain undefined. Never invent external contracts.
+Python/FastAPI/Pydantic/HTTPX backend; React/TypeScript/Vite frontend; SQLite persistence; Pytest/Vitest/Ruff local checks; Python standard-library core algorithms; modular monolith; separate Bank Sandbox; self-hosted open-source Flagsmith. React Flow is subject to compatibility verification. No paid infrastructure, Enterprise dependencies or GitHub Actions minute dependency.
+
+Sprint 01 targets F01–F04. Human approval permits minimal backend scaffolding, a local health route and focused configuration exercises. Important validation/mapping logic remains for the human developer; installation and live integration are not authorized by scaffolding approval. Proposed ports: Flagsmith 8000, backend 8002, Bank Sandbox 8003, frontend 5173.
+
+## Proposed — requires confirmation or further verification
+
+MIT license pending final confirmation. Separate disposable test project/instance, sequential execution, graph approach and remaining API routes. Algorithm notes describe candidate approaches, not implementation approval. Exact API/target schemas, tested versions and numerical resource budgets remain undefined. Never invent external contracts.
 
 Record later decisions with date, context, alternatives and implications. Verify license and official hackathon delivery requirements before publishing. No license selected yet.
+
+## Approved workflow — Guided Implementation for F01–F08
+
+The human types application source from complete, manageable code sections after repository inspection. Codex reviews actual saved files and runs tests before advancing. Direct application source edits require explicit authorization; repetitive test scaffolding and evidence-based documentation updates are permitted. Independent custom QA is required at feature completion. Tonight's F01–F08 goal is subject to validated progress; all 40 features remain targets.
+
+F01 tests currently use unittest because it is available in Python without installation; this does not replace the approved Pytest direction. TestClient's HTTPX deprecation warning remains recorded, not suppressed by unapproved dependency changes.
+
+## Implemented F03 scope — 2026-11-26
+
+Human-transcribed and QA-accepted target registration stores immutable reset/observation declarations in a process-local registry, one per explicitly allowed local Bank Sandbox origin. Registering an identical declaration is idempotent; conflicts are rejected. No availability probe, reset call or Flagsmith authorization is performed. This minimal scope avoids dependencies and remains separate from future execution, persistent experiment history and F29 environment-write authorization. API validation failures return fixed redacted messages rather than input-bearing details.

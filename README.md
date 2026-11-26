@@ -4,4 +4,6 @@ Software Transition Testing Laboratory.
 
 *Don't just test the state. Test the journey.*
 
-Open-source project under development. See [project context](docs/PROJECT_CONTEXT.md), [features](docs/FEATURES.md), and [status](docs/STATUS.md). No application functionality is implemented yet.
+Open-source project under development. See [project context](docs/PROJECT_CONTEXT.md), [features](docs/FEATURES.md), and [status](docs/STATUS.md). F01 Instance Connector and F02 Environment Explorer are accepted for the local learning instance. F03 Target Registration is accepted as process-local metadata storage without target execution or Flagsmith authorization. F04–F40 remain implementation targets.
+
+Backend entry point: backend/app/main.py; configuration: backend/app/config.py. With dependencies available in the backend virtual environment, run from backend/ with `python -m uvicorn app.main:app --host 127.0.0.1 --port 8002`. GET /health reports liveness. Connection and read-only project/environment/feature discovery use validated server-side configuration. Public discovery excludes credentials, environment keys and raw configuration values. Local test commands and evidence are in docs/TESTING.md and docs/STATUS.md.

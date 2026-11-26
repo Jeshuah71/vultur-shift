@@ -1,5 +1,5 @@
 # Current status
-Pre-implementation. Prior learning sandbox: Docker self-hosted Flagsmith, Python SDK boolean and integer remote config reads, Management API GET projects HTTP 200. Agent harness instructions, custom skill, Docs MCP and QA delegation validated for both agents; Codex audit and blocking hook validated. Claude hook configuration and shared log observed, exact source/blocking not independently verified. No Vultur Shift application code or feature acceptance tests yet.
+F01 and F02 accepted for the configured local learning instance; F03 accepted as process-local target metadata registration. F04–F40 remain unaccepted. Prior learning sandbox: Docker self-hosted Flagsmith, Python SDK boolean and integer remote config reads, Management API GET projects HTTP 200. Agent harness instructions, custom skill, Docs MCP and QA delegation validated for both agents; Codex audit and blocking hook validated. Claude hook configuration and shared log observed, exact source/blocking not independently verified. Backend regression tests and human-reported live F01/F02 evidence are recorded below.
 
 ## Repository migration — 2026-11-25
 
@@ -21,12 +21,189 @@ Existing work preserved: AGENTS.md was already modified; README.md, docs/ and .e
 
 ## Blockers and handoff
 
-Application development awaits human approval. Stack, target/reset/observation schemas, safety/recovery contracts, API routes, versions and resource budgets remain proposed or undefined. License and official hackathon rules/deadline still need verification.
+The stack and modular monolith are approved. F03 registration declarations are implemented and validated: an allowlisted target origin, a POST reset path and a GET observation path. These are metadata contracts only; the Bank Sandbox execution/request-response protocols and actual reset/observation endpoints remain unimplemented or unverified. Safety/recovery execution contracts, remaining feature routes, exact dependency versions and broader resource budgets remain proposed or undefined. Dependency version locking and final license selection remain tasks before the public release; MIT is proposed, not selected. Official hackathon rules/deadline still need verification.
 
-Recommended next task: a small architecture and contract proposal for human approval covering the F01/F02 read-only connector, F03 target contract and F29 safety boundary, with a developer exercise explaining configuration state versus application history. External contracts require official sources; live credentials, environments and infrastructure changes require separate authorization. All 40 features remain targets.
+Current next task: F04 Compatibility Check through Guided Implementation. Report observed read capabilities, unknown exact application version and untested writes honestly; no write probe is authorized. External contracts require official sources; live credentials, environments and infrastructure changes require separate authorization. All 40 features remain targets.
 
 ## Independent custom QA review
 
 The custom Codex QA subagent reviewed the migration read-only using the updated QA definition. No blocking or high-severity findings. One low-severity wording issue was corrected: audit.py was not directly invoked or independently tested, rather than claiming no automatic audit invocation occurred.
 
 QA independently confirmed syntax parsing, identical skills, unchanged F01–F40 rows/statuses, preserved security restrictions and harness wiring, expanded QA responsibilities, consistent product decisions and static context discovery. Fresh custom QA role instructions were observed in this review; fresh main Codex and Claude sessions remain untested. No application acceptance claimed.
+
+## Historical checkpoint — initial configuration scaffold (2026-11-25)
+
+Codex generated approved repetitive scaffolding: backend/pyproject.toml, app/__init__.py, app/main.py and app/config.py. GET /health returns {"status": "ok"} as process liveness only; no Flagsmith request or configuration loading occurs. Both configuration validation and environment mapping remain human TODO exercises with explicit NotImplementedError guards. No F01–F04 acceptance claimed; all 40 targets remain unchecked.
+
+Current Python: 3.13.9. Existing distributions: Pydantic 2.12.4, HTTPX 0.28.1, Pytest 8.4.2, Ruff 0.12.0. FastAPI and Uvicorn are absent from this interpreter. Nothing installed. Dependency declarations are not a tested lockfile; exact compatible versions remain to be selected after approved installation/testing.
+
+Actual checks:
+
+- Standard-library AST parsing of backend Python files and tomllib parsing of pyproject.toml: passed.
+- `python3 -m ruff check backend`: passed.
+- Direct checks using Settings() and load_settings({}): both raised the intended NotImplementedError; no real environment or credential values read.
+- `git diff --check`: passed.
+- Health endpoint runtime/HTTP test blocked by missing FastAPI; no server started or Pytest results claimed.
+
+Human-reported prior observations, not rerun in this task: self-hosted Flagsmith at http://localhost:8000, API base /api/v1/; GET /api/v1/projects/ with Authorization: Api-Key returned HTTP 200 and a JSON array containing Sandbox, project ID 1, organisation ID 1. Python SDK boolean and integer remote configuration reads succeeded. Environment retrieval, feature-state retrieval and writes remain unverified. These IDs are historical context, not a mutation allowlist or credential isolation guarantee.
+
+Handoff: implement validate_local_configuration first, then load_settings with synthetic mappings. Review URL restrictions, finite bounded timeout, missing versus empty key, defaults and secret exclusion before any outbound adapter is implemented. No dependencies, secrets, Flagsmith environments, frontend or Bank Sandbox changed. No commit created.
+
+## F01 — Guided Implementation and repeatable tests
+
+The human manually implemented app/config.py, app/integrations/flagsmith.py and the GET /api/connection route in app/main.py using Codex guidance. Codex inspected the saved files, identified and helped correct decorator, URL attribute, missing credential-check and import errors, and ran synthetic configuration/adapter/route checks. No application source was edited by Codex in this test-scaffolding step.
+
+Codex added backend/tests/test_config.py, test_flagsmith.py and test_routes.py. Tests cover defaults, environment allowlisting, loopback URL validation, timeout bounds, key validation/exclusion, GET path/authentication, missing-key early exit, status handling, redirect rejection, malformed responses, timeout/transport errors, safe route results and redacted configuration errors. Mocked adapter/route tests block real HTTP transport; route dependencies use synthetic mappings instead of the real environment.
+
+Verified commands from backend/:
+
+- `.venv/bin/python -m unittest discover -s tests -v`: 20 test methods passed, including table-driven subcases (17 initially, then three QA-driven additions).
+- `.venv/bin/python -m ruff check app tests`: passed after correcting two long lines in generated tests.
+
+Pytest is absent from the current .venv. Tests use standard-library unittest, which Pytest can also collect later; no dependency installation performed. The installed FastAPI/Starlette TestClient emits an HTTPX deprecation warning but the route tests pass. No dependency change made to suppress it.
+
+GET /health is now verified in-process. GET /api/connection returns HTTP 200 with connected/code for completed diagnostics, including unavailable/missing-credential results; invalid configuration returns HTTP 503 with fixed detail invalid_configuration. No keys or raw upstream bodies are returned. These are in-process/mocked observations, not live Flagsmith acceptance. F01 remains unchecked; all other feature IDs/criteria are unchanged. No credential access, live request, flag mutation or commit performed.
+
+### Independent F01 QA and final regression result
+
+The custom QA subagent independently reviewed app source/tests and ran the initial 17-test suite, Ruff and diff checks. No blocking correctness or credential-disclosure defect found for the minimal local connector. Low-severity findings: stale documentation (updated, with initial scaffold evidence explicitly marked historical) and missing invalid-header regression coverage (added). Further regression tests now verify trailing-slash URL construction, disabled proxy/redirect options, and the route composed with the actual adapter using MockTransport. Final suite: 20 tests passed; Ruff passed.
+
+Limits retained: HTTPX timeouts are phase/inactivity limits, not an overall wall-clock deadline; responses are buffered without a body-size cap. No claim of a hard total-time or memory bound. The array-of-objects response check reflects the observed sample only. Fresh live Flagsmith verification is still required before F01 acceptance; no credential or environment access by the agent is authorized by these mocked tests.
+
+Next human action: run the local read-only adapter check against the isolated learning instance using a privately entered management key. Report only connected/code, never the key or raw upstream response. Do not advance to F02 until F01 live evidence and final QA acceptance are recorded.
+
+## F01 live verification — human-reported evidence
+
+The human ran the provided read-only adapter script against the configured local Flagsmith instance and reported connected=True with code=connected. This is human-reported live evidence, not an agent-observed network response. The agent did not access the management key or make a live request. The current adapter reports connected only after HTTP 200 and a JSON array of objects; no environment discovery, feature-state retrieval or write capability is implied.
+
+After this report, `.venv/bin/python -m unittest discover -s tests -q` from backend/ passed all 20 tests. Final independent QA acceptance review completed. F01's live adapter behavior and in-process route composition are covered separately; the HTTP route was not tested live against Flagsmith.
+
+### Final F01 acceptance
+
+The custom QA subagent independently reran all 20 tests and Ruff successfully, reviewed the added regressions, and found no remaining blocker for F01 on the configured local learning instance. F01 is accepted based on the human-reported successful live adapter result plus automated/mocked configuration, adapter and route evidence. FEATURE_STATUS.md updated only for F01. Earlier pending statements above are historical checkpoints superseded by this acceptance.
+
+F02–F40 remain unchecked. Environment/feature-state retrieval, pagination/version compatibility and write operations remain unverified. Next: inspect official documentation or a version-matched local schema before providing the first F02 implementation section. Keep the Guided Implementation workflow: human types application code, agent reviews and tests; no silent application source edits.
+
+## F01 re-verification and F02 contract inspection
+
+At the human's request, rechecked F01's acceptance criterion (connect to configured self-hosted instance and report actual connectivity without revealing keys). Current evidence remains: human-reported live connected=True/code=connected; agent-run 20 regression tests; independent QA approval for this configured local learning instance. Re-ran `.venv/bin/python -m unittest discover -s tests -q`: 20 tests passed; `.venv/bin/python -m ruff check app tests`: passed. The existing non-failing TestClient deprecation warning remains. F01 checkbox retained; F02 remains unchecked.
+
+Read-only unauthenticated inspection of the installed instance's /api/v1/docs/ identified /api/v1/swagger.json. Retrieved and inspected that schema without management credentials or resource enumeration. OpenAPI 3.1.0; info.version is v1 (API version, not application release). Schema SHA256: d53ec32a86840b35b49c009007df85068f3e3a1b6c25198d6413db105fa5c8ae. Exact application image/release remains unverified; Docker metadata query was blocked by sandbox access and was not retried because installed-schema verification suffices for this step.
+
+Verified installed schema contracts for F02:
+- GET /api/v1/projects/: array of ProjectList objects; fields include integer id/organisation and string name.
+- GET /api/v1/environments/?project={project_id}&page={page}: paginated object containing count/results and next/previous links; environment fields include id/name/project and api_key. The future public projection must omit api_key and all unspecified fields.
+- GET /api/v1/projects/{project_pk}/features/?environment={environment_id}&page={page}: paginated feature definitions with environment_feature_state. The environment filter is an integer ID. FeatureStateSerializerSmall declares id, enabled, feature_state_value, environment, identity and feature_segment. Value types declared here: string/integer/boolean/null.
+
+Schema verification is not an authenticated runtime test of those discovery operations. Do not infer undocumented response forms or enabled capabilities. Use the verified feature-context route to avoid an environment key in a path. Future pagination must have a hard page budget and reconstruct local page requests rather than blindly following upstream next URLs. Public responses must use explicit field allowlists; no credentials, environment keys, raw responses or unreviewed remote values.
+
+F02 first human coding step: extract the existing connector's GET/JSON/error logic into one reusable private helper in app/integrations/flagsmith.py, preserving check_connection behavior. Agent provides source for transcription only; application file remains unchanged until the human types it. No F02 application code or feature acceptance claimed yet.
+
+## F02 checkpoint — shared connector and project discovery
+
+Inspected the human's saved shared _get_json refactor and ProjectSummary/list_projects implementation. F01's 20 regressions and Ruff passed. Seven additional mocked helper scenarios verified path restrictions and query construction. Added backend/tests/test_discovery.py with four test methods for project field projection/redaction, empty results, invalid responses and authentication errors. Full suite now passes 24 test methods; Ruff passes. No live request, credential access or application source edit by the agent.
+
+Next human coding section: environment discovery using one upstream page per call, explicit integer project/page arguments, and a safe public page result that exposes only environment id/name/project plus count/page/has_next. Never expose api_key or upstream pagination URLs. This one-page design bounds each call to one request and avoids blindly following next links. Installed schema verified; authenticated environment retrieval remains pending. F02 stays unchecked.
+
+## F02 checkpoint — environment discovery validated with mocks
+
+Inspected the human's saved EnvironmentSummary, private page response, public EnvironmentPage and list_environments implementation. Added four environment regression methods covering explicit page/project query parameters, one request per call, exclusion of api_key and upstream URLs, empty final pages, rejected arguments, malformed envelopes and cross-project responses. Full unittest suite: 28 methods passed; Ruff passed. No application source modified by the agent, credentials accessed or live discovery requests made. F02 remains unchecked.
+
+Next section: feature discovery response models. Public results will expose feature IDs/names, enabled state and remote-value type; raw remote configuration values stay internal and excluded from serialization because they may contain secrets. Unknown/unavailable environment state must remain distinguishable from disabled. Fetching and projecting the installed feature-context route follows after these models are reviewed.
+
+## F02 checkpoint — feature discovery validated with mocks
+
+Inspected the human's saved feature_models.py and feature_discovery.py. Added five regression methods covering the installed feature-context query, safe projections, exact string/integer/boolean/null type labels, unavailable versus disabled state, key/value/link exclusion, single-page requests, invalid arguments, malformed responses and mismatched project/environment/override context. Full suite: 33 test methods passed. Ruff passed after shortening one generated test line. No application source modified by the agent, credentials read or live discovery requests made.
+
+Next human coding section: expose project/environment/feature discovery through typed GET routes and convert FlagsmithReadError to fixed safe HTTP errors. F02 remains unchecked until route tests, independent QA and human-run live read-only discovery evidence are complete.
+
+## F02 checkpoint — discovery routes and regression suite
+
+Inspected the human's saved GET /api/projects, /api/environments and /api/features routes and shared FlagsmithReadError handler. Added five route regression methods covering missing credentials, invalid query rejection, safe error status mapping, redacted invalid configuration and all three routes composed with their actual adapters via MockTransport. Current suite: 38 unittest methods passed; Ruff passed after shortening two generated test lines. Existing non-failing TestClient warning remains. No application source edited by the agent.
+
+Discovery responses return explicit project/environment summaries and feature state availability, enabled flag and remote-value type; raw configuration values, environment keys and upstream pagination URLs are excluded. Each environment/feature call reads a single page with explicit page number. Discovery failures use fixed detail codes (missing credentials/rate limit 503, timeout 504, other upstream failures 502); invalid query parameters return 422. F01 diagnostic semantics remain unchanged.
+
+Independent custom F02 QA requested. F02 remains unchecked pending review and human-run live read-only verification against the local installation. No credentials accessed, real process environment read by tests or live discovery request performed by the agent.
+
+### Independent F02 QA — ready for live verification
+
+Custom QA independently ran the 38-test suite, Ruff and diff checks and reviewed actual source plus the installed schema. No blocking or high-severity defect found. One useful test addition was recommended: persisted unsupported-path regression. Added it; final suite now passes 39 methods, and Ruff passes. No application code changes by the agent.
+
+Acceptance limitation: an empty or entirely unavailable feature page alone does not prove environment/project membership or actual state discovery. The human live check must select an environment from the selected project's safe environment listing and observe at least one available feature state where existing sandbox data permits. Do not create or modify data to manufacture acceptance. If no state is available, record that as incomplete evidence. F02 remains unchecked.
+
+## F02 live acceptance — human-reported evidence
+
+The human ran the corrected interactive `python -c` verification using the actual FastAPI routes in TestClient and live local Flagsmith. The earlier heredoc command failed at input() because stdin contained the script; its successful project read was partial evidence only. The corrected command completed all three discovery reads.
+
+Observed safe output supplied by the human:
+- Project: Sandbox, id 1, organisation 1.
+- Environments: count 2, page 1, has_next False; Development id 1 and Production id 2, both project 1. These are listed metadata, not a write allowlist.
+- Selected Development id 1 for feature discovery. No Production feature-state request was made by the provided script.
+- Features: count 2, page 1, has_next False; dark_mode id 1, state_available True, enabled True, value_type null; max_login_attempts id 2, state_available True, enabled True, value_type integer.
+- Final message: F02 live discovery passed. Raw values, environment keys and management credentials were absent from the public result supplied.
+
+This live result is human-reported and was not independently reproduced by the agent. Current local regression recheck: 39 unittest methods passed; Ruff passed. Independent QA previously found no blocking defect; its acceptance condition of selecting a returned environment and observing available feature states is now satisfied. F02 is accepted for this local setup with its deliberate redaction policy, one-page-per-call design and installed-schema contracts. F01 remains accepted; F03–F40 remain unchecked. Prior pending statements above are historical checkpoints superseded by this section.
+
+Remaining limits: raw configuration values intentionally withheld; writes, identity/segment evaluations and multivariate outcomes remain unverified. Exact installed application release is unverified (installed schema fingerprint is recorded). HTTPX phase/inactivity timeouts are not a total deadline; no response size cap. TestClient deprecation warning remains non-failing. No agent credential access, live authenticated request, configuration mutation, application source edit or commit in this acceptance step.
+
+Handoff: next is F03 Target Registration. Continue one manageable source section at a time for human transcription, then inspect actual implementation and tests. Keep registration separate from executing HTTP operations; reset/observation protocols remain proposals until defined.
+
+Final custom QA recommendation after the live report: accept F02 for the configured local instance. QA explicitly distinguishes its earlier independent 38-test/Ruff verification from the primary agent's latest 39-test/Ruff run and the human-reported live result. Listing Production metadata does not authorize modifying that environment.
+
+## 2026-11-26 — F02 revalidation and F03 start
+
+Revalidated F02 acceptance evidence: human-reported live route-to-Flagsmith discovery for Sandbox project 1 / Development environment 1, available dark_mode and max_login_attempts states, safe public projections, prior independent QA acceptance. Reran `.venv/bin/python -m unittest discover -s tests -q`: 39 methods passed; `.venv/bin/python -m ruff check app tests`: passed. TestClient deprecation warning remains non-failing. No new authenticated live requests or credential access by the agent. F02 stays accepted; F03 remains unchecked.
+
+F03 acceptance criterion inspected: register an allowed local HTTP target and reset/observation contracts; reject unapproved destinations. First proposed source section for human transcription: app/targets.py with typed, immutable registration declarations. Initial target-origin policy is an explicit local Bank Sandbox allowlist (http://127.0.0.1:8003 and http://localhost:8003), independent of the Flagsmith instance setting. Paths must be plain relative endpoint paths; reset is declared POST and observation GET. Example /reset and /observe paths are proposed target contracts, not verified existing Bank Sandbox endpoints.
+
+Registration must store declarations only: no HTTP requests, reset execution, availability claim, Flagsmith key handling or feature-flag authorization. Target registration and Flagsmith write allowlisting remain separate. Future target execution must revalidate destinations at use time; F29 write authorization is unimplemented. Existing HTTP adapter is not invoked during registration. No target source created by the agent; human typing/review comes next.
+
+## F03 checkpoint — target contracts validated
+
+Inspected the human's saved app/targets.py. Added six unittest methods covering approved local origins and normalization, rejected alternative destinations/ports/credentials, path escapes and control characters, fixed method declarations, rejection of authorization/credential fields, names and nested immutability. Full suite: 45 methods passed; Ruff passed. No HTTP requests or application source edits by the agent. F03 remains unchecked because no registration store or routes exist yet.
+
+Next human coding section: app/target_registry.py, a bounded process-local registry with UUID identifiers, idempotent identical registrations, conflict detection for changed declarations at the same origin, and a lock around shared state. Store one declaration per allowlisted origin, so the fixed origin allowlist also bounds registry size. This deliberately stores metadata only and does not persist across restarts; no target availability, reset execution or Flagsmith authorization is implied. Future application routes will use the existing FastAPI instance without depending on Flagsmith credentials.
+
+## F03 checkpoint — registry validated
+
+Inspected the human's saved app/target_registry.py. Added six regression methods covering register/get/idempotent duplicates without HTTP, conflicting declarations preserving original state, unknown IDs, independent list snapshots and registry instances, revalidation of bypass-created models (including nested paths), and concurrent duplicates using two short-lived threads. Full suite: 51 test methods passed; Ruff passed. Only the existing non-failing TestClient deprecation warning remains. No target/Flagsmith requests, credentials or application source edits by the agent.
+
+Next human coding section: add target register/list/get routes to the existing FastAPI app using a process-local registry dependency, independent of get_settings and Flagsmith adapters. POST will require application/json and reject unapproved browser Origin headers; this is a local metadata registration guard, not authentication or permission to execute operations. Registration has no outbound effects. F03 remains unchecked pending route validation and independent QA.
+
+## F03 checkpoint — route tests reveal validation-response redaction gap
+
+Inspected the human's saved registration routes. Added seven route regression methods covering register/duplicate/list/get, conflicts, UUID validation, Origin/content-type guards, destination/authorization rejection, independence from Flagsmith settings and no outbound HTTP. Full suite ran 58 tests: 57 passed, one failed. Ruff passed.
+
+Failing security regression: FastAPI's default RequestValidationError response echoes rejected input values, including a synthetic management_key field. Pydantic hide_input_in_errors does not sanitize this HTTP error representation. No real credential was used or exposed; the test uses synthetic-private-key. This is a gap in the guided source supplied by Codex, not a transcription error.
+
+Required next human edit in app/main.py: handle RequestValidationError with fixed HTTP 422 detail invalid_request, without serializing error inputs, context or body. Application source remains unchanged by the agent. F03 stays unchecked; rerun all tests and obtain independent QA after the correction. No live target requests or Flagsmith mutations were performed.
+
+## F03 checkpoint — validation redaction corrected
+
+Inspected the human's saved RequestValidationError handler: HTTP 422 now returns fixed detail invalid_request without submitted values or exception details. Full command from backend/: `.venv/bin/python -m unittest discover -s tests -v` ran 58 tests, all passed. `.venv/bin/python -m ruff check app tests` passed. This includes rejected-secret redaction, metadata registration/readback, conflicts, browser guards, path/origin restrictions, thread safety, validation-bypass rechecks and unchanged F01/F02 regressions. Independent custom QA completion review requested; F03 remains unchecked until its result.
+
+No running Bank Sandbox is required for registration acceptance: declarations are stored and retrieved without target execution, availability claims or Flagsmith authorization. The human also reported the provided in-process route smoke check passed with outbound HTTP blocked. Registry is per process and loses registrations on restart; no persistence or cross-worker coordination claimed. Existing non-failing TestClient deprecation warning remains.
+
+## Final F03 acceptance — 2026-11-26
+
+Independent custom QA recommends accepting F03 as process-local target metadata registration; no blocking defect or test gap found. QA independently reran all 58 tests, Ruff and diff checks successfully, and additionally verified malformed JSON and invalid UUID requests return fixed redacted HTTP 422 without storing a declaration. The corrected RequestValidationError handler and final results are recorded above, superseding the earlier failing checkpoint.
+
+Acceptance evidence: exact local origin allowlist and constrained reset/observation paths; immutable typed declarations; idempotent register/list/get; UUID lookup; conflicts preserving original state; snapshot revalidation and locked check-and-insert; Origin/JSON request guards; no credential loading, network requests or Flagsmith authorization; submitted secrets excluded from validation errors. The human also reported the in-process registration route check passed with outbound HTTP blocked. F03 checkbox now checked; F01/F02 unchanged.
+
+Scope: metadata only. Registrations disappear on restart, are not shared across worker processes, and do not prove target availability. Example /reset and /observe paths remain declared contracts, not verified Bank Sandbox endpoints. Registration never authorizes target execution or feature-flag mutations. Future execution must revalidate destinations and obtain its own authorization. No live target call is needed for this acceptance; no Flagsmith changes performed.
+
+QA suggested future persistent regressions for malformed JSON, exact invalid-UUID response shape and concurrent conflicting declarations; these are non-blocking additions, not claims of current test coverage. The existing TestClient deprecation warning remains non-failing. Next feature is F04 Compatibility Check; application source remains for human transcription.
+
+## Pre-push cleanup and repeated security review — 2026-11-26
+
+Approved cleanup changed only .gitignore, .env.example, docs/TESTING.md and this status file. Application source, dependency declarations/versions, feature acceptance, harness and security configuration were not changed. Existing implementation/documentation work remains unstaged.
+
+Ignore rules now explicitly exclude egg-info directories, Ruff caches, SQLite/database files and WAL/SHM sidecars, and coverage data. All 17 artifact/private-file ignore probes passed; .env.example remains publishable. Existing generated egg-info files were retained locally and are now ignored, not deleted. No tracked runtime artifacts found.
+
+.env.example documents the three supported backend environment variables using public localhost/timeout defaults and a commented synthetic management-token placeholder. Its two active settings were validated using load_settings with an explicit example mapping; no real environment or credentials read. It explicitly states that .env files are not automatically loaded. TESTING.md now correctly records seven test files and 58 methods; current status distinguishes implemented F03 registration declarations from unverified target execution protocols.
+
+Validation from backend/: `.venv/bin/python -B -m unittest discover -s tests -v` -> 58 passed; `.venv/bin/python -B -m ruff check --no-cache app tests` -> passed. Existing TestClient deprecation warning remains non-failing. `git diff --check` passed. Independent custom QA reviewed cleanup and found no new blocker; F01–F03 acceptance unchanged.
+
+Repeated heuristic security review covered 46 tracked/untracked publishable files, all three reachable commits and 37 unique historical blobs, plus commit-message markers. No non-placeholder secret candidates, sensitive runtime-file paths in reachable history, or unnecessary local-user paths/email text in scanned project files were found. Ignored private/runtime file contents were not opened. Tracked MCP configuration uses a public documentation endpoint without credentials. No hosted Actions workflows or dependency on Actions minutes found. These checks are evidence-based heuristics, not a guarantee against every possible secret format.
+
+Current staging candidates: nine modified tracked files plus 16 untracked backend source/config/test files; no files staged. Git remote remains unconfigured. Existing commit metadata contains a non-GitHub-noreply email; the human must decide whether it is appropriate before making history public. Dependency version locking, clean-clone setup verification, final license selection (MIT proposed) and official submission requirement verification remain public-release tasks. No dependency installation, credential access, flag mutation, commit, push or history rewrite performed.

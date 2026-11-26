@@ -1,3 +1,53 @@
-# Proposed API (not implemented)
+# API specification
+
+## Route catalog (/health, /api/connection, F02 discovery and F03 target registration implemented)
 GET /health; GET /api/connection; GET /api/projects; GET /api/environments; GET /api/features; POST /api/scenarios/validate; POST /api/experiments/plan; POST /api/experiments; GET /api/experiments; GET /api/experiments/{id}; POST /api/experiments/{id}/replay; POST /api/experiments/{id}/minimize; POST /api/experiments/{id}/recover; GET /api/experiments/{id}/export. Use typed models and explicit run IDs/status. Never expose SDK or management keys. Local-only service initially; protect mutation endpoints, reject concurrent experiments and unknown environments. Proposed routes may change via recorded decision.
-Flagsmith external endpoints: GET /api/v1/projects/ verified in learning sandbox; SDK read flags and remote integer verified. Environment discovery, feature-state reads/updates and other management operations NOT verified. Consult actual local API schema and official docs; no guessed PATCH payloads. Demo target contract: reset synthetic ledger, observe effective flags/identity, perform deterministic operation, inspect ledger invariants. Define exact schema before implementation.
+Flagsmith external endpoints: GET /api/v1/projects/ verified in learning sandbox; SDK read flags and remote integer verified. Installed discovery schema and human-run local project/environment/feature-context reads verified as documented below; writes and other management operations remain unverified. Consult actual local API schema and official docs; no guessed PATCH payloads. Demo target contract: reset synthetic ledger, observe effective flags/identity, perform deterministic operation, inspect ledger invariants. Define exact schema before implementation.
+
+## Implemented and tested in-process
+
+GET /health is defined in backend/app/main.py and returns HTTP 200 with {"status": "ok"}. It reports process liveness only, not Flagsmith connectivity, and remains available with invalid Flagsmith settings.
+
+GET /api/connection loads validated server-side settings and invokes the read-only adapter. A completed diagnostic returns HTTP 200 with connected (boolean) and code (string), including failed diagnostics. Invalid configuration returns HTTP 503 with {"detail": "invalid_configuration"}. Missing credentials prevent an outbound request. Credentials, upstream bodies and raw exceptions are never part of the response. Connection success currently requires HTTP 200 with an array of JSON objects from the previously observed projects endpoint; this is a deliberately limited sample contract, not environment discovery or a compatibility guarantee.
+
+Both routes have in-process regression tests. The human reported a successful live local adapter check (connected=True, code=connected); the HTTP route is verified in-process, not end-to-end against live Flagsmith. The three discovery routes below are now implemented; experiment routes remain proposed.
+
+Human-reported learning-sandbox evidence: GET /api/v1/projects/ used Authorization: Api-Key and returned a JSON array including Sandbox (project ID 1, organisation ID 1). This is an observed sample, not a complete versioned schema or a guarantee about pagination. Subsequent human-run F02 verification confirmed environment and feature-context reads; writes remain unverified.
+
+Current connector limits: HTTPX timeout is per network phase/inactivity, not an overall deadline. Responses are buffered with no explicit size cap. These limits are acceptable only for the current small local diagnostic, not a claimed general resource guarantee.
+
+## F02 installed-schema verification (read-only)
+
+Source: unauthenticated local Swagger UI at http://localhost:8000/api/v1/docs/ and its declared schema http://localhost:8000/api/v1/swagger.json. OpenAPI 3.1.0; API version v1, exact application release unverified. Schema fingerprint recorded in STATUS.md.
+
+| GET path | Query | Declared response |
+|---|---|---|
+| /api/v1/projects/ | None | Array of ProjectList |
+| /api/v1/environments/ | project (integer), page (integer) | PaginatedEnvironmentSerializerWithMetadataList: count, results, next, previous |
+| /api/v1/projects/{project_pk}/features/ | environment (integer), page (integer); optional page_size | PaginatedListFeatureList with environment_feature_state |
+
+Project fields include id/name/organisation; environment fields include id/name/project/api_key. The latter is upstream-only and must never be returned to clients or logs. Contextual feature state includes enabled and feature_state_value; do not expose raw upstream objects. Remote configuration values may themselves be sensitive and need explicit presentation policy. Pagination links must not be blindly followed. The human subsequently verified authenticated discovery reads through the implemented routes; no writes performed. See F02 live acceptance below.
+
+## F02 implemented routes
+
+- GET /api/projects: safe array with id/name/organisation.
+- GET /api/environments?project_id={positive_integer}&page={positive_integer}: count/page/has_next/results, with environment id/name/project only; page defaults to 1.
+- GET /api/features?project_id={positive_integer}&environment_id={positive_integer}&page={positive_integer}: count/page/has_next/results with feature id/name/project/state_available/enabled/value_type. Raw configuration values are not returned. State unavailable is distinct from disabled; a present null value is labeled null.
+
+Each paginated call fetches one upstream page and does not follow next URLs. Invalid query parameters return 422; invalid configuration returns 503/invalid_configuration. Discovery integration errors return fixed detail codes: missing_credentials and rate_limited -> 503, timeout -> 504, invalid direct-call IDs/page -> 400, remaining integration failures -> 502. F01 /api/connection retains its diagnostic connected/code semantics.
+
+Routes, adapters, redaction and failure mapping have synthetic/mocked regression coverage. Independent QA passed and the human reported successful live discovery in Sandbox/Development. A feature-context request describes environment defaults, not evaluated identity/segment/multivariate assignment outcomes.
+
+## F02 live acceptance
+
+Human-reported route-to-live-Flagsmith verification listed Sandbox project 1, its Development/Production environment metadata, and two available feature states for selected Development environment 1: dark_mode enabled with null value type, and max_login_attempts enabled with integer value type. Both paginated results had has_next False. Public summaries contained no management keys, environment keys, upstream URLs or raw remote values. No write operations or Production feature-state reads were requested by the verification script. Acceptance applies to this local setup; other evaluated cohorts/variants are not implied.
+
+## F03 target registration — accepted as process-local metadata
+
+- POST /api/targets accepts name, allowlisted base_url, reset {path, method: POST} and observation {path, method: GET}. Methods default to their fixed values. Returns HTTP 200 with {id: UUID, registration: declaration}; identical repeats return the same ID. Changed declaration for the same origin returns 409/target_conflict.
+- GET /api/targets returns the process-local registration list.
+- GET /api/targets/{UUID} returns a registration or 404/target_not_found.
+
+Only http://127.0.0.1:8003 and http://localhost:8003 are accepted origins, with one optional trailing slash normalized away. Paths are plain slash-separated alphanumeric/underscore/hyphen segments. Other destinations, credential/authorization fields, query/fragment data and path escapes are rejected. POST requires application/json (otherwise 415/json_required), and rejects non-allowlisted browser Origin headers (403/unapproved_origin). No-Origin non-browser clients are permitted. These guards are not authentication or authorization to execute operations.
+
+Request validation errors across the app now return HTTP 422 with fixed {"detail": "invalid_request"}; rejected inputs are not echoed. Target routes do not depend on Flagsmith configuration, read credentials, send HTTP, verify target availability, execute reset/observation contracts or authorize feature-flag mutations. Registry is in-memory, one declaration per approved origin; restart clears it. /reset and /observe are example declared target paths, not verified running endpoints. Regression suite is 58 passing tests; independent QA passed and recommended acceptance. No live target call is implied or required for this metadata-only feature.
