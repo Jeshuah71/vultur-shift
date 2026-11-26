@@ -1,0 +1,5 @@
+# Four-day roadmap
+Day 1: rename/context, propose architecture for approval, verify Management API contract, and define the dedicated lab, target and compatibility contracts before F01–F04 implementation. Creating or modifying a lab requires separate explicit approval.
+Day 2: backend, demo, state/transition engine, assertions, snapshots and recovery (F05–F16, F29–F32). Gate: real ordered changes, observable failure and verified restoration.
+Day 3: fault replay/minimization, candidate path/revalidation, UI and history (F17–F24, F33–F36). Gate: two same-final-state sequences with distinct verified outcomes.
+Day 4: consistency, CLI/YAML/portable CI/MCP (F25–F28, F37–F40), QA, docs, reproducible Docker setup, video and submission. Aim to finish Saturday evening before previously reported Sunday deadline; verify current official deadline. All 40 remain targets; P0/P1/P2 determine order, not removal. Use bounded implementations and track honest incomplete features. Essential workflows run locally without paid infrastructure or GitHub Actions minutes. Do not spend time on unrelated harness features.

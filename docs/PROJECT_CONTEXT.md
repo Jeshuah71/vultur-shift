@@ -1,0 +1,7 @@
+# Vultur Shift — Software Transition Testing Laboratory
+**Don't just test the state. Test the journey.**
+Open-source developer tool for Toggle Wars Track 03, centered on self-hosted Flagsmith. Detect configuration-dependent and history-dependent application failures through actual ordered changes and HTTP assertions. Target users: developers, QA, SRE and release engineers. Not a replacement for Flagsmith or a production release controller.
+
+Human goal: learn algorithms, backend, frontend, distributed systems, testing and agent engineering hands-on. Require active developer participation, explain decisions, use small TODO exercises for core algorithms when requested and obtain approval before significant changes. Claude Code focuses on architecture/frontend; Codex on backend/algorithms/testing; QA agents review independently. Roles are flexible; avoid simultaneous edits.
+
+Constraints: Apple Silicon M1, 8 GB RAM, local Docker Compose, no paid infrastructure or Enterprise dependencies, no reliance on GitHub Actions minutes, English product/docs. All 40 features remain hackathon implementation targets; P0, P1 and P2 determine order, not removal. Use bounded implementations and record incomplete acceptance honestly. All essential development and validation workflows must run locally. Preserve existing harness. Hackathon schedule previously reported Nov 29 07:30 MST deadline; independently verify organizer requirements before submission. No claim of scientific novelty or production safety.

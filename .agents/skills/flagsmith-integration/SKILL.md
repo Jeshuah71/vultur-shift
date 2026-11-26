@@ -1,13 +1,17 @@
 ---
 name: flagsmith-integration
-description: Use when integrating, debugging, or testing Flagsmith SDKs, Management APIs, feature flags, or self-hosted environments in FlagForge.
+description: Use when integrating, debugging, or testing Flagsmith SDKs, Management APIs, feature flags, or self-hosted environments in Vultur Shift.
 ---
 
 # Flagsmith Integration
 
 ## Purpose
 
-Implement reliable and secure integrations with self-hosted Flagsmith while helping the human developer understand the underlying concepts.
+Implement reliable and secure integrations with open-source, self-hosted Flagsmith for Vultur Shift, the Software Transition Testing Laboratory, while helping the human developer actively participate and understand the underlying concepts.
+
+Read AGENTS.md, docs/PROJECT_CONTEXT.md, docs/STATUS.md and docs/FEATURES.md before development. Use boolean flags, remote configuration, identities, traits, segments, multivariate flags and evaluation strategies wherever technically appropriate and verified in the installed open-source edition. No Enterprise dependencies or paid infrastructure. Keep essential validation local.
+
+The addresses below describe the prior learning sandbox, not authorization to connect or mutate. Verify the approved disposable target before use.
 
 ## Local environment
 

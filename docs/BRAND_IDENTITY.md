@@ -1,0 +1,2 @@
+# Brand identity
+Vultur Shift (wordmark may render VulturShift): Vultur Sora 700 petroleum (#123E4A), Shift Sora 400 secondary teal (#24788A), on white (#FFFFFF). Software Transition Testing Laboratory. Tagline: Don't just test the state. Test the journey. Premium engineering tool, precise and evidence-based. Palette inspired by previous petroleum-blue gorilla concept, not exact sampled colors. No final logo asset yet. English interface and documentation. Avoid claims of guaranteed safe releases or unprecedented invention.

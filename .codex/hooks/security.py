@@ -11,7 +11,7 @@ def main() -> None:
 
     if "FLAGFORGE_BLOCK_TEST" in command:
         print(
-            "[FlagForge Security] Command blocked by policy.",
+            "[Vultur Shift Security] Command blocked by policy.",
             file=sys.stderr
         )
 
