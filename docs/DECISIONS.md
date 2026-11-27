@@ -1,5 +1,53 @@
 # Decision log
 
+## Implemented F13 policy — 2026-11-27
+
+Guided, human-transcribed scenario library accepted after independent QA and
+350 backend/22 sandbox tests. Reuse F03 declarations and F05/F06 configuration
+representations; preserve manually ordered paths in CandidateSequence without
+changing F09's monotonic generator. Structure and semantic validation remain
+separate from authorization/execution. Initial workload policy is Bank-specific.
+Typed request equality must distinguish Boolean from integer values.
+Per-field and aggregate hard bounds, fixtures and limitations are recorded in
+STATUS.md. No scenario endpoint/UI, executor, invariant evaluator or live
+operation is introduced. Future external parsers must cap raw input bytes;
+future execution must independently enforce F29-F32 and verify reset/effective
+transitions. Human retains source-edit, commit and push ownership.
+
+## Approved — 2026-11-27: live integration boundaries and Guided F13
+
+The human restored Guided Implementation: the human transcribes application
+source in VS Code from complete manageable files; the agent reviews saved code,
+generates authorized test scaffolding, runs regression checks and independent
+QA, and updates evidence-based documentation. Direct application edits require
+explicit approval. The human handles commits and pushes. The earlier remote
+Bank Sandbox direct-edit authorization was task-specific and is no longer the
+active workflow.
+
+Preserve F31's atomic conditional-write contract. GET followed by PATCH is not
+CAS and must not substitute for it. Initial execution tests use controlled
+adapters with genuine atomic compare-and-set. Continue F13, F14, F15 and
+controlled-adapter F10 while live mutation remains blocked. No live mutations,
+administrative changes or weakening of safeguards are authorized.
+
+Persistent target identity is approved as architectural direction, subject to
+detailed implementation review: distinguish stable registration identity,
+service/data incarnation and reset baseline; reject replacement/mismatch and
+never silently rebind dirty journals. The proposed SDK direction is approved:
+one complete validated environment-default evaluation per synchronization,
+bounded failures, and durable serialized transition initialization; mock flag
+mutation remains separate. Exact schemas and implementation still need review.
+A dedicated disposable Flagsmith instance remains the future containment
+strategy, not a substitute for CAS or authorization to provision it.
+
+F13 begins as a declaration/validation library: start state, bounded ordered
+changes, target operations, identities, assertions, invariants and explicit
+reset/observation contracts. Reuse existing target and Boolean planning
+representations. No HTTP executor or runner is part of this work. Validity is
+not authorization or experimentally verified safety. All 40 features remain
+targets; acceptance requires actual tests and independent QA, with library,
+API, UI and live scopes stated separately.
+
 ## Authorized implementation — 2026-11-26: Vultur Bank Sandbox
 
 The human explicitly authorized Supervised Agent Implementation while using a

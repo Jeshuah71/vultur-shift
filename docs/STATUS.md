@@ -1,5 +1,276 @@
 # Current status
 
+## F13 accepted — scenario declaration/validation library, 2026-11-27
+
+Independent custom QA recommends acceptance with no remaining blocker. F13 is
+now checked within library scope: F01-F09, F13 and F29-F32 are accepted, **14/40**.
+All 40 remain implementation targets; F10/F14/F15 are still unaccepted.
+
+Human transcribed all eleven scenario application files under backend/app/.
+Agent reviewed saved files without application edits and added 96 test methods
+across eleven test files. Strict versioned models compose target/reset and
+baseline declarations, Boolean changes, ordered HTTP declarations, synthetic
+identity/trait contexts, typed assertions and bank/idempotency invariants.
+Semantic validation revalidates complete input, checks exact process-local
+registry binding, cohort and invariant references, request equality/order,
+mutation-free retry measurement windows, declared verification and a fixed
+Bank workload policy. Reuses F05/F06 states/edges and CandidateSequence.
+Manual scenarios may revisit states; F09 automatic generation stays monotonic.
+
+Reusable scenario_bank_fixtures.py builds schema-first/engine-first plans from
+an explicit registered target and six supplied flag IDs. Tests verify identical
+baseline/workload/invariants/final all-true states and reversed first two
+transitions, with distinct sequence IDs. No live IDs are inferred. Construction
+and validation never register a target, reset data or execute an operation.
+
+Actual primary checks, independently repeated by QA:
+
+- backend/: `.venv/bin/python -B -m unittest discover -s tests -q`: 350 passed.
+- sandbox-app/: `../backend/.venv/bin/python -B -m unittest discover -s tests -q`:
+  22 passed.
+- root: `backend/.venv/bin/python -B -m ruff check --no-cache backend/app backend/tests sandbox-app`:
+  passed; `git diff --check`: passed.
+
+QA additionally checked fixture mapping order with nonsequential IDs. Earlier
+unit supplemental checks are documented below, separate from persisted tests.
+The Boolean/integer retry-equality bug discovered by QA is corrected by the
+human and covered in both directions for True/1 and False/0. The unused import
+was also corrected by the human. Existing TestClient/deferred malformed-model
+warnings remain non-failing; new fixture tests avoid malformed-type warnings.
+
+Local limits: ten selected flags/ten configuration changes, 32 HTTP operations,
+42 total steps, 32 assertions per response/128 including baseline, 16 invariants,
+eight identities/16 traits each, 16 path segments, 32 flat body fields, 8192
+encoded request bytes, declared response cap 65536 bytes and timeout 1-10 seconds,
+and 256 KiB serialized scenario content. Transport enforcement and raw input
+size limits remain future input/executor responsibilities. Scalar equality
+supports bounded string/signed-64-bit integer/Boolean/null, not floats or
+compound comparisons. Workload routes initially support Bank only.
+
+Scope limitations: no scenario API route or UI, HTTP executor, business invariant
+evaluator, runner, SDK call, live integration or execution authorization. A valid
+scenario/result is not a safety grant. Registry persistence/incarnation and
+cohort-safe application state remain separate work. Null trait runtime semantics
+are unresolved. Matching baseline declarations do not prove identical runtime
+data; future runs must reset/verify application state and observe each effective
+transition before advancing. F31 atomic conditional writes remain mandatory.
+
+Next: guided F14 bounded HTTP/assertion execution, followed by F15 evaluation and
+controlled-adapter F10 under the approved ordering. No dependencies installed,
+credentials accessed, network requests or Flagsmith mutations performed. No
+commits/pushes. The user's .gitignore modification remains untouched.
+
+## F13 semantic service validated — 2026-11-27
+
+Reviewed human-transcribed scenario_validation.py without application edits.
+Added twelve tests for revalidation, exact/unknown registry targets, ambiguous
+contracts, canonical mixed-direction graph paths, undeclared flags/broken prior
+values, cohorts, Bank workload/control boundaries, required verification,
+invariant composition and the ten-flag graph ceiling. Complete backend suite:
+342 passed; sandbox: 22 passed; combined Ruff --no-cache and git diff --check
+passed. Existing warnings remain non-failing. Independent QA passed twelve
+focused tests/Ruff with no blocker; supplemental oracle checked 31 repeated/
+mixed-direction paths (not persisted methods). Manual declared paths can revisit
+states; F09 automatic generation remains monotonic. Validation results are not
+execution tokens, target availability evidence or authorization. Reusable Bank
+fixtures and final F13 QA/acceptance remain pending. No application source edits
+by agent, network operations, credentials, commits or pushes.
+
+## F13 typed retry comparison corrected — 2026-11-27
+
+Inspected the human's saved comparison of (field name, scalar type, value)
+tuples. All four Boolean/integer mismatch regressions now pass. Complete
+backend suite: 330 passed; sandbox: 22 passed; combined Ruff --no-cache and
+git diff --check passed. Independent QA independently passed nine focused
+tests and Ruff, recommending helper acceptance with no remaining blocker.
+This supersedes the failing invariant-reference checkpoint below. Full scenario
+validation/fixtures and F13 acceptance remain pending. No application source
+edits by agent, network operations, commits or pushes.
+
+## F13 invariant-reference correction required — 2026-11-27
+
+Reviewed human-transcribed scenario_invariant_validation.py without source edits.
+Added eight reference/order/window tests; complete backend suite initially
+passed 329 tests. Independent QA passed these eight tests/Ruff but found a
+blocking typed-equality defect in the agent-supplied body comparison: Python
+model equality treats True/1 and False/0 as equal, accepting different JSON
+requests as identical retries. Primary agent persisted a ninth regression
+covering both pairs in both directions and reproduced all four failing subcases.
+Latest focused result: nine methods run, four subcase failures. This supersedes
+the earlier all-pass result as current validation status. Sandbox 22 passed;
+combined Ruff --no-cache and git diff --check passed. Human source correction
+must include scalar types when comparing request bodies. No source correction
+performed by agent. F13 remains incomplete and unchecked. No network, commits
+or pushes.
+
+## F13 whole-document structure — 2026-11-27
+
+Reviewed human-transcribed scenario_models.py without application edits. Added
+eight tests for composed JSON round trips/defaults, invariant identity/definition
+duplicates and limits, aggregate 128-assertion boundary including baseline,
+256-KiB serialized document rejection, unknown version/execution fields,
+required parts, aliasing, immutability, outer revalidation and iterator guards.
+Complete backend suite: 321 passed; sandbox: 22 passed; combined Ruff --no-cache
+and git diff --check passed. Corrected two generated-test line lengths only.
+Existing warnings remain non-failing. Independent QA passed eight focused tests
+and Ruff without a blocker. Supplemental reversed-check duplicate and deeply
+nested bypass checks passed (not persisted methods). Raw input bounds and
+semantic validity remain separate from structural parsing.
+Semantic/registry validation and reusable Bank fixtures remain incomplete.
+F13 remains unchecked; no network operations, application edits by agent,
+commits or pushes.
+
+## F13 ordered-step unit validated — 2026-11-27
+
+Reviewed human-transcribed scenario_steps.py without application edits. Added
+eight tests for order/JSON/union preservation, cross-kind duplicate IDs, exact
+10-transition/32-HTTP/42-total bounds, malformed nested declarations, repeated
+HTTP definitions with distinct IDs, collection guards, immutability and bypass
+revalidation. Complete backend suite: 313 passed; sandbox: 22 passed; combined
+Ruff --no-cache and git diff --check passed. Existing warnings remain non-failing.
+Independent QA passed eight focused tests/Ruff with no blocker; supplemental
+408-case budget grid matched the expected predicate (not persisted methods).
+Complete scenario validation must revalidate input and enforce continuity,
+cohort/target references and invariant relationships. F13 remains incomplete
+and unchecked. No application source edits by agent, network, commits or pushes.
+
+## F13 baseline import correction validated — 2026-11-27
+
+Inspected the human's removal of the unused Field import. Eight focused
+baseline tests, combined backend/sandbox Ruff --no-cache and git diff --check
+pass. Prior complete regression results remain 305 backend and 22 sandbox
+tests passed; no functional changes followed those runs. This supersedes the
+pending lint correction below. Independent QA already found no functional
+blocker. Baseline declaration unit accepted incrementally; F13 remains
+incomplete and unchecked. No application source edits by the agent.
+
+## F13 baseline unit — import correction pending, 2026-11-27
+
+Reviewed human-transcribed scenario_baseline.py without application edits.
+Added eight test methods for target UUID/JSON contracts, allowlisted destination
+and path restrictions, nested legacy-contract bypass revalidation, baseline
+round trips, required evidence/configuration, mandatory reset and immutability.
+Complete backend suite: 305 passed; sandbox: 22 passed; git diff --check passed.
+Combined Ruff reports one F401: unused pydantic.Field in scenario_baseline.py,
+present in the agent's supplied implementation. Human correction is to remove
+Field from that import; no application source correction performed by agent.
+Independent QA passed eight focused tests with no functional blocker; acceptance
+awaits the known lint correction. Registry binding is not yet implemented.
+F13 remains unchecked and incomplete; no
+execution, network requests, credentials, commits or pushes.
+
+## F13 invariant declaration unit — 2026-11-27
+
+Reviewed human-transcribed scenario_invariants.py without application edits.
+Added eight methods testing bank-check canonicalization and JSON round trips,
+known/nonempty/unique checks, strict required total bounds, all six repeated
+idempotency-reference pairs, union tags, unsafe fields, evaluation contexts,
+aliasing, immutability and bypass revalidation. Complete backend suite: 297
+passed; sandbox: 22 passed; combined Ruff --no-cache and git diff --check passed.
+Corrected one generated-test line length. Existing warnings remain non-failing.
+Independent QA independently passed eight focused tests/Ruff with no blocker;
+supplemental checks covered all 63 nonempty bank-check subsets, reverse ordering
+and JSON round trips (not persisted methods). Composition must enforce invariant
+limits, unique IDs/definitions, reference existence, cohorts and retry ordering.
+F15 must independently evaluate business facts. Neither F13 nor F15 is accepted
+by these declarations. No network operations, commits or pushes performed.
+
+## F13 HTTP declaration unit — 2026-11-27
+
+Reviewed human-transcribed scenario_http.py without application source edits.
+Added nine test methods covering canonical bodies/JSON round trips, relative
+paths and methods, GET body/duplicate-field rejection, exact 8192-byte encoded
+boundary and Unicode escaping, strict resource limits, required verification
+assertions, unknown transport/execution fields, aliasing and nested bypass.
+Complete backend suite: 289 passed; sandbox: 22 passed; combined Ruff --no-cache
+and git diff --check passed. Corrected one generated-test line length only.
+Existing warnings remain non-failing. Independent QA passed nine focused tests
+and Ruff, recommending unit acceptance without a blocker. Supplemental checks
+rejected seven unsafe/control-character paths and a bypass-constructed invalid
+timeout (not persisted test methods). Relative path syntax is not route
+authorization; final composition/execution must enforce target/cohort bindings,
+reset/configuration boundaries and aggregate budgets. F14 must enforce the
+declared encoding, streamed response limits and redirect rejection.
+No HTTP executor, runner, API/UI or live integration implemented; F13 remains
+unchecked. No network requests, credentials, commits or pushes.
+
+## F13 identity declaration unit — 2026-11-27
+
+Reviewed human-transcribed scenario_identities.py without modifying application
+source. Added eight regression methods for trait canonicalization/round trips,
+duplicate cohorts/identifiers/traits, bounds, strict types, tagged evaluation
+contexts, input aliasing, immutability, nested revalidation and iterator guards.
+Complete backend suite: 280 passed; sandbox: 22 passed; combined Ruff --no-cache
+and git diff --check passed. Existing warnings remain non-failing.
+Independent QA passed eight focused tests and Ruff with no blocker; additional
+six-permutation canonicalization and bypass-context checks passed (supplemental,
+not persisted methods). Null trait execution semantics remain unresolved;
+initial sandbox execution stays environment-default only until cohort state
+isolation exists. Final composition must validate declared cohort references.
+F13 remains unchecked; no execution, API/UI/live integration, application source
+edits by the agent, network requests, commits or pushes.
+
+## F13 assertion declaration unit — 2026-11-27
+
+Reviewed human-transcribed scenario_assertions.py without application edits.
+Added eight methods in tests/test_scenario_assertions.py covering tagged union
+selection, JSON round trips, exact scalar types, bounded literal paths, missing
+and unknown fields, status/ID limits, duplicates, collection guards, input
+aliasing, immutability and nested bypass revalidation. Complete backend suite:
+272 passed; sandbox: 22 passed; combined Ruff --no-cache and git diff --check
+passed. Corrected one line-length issue in generated tests. Existing warnings
+remain non-failing. Independent QA recommends accepting this declaration unit
+with no blocker, independently passing eight focused tests and Ruff. Its
+supplemental oracle covered 49 typed duplicate combinations and rejected a
+bypass-constructed Boolean path segment; these are not persisted test methods.
+Future evaluation must distinguish missing/null, exact scalar types and object
+key "0" versus array index 0. Scenario composition must enforce verification
+assertions and aggregate budgets. F13 remains
+unchecked: these are declarations only, without HTTP evaluation, execution,
+API, UI or live integration. No network requests, commits or pushes performed.
+
+## F13 configuration unit validated — 2026-11-27
+
+Reviewed the human-transcribed scenario_configuration.py without editing it.
+Added ten regression methods in tests/test_scenario_configuration.py covering
+F05 canonical compatibility, JSON round trips, bounds, exact scalar types,
+duplicate IDs, iterator rejection, input aliasing, frozen nested data, unknown
+fields, nested validation bypass and bidirectional/no-op change declarations.
+Complete backend suite: 264 passed; sandbox suite: 22 passed; combined Ruff
+with --no-cache and git diff --check passed. Corrected one line-length issue
+in agent-generated tests only. Existing non-failing warnings remain.
+Independent QA accepted this configuration unit with no blocker, independently
+running ten focused tests and Ruff. Supplemental QA matched 31 configurations
+across zero to four flags against F05 after JSON parsing and checked two JSON
+type rejections. These supplemental checks are not persisted test methods.
+Future scenario entry points must revalidate complete input before conversion;
+direct conversion of bypass-constructed models is not a validation boundary.
+Full F13 remains incomplete and unchecked. No API/UI/execution/live integration
+added, no network operations,
+application source edits by the agent, commits or pushes.
+
+## Guided F13 started — 2026-11-27
+
+The human approved continuing scenario/assertion/invariant work and controlled
+execution while retaining F31's atomic CAS requirement. Approved directions and
+the restored Guided Implementation workflow are in DECISIONS.md. No live
+mutation or administrative operation is authorized.
+
+Inspected F13 acceptance, target registration, Boolean state/graph/sequence
+contracts, safety libraries and Bank Sandbox endpoints. First transcription
+unit is the strict Boolean scenario configuration boundary; remaining scenario
+composition, validation, reusable matched-history fixtures and tests follow
+after reviewing the human's saved file. No F13 application source has been
+written by the agent and no F13 acceptance is claimed. F13 remains unchecked;
+accepted catalog count remains 13/40. API/UI/live integration are not supplied
+by this first library unit. No network operations, commits or pushes performed.
+
+Pre-transcription baseline checks: complete backend unittest suite 254 passed;
+complete sandbox unittest suite 22 passed; combined Ruff with --no-cache and
+git diff --check passed. Existing non-failing warnings remain. These validate
+the existing implementation, not the proposed F13 source. F13 tests and
+independent completion QA await actual saved application files.
+
 ## Bank Sandbox preservation checkpoint — 2026-11-27
 
 Reviewed the sandbox implementation, tests and all working-tree documentation

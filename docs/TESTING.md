@@ -1,5 +1,32 @@
 # Testing strategy
 
+## Current F13 checkpoint — 2026-11-27
+
+Complete current backend suite: **350 tests in 36 files**; sandbox: **22 tests**.
+Primary and independent QA ran both complete suites successfully plus combined
+Ruff --no-cache and git diff --check. Historical per-feature totals below are
+earlier checkpoints. F13 adds 96 methods across eleven test files and uses the
+existing unittest environment, without new dependencies.
+
+Scenario tests cover strict/tagged/immutable structure, serialization, canonical
+planning compatibility, bounds and duplicates, nested bypass revalidation,
+registry/cohort/operation/invariant relationships, typed retry equality and
+all 24 retry-order permutations. Matched Bank fixtures have the same baseline,
+workload, assertions/invariants and final flags with opposite initial orders.
+Tests block sockets where composing public services/fixtures. No network or
+actual scenario execution is needed. This does not validate F14/F15 execution,
+live Flagsmith, runtime reset equivalence or SDK transition freshness.
+
+Focused scenario suite from backend/:
+
+```bash
+.venv/bin/python -B -m unittest discover -s tests -p 'test_scenario*.py' -q
+```
+
+Run complete regression and combined lint commands from the current STATUS.md
+for the final gate. Preserve exact scalar types during F14 equality evaluation;
+missing/null and object-key/array-index distinctions are part of the contract.
+
 ## Independent Bank Sandbox
 
 From `sandbox-app/`, reuse the installed backend virtual environment:

@@ -13,7 +13,7 @@ Acceptance is recorded only after verified criteria; evidence and limitations ar
 - [ ] F10
 - [ ] F11
 - [ ] F12
-- [ ] F13
+- [x] F13 — reusable Boolean scenario declaration/validation library accepted; strict target/baseline/steps/identities/assertions/invariants, canonical planning reuse and matched Bank fixtures; 350 backend tests, 22 sandbox tests and independent QA; API/UI/execution/live integration absent.
 - [ ] F14
 - [ ] F15
 - [ ] F16

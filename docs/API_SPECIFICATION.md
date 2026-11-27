@@ -1,5 +1,34 @@
 # API specification
 
+## F13 implemented scenario library (no HTTP endpoint)
+
+ScenarioDefinition uses schema_version="scenario-v1" and composes target,
+baseline, identities, program and invariant declarations. JSON parsing uses
+model_validate_json; internal Python input uses strict typed values, including
+UUID objects. Future YAML adapters must use an explicit validated serialization
+boundary; no YAML loader is supplied. All future external entry points must
+bound raw content before parsing and return redacted errors.
+
+validate_scenario(declaration, registry) revalidates the complete model and
+returns ScenarioValidationResult with scenario, configuration_sequence and
+final_configuration. Results are planning data, not execution tokens. Scenario
+input contains no credentials, safety policies or authorization results.
+Configuration and HTTP steps use kind tags; HTTP steps declare status/exact
+scalar JSON assertions and optional identity evaluation references. Invariants
+declare bank consistency or idempotency checks without evaluating them.
+
+The trusted server-side initial workload policy allows GET /health, POST
+/transactions, POST /settle and GET of the registered observation path. Ordinary
+HTTP steps cannot call the reset path or /flags. Baseline reset/observation
+contracts come from an exactly matching F03 registration. No availability probe,
+reset, SDK evaluation or mutation occurs during validation.
+
+build_bank_scenarios(target, flag_ids) returns two reusable declarations from
+explicit synthetic/verified IDs; callers must separately validate registry
+binding. Library tests establish matched declarations, not executed outcomes.
+POST /api/scenarios/validate remains proposed, not implemented. No F14/F15/F10
+execution capability is implied. Exact budgets and limitations are in STATUS.md.
+
 ## Implemented independent Bank Sandbox (mock mode)
 
 `sandbox-app/bank_sandbox/main.py` serves port 8003 separately from the backend.

@@ -1,5 +1,14 @@
 # Four-day roadmap
 
+2026-11-27 current checkpoint: F13 scenario declaration/validation library and
+matched Bank fixtures accepted after 350 backend/22 sandbox tests, Ruff and
+independent QA. Scoped feature count is 14/40. Guided Implementation remains
+active; human transcribes application code and handles commits/pushes.
+Next is F14 bounded HTTP/assertion execution, then F15 independent business
+evaluation and controlled-adapter F10. Live write integration remains blocked;
+retain genuine atomic CAS, F29-F32 protections and future disposable isolation.
+Historical priority checkpoints below are superseded by this current ordering.
+
 2026-11-26 checkpoint: the human prioritized and authorized direct implementation
 of the separate Bank Sandbox during the remote mobile session. The minimum
 mock target and intentional history-dependent demonstration are implemented,

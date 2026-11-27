@@ -1,5 +1,16 @@
 # Architecture direction
 
+F13 implemented library: scenario_configuration.py provides strict Boolean
+input wrappers over F05; scenario_assertions.py and scenario_identities.py define
+typed declarations; scenario_http.py and scenario_invariants.py declare workload
+and business rules. scenario_baseline.py composes F03 contracts; scenario_steps.py
+preserves ordered changes/operations. scenario_models.py enforces document-level
+budgets. scenario_invariant_validation.py checks references/retry relationships;
+scenario_validation.py checks trusted registry binding, cohorts, workload policy
+and canonical F05/F06 continuity, returning CandidateSequence planning data.
+scenario_bank_fixtures.py supplies matched histories. No route, executor, UI or
+live integration is implemented by F13. See STATUS.md for acceptance and limits.
+
 Bank Sandbox implementation: `sandbox-app/bank_sandbox` is an independent
 FastAPI target with standard-library SQLite, strict Pydantic requests and a
 mock-only SDK-shaped evaluator. Its application data/flags/reset are separate
