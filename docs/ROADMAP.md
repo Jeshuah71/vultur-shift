@@ -11,3 +11,5 @@ F01–F09 are accepted within their documented scopes. The human has prioritized
 F29's scoped authorization library is now accepted (10/40 features). Continue F30 snapshots and F32/F31 recovery/restoration before live execution; F10 remains unimplemented. Guard-to-mutation wiring must be verified when a mutation adapter is introduced.
 
 F30's selected standard-default snapshot library is accepted (11/40). Next priorities are F32 recovery journaling and F31 restoration; live experiment execution remains gated on their validation and mandatory guard/snapshot/journal wiring at the mutation boundary.
+
+F32's scoped journal library is accepted (12/40): durable intent/progress, conflict/manual escalation and restart discovery. Next is F31; resolve trusted target identity after restart and verify real restoration contracts before live recovery or experiment execution.

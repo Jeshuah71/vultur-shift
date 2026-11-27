@@ -32,7 +32,7 @@ Acceptance is recorded only after verified criteria; evidence and limitations ar
 - [x] F29 — scoped fail-closed authorization library accepted; protected-resource denial, exact target/scope binding, UTC grant checks, 178 tests and independent QA; mutation-path enforcement remains future work.
 - [x] F30 — selected standard-default snapshots accepted; typed originals, canonical integrity checks, atomic append-only SQLite API, 198 tests and independent QA; overrides/restoration/pre-write wiring unsupported.
 - [ ] F31
-- [ ] F32
+- [x] F32 — scoped recovery journal accepted; atomic intent/progress records, lifecycle/conflict checks, reservations, restart discovery, 227 tests and QA; actual recovery/F31 integration remains unimplemented.
 - [ ] F33
 - [ ] F34
 - [ ] F35
