@@ -21,6 +21,8 @@ JournalLifecycle = Literal[
     "recovery_required",
     "manual_required",
     "cancelled",
+    "restoring",
+    "restored",
 ]
 
 JournalEventKind = Literal[
@@ -34,6 +36,13 @@ JournalEventKind = Literal[
     "recovery_conflict",
     "manual_required",
     "experiment_cancelled",
+    "restoration_started",
+    "restoration_intended",
+    "restoration_attempted",
+    "restoration_confirmed",
+    "restoration_unknown",
+    "restoration_reconciled",
+    "restoration_verified",
 ]
 
 JournalReason = Literal[
@@ -68,8 +77,9 @@ class JournalEvent(BaseModel):
     intent: MutationIntent | None = None
     operation_id: UUID | None = None
 
-    # Confirmation requires evidence of the observed typed value.
-    # The lifecycle reducer will compare this with the intended digest.
+    # Operation confirmation records an independently observed field digest.
+    # Reconciliation records the observed pre-write value before retrying.
+    # Final restoration verification records the complete baseline digest.
     observed_digest: str | None = Field(
         default=None,
         pattern=r"^[0-9a-f]{64}$",
@@ -86,8 +96,11 @@ class JournalEvent(BaseModel):
         if (self.position == 1) != (self.kind == "experiment_prepared"):
             raise ValueError("Only the prepared event may occupy position one")
 
-        requires_intent = self.kind == "mutation_intended"
-        if (self.intent is not None) != requires_intent:
+        intent_events = {
+            "mutation_intended",
+            "restoration_intended",
+        }
+        if (self.intent is not None) != (self.kind in intent_events):
             raise ValueError("Event intent does not match its kind")
 
         operation_events = {
@@ -95,19 +108,27 @@ class JournalEvent(BaseModel):
             "mutation_confirmed",
             "mutation_failed",
             "mutation_unknown",
+            "restoration_attempted",
+            "restoration_confirmed",
+            "restoration_unknown",
+            "restoration_reconciled",
         }
         if (self.operation_id is not None) != (self.kind in operation_events):
             raise ValueError("Event operation reference does not match its kind")
 
-        if (
-            (self.observed_digest is not None)
-            != (self.kind == "mutation_confirmed")
-        ):
-            raise ValueError("Only confirmation events require observed evidence")
+        evidence_events = {
+            "mutation_confirmed",
+            "restoration_confirmed",
+            "restoration_reconciled",
+            "restoration_verified",
+        }
+        if (self.observed_digest is not None) != (self.kind in evidence_events):
+            raise ValueError("Event evidence does not match its kind")
 
         expected_reasons = {
             "mutation_failed": "external_failure",
             "mutation_unknown": "outcome_unknown",
+            "restoration_unknown": "outcome_unknown",
             "recovery_conflict": "configuration_conflict",
             "manual_required": "operator_required",
         }

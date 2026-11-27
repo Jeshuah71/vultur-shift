@@ -487,7 +487,7 @@ class RecoveryJournalStore:
             (str(experiment_id),),
         ).fetchone()[0]
 
-        if view.lifecycle == "cancelled":
+        if view.lifecycle in {"cancelled", "restored"}:
             if reservation_count != 0:
                 raise RecoveryStoreError("invalid_recovery_reservation")
         else:
@@ -707,7 +707,7 @@ class RecoveryJournalStore:
                     if updated.rowcount != 1:
                         raise RecoveryStoreError("recovery_head_conflict")
 
-                    if view.lifecycle == "cancelled":
+                    if view.lifecycle in {"cancelled", "restored"}:
                         # The reducer permits cancellation only before any
                         # mutation intent. Dirty experiments retain ownership.
                         deleted = connection.execute(
@@ -785,7 +785,7 @@ class RecoveryJournalStore:
                         history, _, _ = self._load(connection, experiment_id)
                         scanned_ids.append(experiment_id)
 
-                        if history.view.lifecycle == "cancelled":
+                        if history.view.lifecycle in {"cancelled", "restored"}:
                             continue
 
                         summaries.append(RecoverySummary(

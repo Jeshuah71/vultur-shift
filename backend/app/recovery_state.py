@@ -13,6 +13,7 @@ from app.recovery_models import (
     MutationIntent,
     RecoveryExperiment,
 )
+from app.restoration_state import RestorationProgress, RestorationState
 from app.snapshot_models import ConfigurationSnapshot, SnapshotValue
 from app.snapshot_serialization import serialize_snapshot, snapshot_checksum
 
@@ -39,23 +40,33 @@ class RecoveryView:
     lifecycle: JournalLifecycle
     operations: tuple[OperationProgress, ...]
     last_position: int
+    restorations: tuple[RestorationProgress, ...] = ()
 
     @property
     def unresolved_operation_ids(self) -> tuple[UUID, ...]:
-        # Even failure can leave external effects. Only independent
-        # confirmation establishes the intended operation outcome.
-        return tuple(
+        if self.lifecycle == "restored":
+            return ()
+
+        mutations = tuple(
             item.intent.operation_id
             for item in self.operations
             if item.status != "confirmed"
         )
+        restorations = tuple(
+            item.intent.operation_id
+            for item in self.restorations
+            if item.status != "confirmed"
+        )
+        return mutations + restorations
 
     @property
     def requires_recovery(self) -> bool:
-        # Confirmation is not restoration: original values may still differ.
+        if self.lifecycle in {"cancelled", "restored"}:
+            return False
         return bool(self.operations) or self.lifecycle in {
             "recovery_required",
             "manual_required",
+            "restoring",
         }
 
 
@@ -66,9 +77,7 @@ def value_digest(value: SnapshotValue) -> str:
         raise RecoveryStateError("invalid_recovery_value")
 
     try:
-        validated = SnapshotValue.model_validate(
-            value.model_dump(warnings="error")
-        )
+        validated = SnapshotValue.model_validate(value.model_dump(warnings="error"))
         payload = json.dumps(
             validated.model_dump(mode="json"),
             sort_keys=True,
@@ -130,6 +139,8 @@ def replay_recovery(
             feature.remote_value
         )
 
+    baseline = dict(expected)
+    restoration = RestorationState(original, value_digest)
     lifecycle: JournalLifecycle = "prepared"
     operations: dict[UUID, OperationProgress] = {}
     pending: UUID | None = None
@@ -143,9 +154,7 @@ def replay_recovery(
             raise RecoveryStateError("invalid_recovery_history")
 
         try:
-            event = JournalEvent.model_validate(
-                raw_event.model_dump(warnings="error")
-            )
+            event = JournalEvent.model_validate(raw_event.model_dump(warnings="error"))
         except Exception:
             raise RecoveryStateError("invalid_recovery_history") from None
 
@@ -163,8 +172,51 @@ def replay_recovery(
         if position == 1:
             continue
 
-        if lifecycle in {"cancelled", "manual_required"}:
+        if lifecycle in {"cancelled", "manual_required", "restored"}:
             raise RecoveryStateError("invalid_lifecycle_transition")
+
+        if event.kind == "restoration_started":
+            if lifecycle not in {"prepared", "running", "recovery_required"}:
+                raise RecoveryStateError("invalid_lifecycle_transition")
+
+            allowed_current: dict[tuple[int, str], frozenset[str]] = {}
+
+            for progress in operations.values():
+                intent = progress.intent
+                key = (intent.feature_id, intent.field_name)
+
+                known = {
+                    baseline[key],
+                    expected[key],
+                }
+
+                # An interrupted operation may have applied its intended value
+                # even if confirmation was never persisted.
+                if progress.status != "confirmed":
+                    known.update(
+                        {
+                            intent.expected_before_digest,
+                            intent.intended_after_digest,
+                        }
+                    )
+
+                allowed_current[key] = allowed_current.get(
+                    key, frozenset()
+                ) | frozenset(known)
+
+            restoration.start(
+                allowed_current,
+                frozenset(operations),
+            )
+            lifecycle = "restoring"
+            continue
+
+        if event.kind.startswith("restoration_"):
+            if lifecycle != "restoring":
+                raise RecoveryStateError("invalid_lifecycle_transition")
+
+            lifecycle = restoration.apply(event)
+            continue
 
         if event.kind == "mutation_intended":
             if lifecycle not in {"prepared", "running"} or pending is not None:
@@ -218,15 +270,15 @@ def replay_recovery(
                     raise RecoveryStateError("recovery_value_conflict")
 
                 operations[pending] = replace(progress, status="confirmed")
-                expected[(
-                    progress.intent.feature_id,
-                    progress.intent.field_name,
-                )] = event.observed_digest
+                expected[
+                    (
+                        progress.intent.feature_id,
+                        progress.intent.field_name,
+                    )
+                ] = event.observed_digest
                 pending = None
             else:
-                outcome = (
-                    "failed" if event.kind == "mutation_failed" else "unknown"
-                )
+                outcome = "failed" if event.kind == "mutation_failed" else "unknown"
                 operations[pending] = replace(progress, status=outcome)
                 lifecycle = "recovery_required"
 
@@ -252,5 +304,5 @@ def replay_recovery(
         lifecycle=lifecycle,
         operations=tuple(operations.values()),
         last_position=len(events),
+        restorations=restoration.operations,
     )
-    

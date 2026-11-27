@@ -13,3 +13,5 @@ F29's scoped authorization library is now accepted (10/40 features). Continue F3
 F30's selected standard-default snapshot library is accepted (11/40). Next priorities are F32 recovery journaling and F31 restoration; live experiment execution remains gated on their validation and mandatory guard/snapshot/journal wiring at the mutation boundary.
 
 F32's scoped journal library is accepted (12/40): durable intent/progress, conflict/manual escalation and restart discovery. Next is F31; resolve trusted target identity after restart and verify real restoration contracts before live recovery or experiment execution.
+
+F31's injected-adapter restoration library is accepted (13/40). F29–F32 are library-level capabilities, not a live execution approval. Next candidate is F10 with controlled adapters; before live use, verify installed write/conditional-update contracts, trusted target identity after restart and full guard/snapshot/journal/restoration wiring.
