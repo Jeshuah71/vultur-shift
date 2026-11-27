@@ -1,4 +1,108 @@
 # Current status
+
+## Bank Sandbox preservation checkpoint — 2026-11-27
+
+Reviewed the sandbox implementation, tests and all working-tree documentation
+changes before the human-authorized commit/push checkpoint. Reran 254 backend
+tests and 22 sandbox tests successfully with the existing virtual environment.
+Combined Ruff (`--no-cache`) and `git diff --check` passed. The standalone
+`python -B -m bank_sandbox.demo` command passed using self-cleaning temporary
+databases: matching baselines/final flags and divergent persistent ledgers.
+Existing non-failing TestClient and deliberate malformed-model warnings remain.
+No dependencies installed, credentials accessed or Flagsmith operations made.
+The user's separate `*.restoration.lock` Git ignore addition is preserved and
+excluded from this sandbox commit. Catalog acceptance remains 13/40.
+
+## Vultur Bank Sandbox — 2026-11-26
+
+Implemented the minimum separate FastAPI/SQLite target under `sandbox-app/`
+with explicit human authorization for Supervised Agent Implementation from a
+remote mobile session. Human manual transcription was waived for this task.
+F01–F09 and F29–F32 remain the only accepted catalog features: **13/40**.
+The sandbox is supporting infrastructure, not F10/F11/F15 acceptance.
+
+Implemented: two fixed fictional accounts, integer-cent transfers, atomic
+balance/ledger updates, pending reservations and explicit settlement, transaction
+idempotency, deterministic full reset, six persisted mock flags, cached-balance
+observation and independent business consistency checks. The SDK-shaped
+`is_feature_enabled` Protocol is tested with a synthetic evaluated flag set;
+the real SDK is not used. Official Python SDK method shape checked against
+https://docs.flagsmith.com/integrating-with-flagsmith/sdks/server-side?language=python.
+No live SDK compatibility, freshness, identity or segment behavior claimed.
+
+Main demonstration executed through real in-process HTTP handlers and temporary
+SQLite files: identical `bank-v1` baselines, identical final all-true six flags
+and the same 1,000-cent Alice-to-Bob request. Schema-before-engine activation
+produces two ledger entries summing to zero; engine-before-schema produces one
+credit entry summing to +1,000 cents. Both account totals stay 150,000 cents;
+the defective run fails ledger conservation, account reconciliation and exact
+transaction-posting checks. Each outcome is verified unchanged after closing
+and reopening the application/database. BANK-HISTORY-001 intentionally persists
+a stale ledger writer during the defective order and omits its debit posting.
+Flag rollback leaves the defect in data; explicit synthetic reset repairs the
+baseline. Educational comments and `sandbox-app/README.md` explain why SQL
+atomicity and a matching final flag vector do not establish business correctness.
+
+Actual local validation:
+
+- From `backend/`: `.venv/bin/python -B -m unittest discover -s tests -q`
+  — **254 passed**, unchanged backend regression suite.
+- From `sandbox-app/`: `../backend/.venv/bin/python -B -m unittest discover -s tests -q`
+  — **22 passed**. Covers deterministic reset, durable divergent histories,
+  idempotency/conflicts, disabled-guard duplicates, reservations/settlement,
+  concurrent writers, synthetic fraud/limits, cached balances, capacity, SQL
+  rollback before and after debit insertion, payload redaction, private/unrelated
+  database protection, Host/Origin/JSON guards, duplicate headers and streamed
+  oversized bodies. Tests prohibit socket connections and use temporary files.
+- Repository root: `backend/.venv/bin/python -B -m ruff check --no-cache backend/app backend/tests sandbox-app`
+  — **passed**. `git diff --check` — **passed**.
+- Executed `bank_sandbox.demo.demonstrate` separately; reported same_baseline=true,
+  same_final_flags=true and divergent_persistent_ledger=true, with the ledger
+  counts/sums above. Also executed `python -B -m bank_sandbox.demo` with its JSON
+  output parsed and assertions checked; the published CLI demonstration passed.
+- Independent custom `qa` subagent actually invoked and completed read-only
+  review. Independently reran **22 sandbox tests**, combined Ruff and diff
+  checks; recommends accepting the minimum mock sandbox with no blocker.
+  Its four suggested regressions were persisted and independently rechecked.
+
+First sandbox test run passed 18 tests but exposed unclosed test database
+connections; these were corrected with explicit closing. Final runs have no
+such warning. Existing non-failing TestClient deprecation warning remains;
+the backend's deliberate malformed-model serializer warning also remains.
+No dependency upgrade was made to suppress warnings.
+
+Observed environment, not a locked clean-install claim: Python 3.13.9,
+SQLite 3.51.0, FastAPI 0.165.0, Starlette 1.10.0, Pydantic 2.14.4,
+HTTPX 0.28.1, Uvicorn 0.54.0 and Ruff 0.17.6. No dependencies installed.
+Run instructions reuse `backend/.venv` and bind to `127.0.0.1:8003` with one
+worker. No long-running process or listening server was started by this task.
+Validation covers ASGI HTTP in-process, not a real socket/server smoke test.
+
+Safety: dedicated private synthetic SQLite file with application marker,
+8 KiB actual request body limit, two accounts and at most 1,000 transactions
+between resets. No environment/key loading, network integration, real bank
+service or Flagsmith mutation. Database path/parent directory and local writers
+must be trusted; local Host/Origin guards are not authentication. Pending
+submissions reserve funds and enforce fraud/amount policies on acceptance;
+settlement uses current schema/engine flags. See the README for explicit limits.
+
+Preserved the user's existing `.gitignore` addition `*.restoration.lock`
+byte-for-byte. Existing security restrictions, hooks, QA definitions, backend
+source/tests and all 40 feature acceptance rows remain unchanged. No credentials
+accessed, external administrative action, paid infrastructure, GitHub Actions,
+automatic commit or push. Agent changes are the new sandbox and shared docs.
+
+Handoff: the Bank reset/observation routes now exist in source and have real
+in-process tests; this supersedes older statements below calling them
+unimplemented. F03 registration and actual loopback listener integration remain
+separate from this evidence. Next connect controlled runner/scenario adapters
+to this target under approved scope. Real Flagsmith execution still requires
+verified write/atomic-conditional contracts, trusted target identity after
+restart, mandatory F29/F30/F32 write safeguards and F31 invocation. Do not
+infer live readiness or new feature acceptance from this mock demonstration.
+
+## Previous accepted-library summary and historical evidence
+
 F01–F09 and F29–F32 accepted within the documented local scopes (13/40). F10–F28 and F33–F40 remain unaccepted. Prior learning sandbox: Docker self-hosted Flagsmith, Python SDK boolean and integer remote config reads, Management API GET projects HTTP 200. Agent harness instructions, custom skill, Docs MCP and QA delegation validated for both agents; Codex audit and blocking hook validated. Claude hook configuration and shared log observed, exact source/blocking not independently verified. Backend regression tests and human-reported live F01/F02/F04 evidence are recorded below.
 
 ## Repository migration — 2026-11-25

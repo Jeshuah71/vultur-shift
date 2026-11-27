@@ -1,5 +1,18 @@
 # API specification
 
+## Implemented independent Bank Sandbox (mock mode)
+
+`sandbox-app/bank_sandbox/main.py` serves port 8003 separately from the backend.
+GET `/health`, GET `/observe`, POST `/reset`, POST `/flags`, POST `/transactions`
+and POST `/settle` are implemented and tested in-process. Exact request shapes,
+guard/error semantics, flag behaviors and reset scope are documented in
+`sandbox-app/README.md`. F03's allowed target can now describe the real reset and
+observation route implementations; no live listener/registration or F10 executor
+integration is implied. `/flags` changes SQLite mock values only. `/reset`
+returns a deterministic application baseline including all-false mock flags,
+not restored Flagsmith configuration. Observations explicitly report mock mode,
+the intentional defect and business consistency checks.
+
 ## Route catalog (/health, /api/connection, F02 discovery and F03 target registration implemented)
 GET /health; GET /api/connection; GET /api/projects; GET /api/environments; GET /api/features; POST /api/scenarios/validate; POST /api/experiments/plan; POST /api/experiments; GET /api/experiments; GET /api/experiments/{id}; POST /api/experiments/{id}/replay; POST /api/experiments/{id}/minimize; POST /api/experiments/{id}/recover; GET /api/experiments/{id}/export. Use typed models and explicit run IDs/status. Never expose SDK or management keys. Local-only service initially; protect mutation endpoints, reject concurrent experiments and unknown environments. Proposed routes may change via recorded decision.
 Flagsmith external endpoints: GET /api/v1/projects/ verified in learning sandbox; SDK read flags and remote integer verified. Installed discovery schema and human-run local project/environment/feature-context reads verified as documented below; writes and other management operations remain unverified. Consult actual local API schema and official docs; no guessed PATCH payloads. Demo target contract: reset synthetic ledger, observe effective flags/identity, perform deterministic operation, inspect ledger invariants. Define exact schema before implementation.

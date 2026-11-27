@@ -1,4 +1,26 @@
 # Testing strategy
+
+## Independent Bank Sandbox
+
+From `sandbox-app/`, reuse the installed backend virtual environment:
+
+```bash
+../backend/.venv/bin/python -B -m unittest discover -s tests -v
+../backend/.venv/bin/python -B -m ruff check --no-cache bank_sandbox tests
+../backend/.venv/bin/python -B -m bank_sandbox.demo
+```
+
+22 sandbox tests pass, alongside the unchanged 254 backend tests. Independent
+custom QA reran the 22 tests, combined backend/sandbox Ruff and diff checks
+successfully. Tests block socket connections and exercise actual temporary
+SQLite transactions through in-process HTTP. Coverage includes repeatable
+reset, equal-final-flag/different-persistent-ledger sequences, reopening,
+idempotent retries/conflicts, concurrent reservations, deferred settlement,
+SQL rollback after partial statement execution and bounded/redacted local HTTP
+guards. `demo` reports actual matched-baseline evidence without a listener.
+See `sandbox-app/README.md` and STATUS.md for contracts and limitations. This
+does not establish live SDK integration, F10/F11/F15 acceptance or real-network
+Uvicorn behavior. Existing TestClient deprecation warning remains.
 Unit: state counts, stable ordering, constraints, pairwise coverage, BFS, failure fingerprint and minimizer; empty/invalid input, unreachable paths, budgets. Contract: verify real installed Flagsmith endpoints and response schemas; mocked error cases (401/403/404/429/5xx, timeout, malformed response). Integration: approved disposable environment, real flag writes/readback, SDK observation, deterministic target reset, identical final flags with different ledger outcomes, restore verification, interrupted recovery/conflict handling. E2E: UI and CLI show real data, replay, exports, unknown states; MCP reads only. Identity testing uses fixed synthetic identifiers and records effective variant; do not assume assignment distributions without evidence. Local quality gate: pytest, frontend tests, lint/typecheck/build, optional integration script with explicit human approval; no hosted CI dependency. Record commands, versions, actual outcomes and limitations. No fabricated metrics.
 
 ## Current backend regression suite

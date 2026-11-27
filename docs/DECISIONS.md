@@ -1,5 +1,29 @@
 # Decision log
 
+## Authorized implementation — 2026-11-26: Vultur Bank Sandbox
+
+The human explicitly authorized Supervised Agent Implementation while using a
+remote mobile session, replacing manual transcription for this task. Direct
+application edits, local tests, shared docs and independent QA are authorized;
+no dependency installs, external administrative changes, credentials, commits
+or pushes are implied.
+
+Implement the already-approved separate FastAPI/SQLite bank target in
+`sandbox-app`, reusing the installed environment and standard-library storage.
+Minimum choices: two fixed fictional accounts, integer cents, atomic immediate
+transactions, pending reservations/explicit settlement, six persisted local
+mock flags and an SDK-shaped evaluation Protocol. Explicit reset restores the
+synthetic dataset and mock flags, separate from backend recovery. Cap storage
+at 1,000 transfers between resets; bound local requests and protect Host/Origin.
+
+BANK-HISTORY-001 intentionally retains a stale persisted writer when schema v2
+is enabled after engine v2; the incompatible writer omits debit entries. This
+controlled defect proves distinct durable ledger outcomes under equal final
+flags and matched workloads, and is documented beside the implementation.
+It is a simulation of compatibility failure, not a real SQL migration or an
+upstream defect. No new feature-catalog acceptance or real Flagsmith integration
+is claimed. Future SDK/executor wiring remains a separate approved task.
+
 ## Approved — 2026-11-25: identity and migration
 
 Human approval confirms:

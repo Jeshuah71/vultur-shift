@@ -1,4 +1,14 @@
 # Architecture direction
+
+Bank Sandbox implementation: `sandbox-app/bank_sandbox` is an independent
+FastAPI target with standard-library SQLite, strict Pydantic requests and a
+mock-only SDK-shaped evaluator. Its application data/flags/reset are separate
+from backend snapshots and recovery journals. `store.py` owns atomic banking
+operations and invariant observation; `main.py` owns bounded local HTTP guards;
+`demo.py` reproduces same-final-flags history divergence. BANK-HISTORY-001 is an
+intentional persisted writer/schema compatibility defect. See
+`sandbox-app/README.md` for contracts, limits and educational explanation.
+This does not implement F10, real SDK evaluation or physical schema migration.
 React + TypeScript + Vite frontend; FastAPI + Pydantic backend; HTTPX client; Python standard-library algorithms; SQLite history/journal; independent FastAPI demo target using Flagsmith Python SDK; Docker Compose proposed for reproducibility. The application stack, modular monolith and separate Bank Sandbox are approved; exact contracts and versions remain undefined. Pytest, Vitest and Ruff provide local quality checks; React Flow requires compatibility verification. Prefer lightweight dependencies, sequential runs and loopback-bound services. Verify Docker networking when containers need to communicate. No runtime LLM required.
 
 Layers: API -> scenario validation -> safety guard -> planner -> runner -> Flagsmith adapter / target adapter -> assertions -> persistence -> reporting. Separate pure algorithms from side effects. UI never receives management credentials. CLI and MCP share application services, not duplicated engine logic. MCP read-only. Separate own control project from writable Bank Experiment Lab, reference environment and prior SDK Sandbox. Organization admin key is broad; project separation and app allowlist do not create credential-level isolation. Prefer dedicated disposable instance/organization and narrowly scoped keys where available. No production credentials.

@@ -1,4 +1,12 @@
 # Four-day roadmap
+
+2026-11-26 checkpoint: the human prioritized and authorized direct implementation
+of the separate Bank Sandbox during the remote mobile session. The minimum
+mock target and intentional history-dependent demonstration are implemented,
+with 22 passing sandbox tests, unchanged 254 backend tests, Ruff and independent
+QA. All catalog statuses remain 13/40. See `sandbox-app/README.md`; future runner
+wiring and real Flagsmith write/conditional/readback/restart contracts remain
+separate prerequisites. No live execution authorization is inferred.
 Day 1: rename/context, propose architecture for approval, verify Management API contract, and define the dedicated lab, target and compatibility contracts before F01–F04 implementation. Creating or modifying a lab requires separate explicit approval.
 Day 2: backend, demo, state/transition engine, assertions, snapshots and recovery (F05–F16, F29–F32). Gate: real ordered changes, observable failure and verified restoration.
 Day 3: fault replay/minimization, candidate path/revalidation, UI and history (F17–F24, F33–F36). Gate: two same-final-state sequences with distinct verified outcomes.
