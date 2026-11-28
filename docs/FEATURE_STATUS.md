@@ -1,7 +1,7 @@
 # Feature status
 Acceptance is recorded only after verified criteria; evidence and limitations are in STATUS.md.
 
-Current scoped acceptance: **19/40** (2026-11-28). F05–F09 also have bounded
+Current scoped acceptance: **27/40** (2026-11-28). F05–F09 also have bounded
 planning HTTP adapters, independently reviewed with56 endpoint tests. This
 extends API scope without accepting another feature. Planning is not execution.
 
@@ -20,15 +20,15 @@ extends API scope without accepting another feature. Planning is not execution.
 - [x] F13 — reusable Boolean scenario declaration/validation library accepted; strict target/baseline/steps/identities/assertions/invariants, canonical planning reuse and matched Bank fixtures; 350 backend tests, 22 sandbox tests and independent QA; API/UI/execution/live integration absent.
 - [x] F14 — bounded async HTTP assertion-engine library accepted; current trusted Bank targets, streamed limits, strict JSON/type-safe assertions and structured safe/uncertain outcomes; 422 backend tests, 22 sandbox tests and independent QA; no API/UI, live sockets, Flagsmith mutation or full runner.
 - [x] F15 — bounded deterministic invariant library accepted; independent balance/ledger/reconciliation/posting/idempotency checks, strict F13/F14 evidence binding and matched real ASGI Bank histories; 587 backend/22 sandbox tests and independent QA. Synthetic cohort context supported; live SDK cohorts, public API/UI and full runner remain absent or unverified.
-- [ ] F16
-- [ ] F17
-- [ ] F18
-- [ ] F19
-- [ ] F20
-- [ ] F21
-- [ ] F22
-- [ ] F23
-- [ ] F24
+- [ ] F16 — partial — controlled integer/string candidates, strict typed identity, independent ASGI evaluation and genuine CAS/F29–F32 recovery verified. Live SDK, identity/segment/multivariate experiments remain unsupported and unverified; not accepted.
+- [x] F17 — deterministic structured failure fingerprints and bounded context-separated grouping accepted; stable assertion/error distinctions, no identical-root-cause claim.
+- [x] F18 — controlled replay from private persisted declarations accepted; fresh experiment identity, verified reset/evidence binding and provenance. Unknown restart target rebinding and legacy records without declarations are rejected.
+- [x] F19 — bounded dependency-preserving reduction accepted; independently reproduced failure predicate and observed reduction, unresolved outcomes explicit. No global-minimality claim.
+- [x] F20 — deterministic redacted configuration/experiment diff accepted; Boolean and typed scalar identity/value distinctions, ordered steps, assertions, safe HTTP and invariant outcomes.
+- [x] F21 — evidence-context-bound candidate planning and fresh complete-path validation accepted in controlled Bank scope. Unsupported interleaved workloads are refused, never reordered; no global safety inference.
+- [x] F22 — deterministic BFS shortest candidate over observed passing edges accepted; observed complete versus synthesized candidate versus freshly validated paths distinguished, including unchanged/unreachable.
+- [x] F23 — observed failure/uncertainty/conflict/checkpoint/latency indicators accepted; negative evidence retained, no calibrated probability or production-safety claim.
+- [x] F24 — bounded passive JSON/Markdown release exports accepted; explicit environment, ordered steps, evidence, assumptions, limitations, prerequisites and recovery. Export never executes changes.
 - [ ] F25
 - [ ] F26
 - [ ] F27

@@ -1,5 +1,26 @@
 # Architecture direction
 
+## Fault intelligence and evidence-backed planning — implemented 2026-11-28
+
+New layers compose the controlled runner without weakening F29–F32:
+private immutable scenario manifests → verified replay/reduction → normalized
+failure fingerprints and safe diffs → context-bound evidence graph → BFS
+candidate → fresh full-path validation → passive release export.
+
+`experiment_manifests.py` adds checksummed append-only SQLite declarations and
+artifacts beside existing recovery/history tables. Public history remains a safe
+summary without raw HTTP documents; private trusted synthetic declarations retain
+workload data necessary for replay. Checksums detect corruption, not a malicious
+administrator able to rewrite both data and checksum. Current registered target
+identity is independently required; stored URLs do not authorize rebinding.
+Legacy records remain readable without mutation but cannot replay without their
+private manifests. Configuration hashes are never inverted to invent values.
+
+`remote_config_testing.py` is a separate fixed typed scalar ASGI target with
+atomic SQLite CAS, independent evaluation, snapshots, write-ahead intent/attempts
+and restoration. It does not implement Flagsmith SDK, segments or multivariate
+experiments. See [FAULT_INTELLIGENCE.md](FAULT_INTELLIGENCE.md).
+
 ## Controlled execution milestone — 2026-11-28
 
 RunnerTransitionService now composes existing ownership, F29 authorization,

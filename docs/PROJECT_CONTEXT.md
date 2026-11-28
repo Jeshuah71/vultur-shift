@@ -3,8 +3,9 @@
 Current workflow: Accelerated Implementation Mode (human authorization,
 2026-11-28) permits direct application/test edits and related refactoring.
 Human still owns commits/pushes; frontend integration is separate work.
-Controlled Experiment Execution milestone validated: 681 backend/32 sandbox
-tests, Ruff/diff, independent QA; scoped acceptance19/40 (F11 library/F12/F36).
+Fault/release milestone validated: 751 backend/32 sandbox tests, Ruff/diff and
+independent QA; scoped acceptance27/40 (F17–F24 added). F16 remains partial.
+See FAULT_INTELLIGENCE.md for current APIs, demonstration and limitations.
 F10 controlled functionality works, but real Management API criterion and
 trusted restart identity remain blocked. No live mutations authorized. See
 EXPERIMENT_EXECUTION.md for actual APIs, demonstration and limits. Earlier
@@ -14,7 +15,7 @@ Open-source developer tool for Toggle Wars Track 03, centered on self-hosted Fla
 
 Human goal: learn algorithms, backend, frontend, distributed systems, testing and agent engineering hands-on. Require active developer participation, explain decisions, use small TODO exercises for core algorithms when requested and obtain approval before significant changes. Claude Code focuses on architecture/frontend; Codex on backend/algorithms/testing; QA agents review independently. Roles are flexible; avoid simultaneous edits.
 
-Current checkpoint (2026-11-28): scoped acceptance 16/40 after F15 independent
+Historical F15 checkpoint (superseded): scoped acceptance 16/40 after F15 independent
 QA; 587 backend/22 sandbox tests, Ruff and diff checks pass. F05–F09 planning
 endpoints are independently reviewed. F15 uses controlled internal evidence and
 real in-process Bank handlers with mock flags; no live SDK cohorts or runner.

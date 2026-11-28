@@ -44,9 +44,9 @@ class ExperimentPage(ScenarioModel):
     ordering: str = "experiment_uuid_ascending"
 
 
-def _encode(record: ExperimentRecord | ComparisonResult) -> bytes:
+def _encode(record: ExperimentRecord | ComparisonResult, *, exclude=None) -> bytes:
     payload = json.dumps(
-        record.model_dump(mode="json"),
+        record.model_dump(mode="json", exclude=exclude),
         sort_keys=True,
         separators=(",", ":"),
         ensure_ascii=True,
@@ -117,7 +117,18 @@ class ExperimentHistoryStore:
                 if model is ExperimentRecord
                 else record.comparison_id
             )
-            if key != identifier or _encode(record) != row[0]:
+            # The accepted pre-replay v1 format lacked these optional fields.
+            # Preserve its canonical bytes and defaults; never rewrite history
+            # or treat a missing private declaration as permission to replay.
+            missing = set()
+            if model is ExperimentRecord:
+                supplied = json.loads(row[0])
+                missing = {
+                    "declaration_fingerprint",
+                    "source_experiment_id",
+                    "purpose",
+                } - set(supplied)
+            if key != identifier or _encode(record, exclude=missing) != row[0]:
                 raise ValueError("Noncanonical or misbound record")
             return record
         except Exception:
@@ -144,7 +155,14 @@ class ExperimentHistoryStore:
                 existing = self._row(db, table, identifier)
                 if existing is not None:
                     if existing != (payload, sha256(payload).hexdigest()):
-                        raise ExperimentHistoryError("history_conflict")
+                        model = (
+                            ExperimentRecord
+                            if table == "experiment_results_v1"
+                            else ComparisonResult
+                        )
+                        prior = self._decode(existing, model, identifier)
+                        if _encode(prior) != payload:
+                            raise ExperimentHistoryError("history_conflict")
                     return identifier
                 if (
                     db.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0]

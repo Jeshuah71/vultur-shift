@@ -24,6 +24,7 @@ from app.integrations.flagsmith import (
     list_environments,
     list_projects,
 )
+from app.intelligence_router import router as intelligence_router
 from app.planning_router import router as planning_router
 from app.target_registry import (
     RegisteredTarget,
@@ -35,6 +36,7 @@ from app.targets import TargetRegistration
 app = FastAPI(title="Vultur Shift")
 app.include_router(planning_router)
 app.include_router(experiment_router)
+app.include_router(intelligence_router)
 
 # Each application process owns its registry; restarting clears registrations
 app.state.target_registry = TargetRegistry()

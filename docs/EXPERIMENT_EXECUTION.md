@@ -1,5 +1,13 @@
 # Controlled Experiment Execution
 
+## Latest continuation
+
+The fault-to-release workflow extends this controlled execution guide; see
+[FAULT_INTELLIGENCE.md](FAULT_INTELLIGENCE.md). Latest verification is751 backend
+and32 sandbox tests; scoped acceptance27/40. Private immutable declarations now
+support replay, reduction and path validation; public history remains redacted.
+F10 live integration and F16 full remote/cohort experiments remain unaccepted.
+
 The controlled milestone executes real Bank ASGI handlers and separate private
 SQLite databases without a listening target or Flagsmith connection. It proves
 the history-dependent demonstration, not live Management API compatibility.

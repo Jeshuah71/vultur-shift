@@ -1,5 +1,48 @@
 # API specification
 
+## Fault intelligence and release APIs — verified 2026-11-28
+
+Implemented in `intelligence_router.py`; same trusted disabled-by-default local
+lab and local-write guards as the controlled experiment endpoints. No arbitrary
+destination, executable expression or public scenario upload. Existing original
+execution endpoint still accepts only the two fixed Bank fixtures; derived
+replay/reduction/path declarations are internal trusted constructions.
+
+All paths below begin `/api/experiments`:
+
+| Method/path | Request / result |
+|---|---|
+| GET /{experiment_id}/fingerprint | Stable safe FailureFingerprint |
+| POST /failures/group | `{experiment_ids:[UUID,...]}` → context-separated FailureGroups |
+| POST /diff | `{left_id:UUID,right_id:UUID}` → ExperimentDiff |
+| POST /{experiment_id}/replay | `{}` → persisted ReplayReport with new child identity/provenance |
+| GET /replays/{identifier} | Persisted ReplayReport |
+| POST /{experiment_id}/minimize | `{max_attempts:12,max_seconds:30}` → MinimizationReport |
+| GET /minimizations/{identifier} | Persisted MinimizationReport |
+| POST /release-plans or /shortest-path | `{experiment_ids:[UUID,...],initial_state_id:string,target_state_id:string}` → ReleasePath |
+| GET /release-plans/{identifier} | Persisted ReleasePath |
+| POST /release-plans/{identifier}/validate | `{}` → fresh complete-path result or explicit refusal/unresolved result |
+| GET /release-plans/{identifier}/risk | PathRiskIndicators including conflicting/uncertain evidence |
+| GET /release-plans/{identifier}/export?format=json | Passive attachment; `json` or `markdown` only |
+| POST /remote-config | `{feature:"credit_limit",candidates:[{kind:"integer",value:2000}]}` → controlled RemoteConfigReport |
+| GET /remote-config/{identifier} | Persisted safe RemoteConfigReport |
+| POST /remote-config/diff | `{left_id:UUID,right_id:UUID,left_case:0,right_case:0}` → redacted RemoteReportDiff |
+
+Requests are closed strict schemas, streamed4KiB/5s, evidence selection1–50 UUIDs.
+Reduction max16 executions/60s cooperative admission; scalar candidates1–8,
+fixed `credit_limit` integer or `policy_label` string definitions only. Case
+indices0–7. Scalar mode has no SDK/identity/segment/multivariate support.
+Validation never silently rewrites an interleaved workload. Unknown target
+rebinding, missing manifests and fabricated child evidence cannot authorize
+replay or establish a validated path. Risk retains failed-source observations.
+Exports include explicit environment and recovery prerequisites, never execute.
+
+Error responses use fixed redacted codes (including409 context/busy conflicts,
+404 missing artifacts,422 invalid declarations,503 unavailable/corrupt execution
+infrastructure); shared streamed-parser and disabled-lab guards retain their
+existing codes. Full typed response/OpenAPI schemas are provided by the models.
+See [FAULT_INTELLIGENCE.md](FAULT_INTELLIGENCE.md) for validation and limitations.
+
 ## Controlled experiment APIs — independently reviewed 2026-11-28
 
 Implemented in experiment_router.py and registered in main.py. Disabled until

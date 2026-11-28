@@ -157,6 +157,11 @@ class ExperimentRecord(ScenarioModel):
 
     schema_version: Literal["experiment-v1"] = "experiment-v1"
     experiment_id: UUID
+    declaration_fingerprint: Digest | None = None
+    source_experiment_id: UUID | None = None
+    purpose: Literal["original", "replay", "minimization", "path_validation"] = (
+        "original"
+    )
     scenario_id: AssertionId
     target_id: UUID
     scope_fingerprint: Digest
@@ -207,6 +212,22 @@ class ExperimentRecord(ScenarioModel):
 
     @model_validator(mode="after")
     def validate_record(self) -> Self:
+        paired = {
+            "completed": "completed",
+            "unknown": "outcome_unknown",
+            "cancelled": "cancelled",
+        }
+        if self.execution in paired and self.code != paired[self.execution]:
+            raise ValueError("Experiment outcome and code disagree")
+        if self.execution not in paired and self.code in paired.values():
+            raise ValueError("Failed experiment requires a failure code")
+        if (self.purpose == "original") != (self.source_experiment_id is None):
+            raise ValueError("Invalid experiment provenance")
+        if self.source_experiment_id is not None and (
+            self.source_experiment_id.int == 0
+            or self.source_experiment_id == self.experiment_id
+        ):
+            raise ValueError("Invalid experiment provenance")
         if (self.cohort.kind == "identity") != (self.identity_fingerprint is not None):
             raise ValueError(
                 "Identity context requires its captured definition fingerprint"

@@ -1,5 +1,17 @@
 # Testing strategy
 
+## Fault/release milestone — final verification 2026-11-28
+
+Complete backend **751 passed**; sandbox **32 passed**; combined Ruff passed.
+Git diff checks passed. Seventy added backend tests cover fingerprints/diffs,
+replay/minimization, release planning/risk/export, scalar experiments, immutable
+storage/legacy compatibility and bounded APIs. Six new test files are listed in
+[FAULT_INTELLIGENCE.md](FAULT_INTELLIGENCE.md). Independent QA reviewed the
+milestone once, verified three corrected findings, and performed a narrow legacy
+codec followup (5 storage +23 history/evidence tests and corruption probes).
+No remaining scoped blocker; frontend101 remains previously reported only.
+Historical test totals below are superseded by this checkpoint.
+
 ## Controlled Experiment Execution milestone — 2026-11-28
 
 Actual full regressions: **681 backend tests,32 sandbox tests passed**, combined

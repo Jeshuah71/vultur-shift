@@ -1,5 +1,28 @@
 # Decision log
 
+## Fault/release milestone implementation and acceptance — 2026-11-28
+
+Within the authorized milestone, F17–F24 are implemented and independently
+accepted in controlled/library/API scope (27/40 total); original feature catalog
+criteria are unchanged. F16 remains partial and F10 remains blocked for live
+integration. Preserve all 40 targets.
+
+Use strict context compatibility and complete fresh execution before declaring a
+candidate release path validated. Retain conflicting evidence even when BFS uses
+passing edges. Do not rewrite interleaved source workloads as suffix workloads:
+return unresolved until faithful preservation is implemented. BFS finds shortest
+observed-edge candidates, not universally safe release paths.
+
+Persist private declarations separately from redacted history to support faithful
+replay with new identities and immutable provenance. Refuse unknown restart
+rebinding. Minimize only within explicit budgets while preserving operation
+dependencies and exact failure predicates; never claim global minimality.
+
+Keep genuine atomic CAS, durable write-ahead journaling, independent observation
+and F31 recovery unchanged. Controlled typed scalar targets are not evidence for
+live Flagsmith semantics. Exports are passive JSON/Markdown, with explicit scope
+and recovery prerequisites; no automatic application of a release plan.
+
 ## Authorized accelerated workflow and verified controlled milestone — 2026-11-28
 
 The human explicitly authorized direct application/test implementation, multiple

@@ -1,5 +1,42 @@
 # Current status
 
+## Fault Intelligence and Validated Release Planning — 2026-11-28
+
+**27/40 scoped accepted features.** F17–F24 are accepted after independent QA;
+F16 is partially implemented and remains unchecked. F10 remains unchecked: live
+Management API conditional-write guarantees and trusted restart rebinding are
+unresolved. All 40 original requirements remain targets.
+
+Actual final validation: **751 backend tests passed** (70 new), **32 sandbox
+tests passed**, combined Ruff and Git diff checks passed. Frontend101 is an
+older reported result; frontend was not changed or retested for this milestone.
+Existing Starlette/Pydantic warnings and asyncio slow-task diagnostics are
+non-failing.
+
+The real in-process Bank workflow executes both matched histories with separate
+SQLite databases. Schema-first passes; engine-first violates independent ledger
+invariants despite HTTP success and identical final Boolean configurations.
+Failure replay reproduced with a new identity; bounded minimization reproduced
+with 5 retained steps from 8 in 12 executions. A fresh complete release-path
+execution validated successfully. Conflicting-history and missing-checkpoint risk
+indicators remain visible. Two integer scalar candidates matched independently
+observed values and both restored successfully. These are controlled adapters,
+not live Flagsmith integration.
+
+Independent QA found and verified fixes for interleaved workload reordering,
+empty reduction-candidate handling, and the 64-source-plus-validation risk
+boundary. No blocking findings remain in the scoped milestone. A narrow followup
+verified legacy history compatibility: original bytes remain immutable, only
+new optional provenance fields may be absent, and replay still requires a trusted
+private declaration. Remaining service-level adversarial test opportunities
+include cancellation during scalar observation, simultaneous Bank/scalar
+admission and external restoration conflicts; shared recovery contracts already
+have underlying coverage. No crash-recovery/live SDK proof is claimed.
+
+See [FAULT_INTELLIGENCE.md](FAULT_INTELLIGENCE.md) for architecture, API contracts,
+commands, resource limits and remaining work. No dependencies installed, live
+mutations, credentials accessed, frontend edits, commits or pushes.
+
 ## Accelerated controlled Experiment Execution milestone — 2026-11-28
 
 The human explicitly authorized direct application/test implementation, related
