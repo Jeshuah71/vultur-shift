@@ -1,5 +1,33 @@
 # Testing strategy
 
+## Current F14 checkpoint — 2026-11-27
+
+Complete backend suite: **422 methods in43 files**; sandbox: **22 methods**.
+Primary and independent QA passed both suites, combined Ruff --no-cache and
+git diff --check. F14 contributes72 methods across seven test files. Earlier
+counts below are historical checkpoints. No dependency installation was needed.
+
+Coverage includes safe result consistency; strict scalar/type matrices;
+missing/null and nested object/array traversal; redaction; JSON byte/depth/digit
+limits, duplicate/non-finite rejection; current registry binding; destination
+escapes; redirects/compression/proxy settings; incremental overflow/early close;
+single POST attempts; timeout/transport uncertainty before and after headers;
+overall deadline cancellation; deterministic monotonic elapsed time; and real
+Bank ASGI observation with temporary SQLite. Socket/DNS requests are blocked.
+Supplemental QA Bank POST/GET evidence is in STATUS.md, distinct from persisted
+test counts. No full scenario, business invariants or live network verified.
+
+Focused F14 suite from backend/:
+
+```bash
+.venv/bin/python -B -m unittest discover -s tests -p 'test_http_*.py' -q
+```
+
+Mock responses for streaming must use unread `Response(..., stream=...)`, not
+prebuffered content/json shortcuts. Async mocks must cooperate with cancellation.
+Status-only and JSON-required execution are tested separately. Only safe
+operation results may be exposed; decoded evidence remains private to services.
+
 ## Current F13 checkpoint — 2026-11-27
 
 Complete current backend suite: **350 tests in 36 files**; sandbox: **22 tests**.

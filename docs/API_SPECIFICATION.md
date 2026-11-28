@@ -1,5 +1,36 @@
 # API specification
 
+## F14 implemented HTTP assertion library (no public endpoint)
+
+HttpAssertionEngine(registry, transport=optional_trusted_async_transport) exposes
+`await execute(operation, target, require_json=False)`. Inputs reuse F13
+HttpOperation and ScenarioTarget. Current registry binding, safe routes and
+numeric loopback connection origins are revalidated before dispatch. Identity
+contexts, ordinary reset and /flags operations are rejected before sending.
+
+Returns internal HttpAssertionExecution: .result is a bounded
+HttpOperationResult; .document/.document_available provide private decoded
+evidence for later F15. Never serialize the entire execution record in an API
+or log. A root JSON null is available evidence, distinct from no decoded data.
+Status-only assertions can evaluate non-JSON bodies; JSON assertions or
+require_json=True enforce bounded strict decoding. F14 evaluates response
+assertions, not declared business invariants.
+
+Result statuses: completed, assertion_failed, safety_rejected, timeout,
+transport_error, invalid_response, with stable code and request_outcome
+not_sent/response_received/unknown. Received responses do not establish business
+success. Transport failures remain unknown even with known HTTP status; no
+automatic retries. Cancellation propagates for future orchestration/recovery.
+duration_seconds measures monotonic total operation elapsed time. Status
+assertions must agree with the enclosing HTTP status. Actual strings are
+redacted to summaries; expected values are retained internal scenario data.
+
+No arbitrary headers/URLs, environment proxies, redirects or compressed bodies
+are accepted. Per-operation transport ownership closes injected transports;
+default network transports are constructed per execution. Tests used mocked
+streams and Bank ASGI handlers only. No API route, live listener or Flagsmith
+mutation is verified; exact bounds and limitations are in STATUS.md.
+
 ## F13 implemented scenario library (no HTTP endpoint)
 
 ScenarioDefinition uses schema_version="scenario-v1" and composes target,

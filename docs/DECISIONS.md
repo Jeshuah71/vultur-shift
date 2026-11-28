@@ -1,5 +1,22 @@
 # Decision log
 
+## Implemented F14 policy — 2026-11-27
+
+Human-transcribed bounded async assertion library accepted with independent QA
+and422 backend/22 sandbox tests. Reuse F13 operations/assertions and current F03
+registry binding; pin approved localhost origins to numeric127.0.0.1 for actual
+connections. Initial execution is Bank-route/environment-context only. Disable
+proxy environment configuration, redirects, compression and automatic retries.
+Check chunks before retaining excess bytes; supplement per-phase timeouts with
+an overall cooperative async deadline. Transport failures remain unknown.
+
+Status-only checks do not require JSON; explicit JSON requirements invoke strict
+bounded decoding. Public results contain safe summaries; decoded documents stay
+private for future F15. Expected values remain internal scenario data. Injected
+transports are owned/closed per request; the default transport is new per call.
+F14 adds no runner, API/UI, business evaluation, live integration or mutation
+permission. Preserve F31 atomic CAS and all future F29-F32 orchestration gates.
+
 ## Implemented F13 policy — 2026-11-27
 
 Guided, human-transcribed scenario library accepted after independent QA and

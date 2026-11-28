@@ -14,7 +14,7 @@ Acceptance is recorded only after verified criteria; evidence and limitations ar
 - [ ] F11
 - [ ] F12
 - [x] F13 — reusable Boolean scenario declaration/validation library accepted; strict target/baseline/steps/identities/assertions/invariants, canonical planning reuse and matched Bank fixtures; 350 backend tests, 22 sandbox tests and independent QA; API/UI/execution/live integration absent.
-- [ ] F14
+- [x] F14 — bounded async HTTP assertion-engine library accepted; current trusted Bank targets, streamed limits, strict JSON/type-safe assertions and structured safe/uncertain outcomes; 422 backend tests, 22 sandbox tests and independent QA; no API/UI, live sockets, Flagsmith mutation or full runner.
 - [ ] F15
 - [ ] F16
 - [ ] F17

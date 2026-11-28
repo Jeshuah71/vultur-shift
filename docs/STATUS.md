@@ -1,5 +1,199 @@
 # Current status
 
+## F14 accepted — bounded HTTP assertion-engine library, 2026-11-27
+
+Independent custom QA recommends acceptance without a remaining blocker.
+F14 is checked within internal library scope; F01-F09, F13-F14 and F29-F32 are
+accepted, **15/40**. All40 features remain targets; F15 and F10 stay unaccepted.
+
+The human transcribed seven application modules: http_assertion_models.py,
+http_operation_results.py, http_assertion_evaluator.py, http_response_json.py,
+http_request_preparation.py, http_streaming_transport.py and
+http_assertion_engine.py. Agent reviewed saved code and generated72 test methods
+across seven test files, without application source edits. Earlier QA-found
+result-shape/cross-result consistency defects were corrected by the human and
+covered by persisted regressions. Test-only corrections addressed formatting,
+duplicate keywords, path-helper naming and exception-context assumptions.
+
+HttpAssertionEngine composes current registry binding and operation/target
+revalidation, fixed numeric loopback destinations, canonical bounded POST
+encoding, environment-only Bank workload policy, async streaming, strict
+optional JSON decoding, typed response assertions and structured outcomes.
+Redirects, compressed bodies, proxy/environment configuration and automatic
+retries are disabled. Raw chunks are checked before appending; errors close
+streams. HTTPX network-phase timeouts are supplemented by an overall async
+deadline. Duration uses monotonic elapsed time across the complete operation,
+not propagation-latency evidence. Transport timeouts/errors return unknown
+outcomes, including when headers were received. External cancellation propagates
+to the future orchestrator rather than pretending that no target effect occurred.
+
+Actual primary validation, independently repeated by QA:
+
+- backend/: `.venv/bin/python -B -m unittest discover -s tests -q`:422 passed.
+- sandbox-app/: `../backend/.venv/bin/python -B -m unittest discover -s tests -q`:
+  22 passed.
+- root: `backend/.venv/bin/python -B -m ruff check --no-cache backend/app backend/tests sandbox-app`:
+  passed; `git diff --check`:passed.
+
+Persisted composition tests include real in-process Bank GET /observe through
+HTTPX ASGITransport with temporary SQLite and an F13 fixture operation. QA also
+performed an in-process POST transfer followed by GET observation; the transfer
+remained pending under unchanged all-false mock flags. That supplemental check
+is not a persisted method. All transport testing blocks sockets/DNS; no real
+listening server, network service or Flagsmith instance was contacted. Existing
+non-failing TestClient and deliberate malformed-model warnings remain. A cold
+focused ASGI test can emit asyncio's slow-task diagnostic during local imports;
+no warning suppression or dependency change was introduced.
+
+Preserved F13 bounds:8192 encoded request bytes,65536 retained response bytes,
+1-10 second declared timeout,32 assertions per response,16 literal path segments
+and bounded exact string/integer/Boolean/null expectations. Decoder additionally
+limits nesting to32 containers and integers to128 digits, rejecting duplicate
+keys, invalid UTF-8 and non-finite numbers anywhere in the parsed document.
+Response-size limits bound retained body data, not all lower-level allocations;
+async deadlines require cooperative transports and cleanup. Injected transports
+are closed per request; default network transports are newly constructed per
+execution. Mock/ASGI transports used in tests support these test lifecycles.
+
+Scope: status-only checks do not require JSON. JSON assertions or trusted
+require_json=True demand strict decoding. HttpAssertionExecution.document is
+private bounded evidence for future F15; only .result is suitable for public
+report adapters. Actual response strings are summarized without their content;
+declared expected values remain internal result data. No raw headers, exception
+messages or response bodies are included in public result models.
+
+Limits: no F14 API/UI, real socket/server smoke test, identity/cohort execution,
+persistent target incarnation, live SDK/Flagsmith mutation, full scenario runner
+or F15 business evaluator. Numeric loopback pinning does not authenticate the
+process occupying the approved port. F29-F32 remain mandatory for future runner
+mutation paths; F31 genuine atomic conditional writes are unchanged. A completed
+HTTP operation is not business correctness or experimental safety. Next is
+guided F15 using decoded observations, then controlled-adapter F10.
+
+No dependencies installed, credentials accessed, Flagsmith configurations
+modified, application source edited by agent, commits or pushes. The user's
+.gitignore change remains untouched. Historical pending/failing checkpoints
+below are superseded by this acceptance evidence.
+
+## F14 streaming transport validated — 2026-11-27
+
+Reviewed human-transcribed http_streaming_transport.py without source edits.
+Added13 mock-only async tests for fixed headers/canonical single POST, exact
+response limit/earlyabort closure, redirects, compression, timeout/transport
+errors without retries, known status after read timeout, overall1-second async
+deadline cancellation, preparation rejection, prebuffered-response rejection,
+HTTP500 as response evidence and disabled environment proxies/default retries.
+Complete backend407 passed; sandbox22 passed; Ruff --no-cache/diff passed.
+Independent QA passed13 focused tests/Ruff with no blocker; supplemental
+mid-stream overall timeout retained status and closed stream (not persisted).
+Byte cap bounds retained body, not every lower-level allocation. Async deadlines
+require cooperative transport/cleanup. All requests used injected mocks with
+sockets/DNS blocked; no live server contacted. Final F14 composition remains
+pending; F14 unchecked, count14/40. No source edits by agent, credentials,
+Flagsmith mutations, commits or pushes.
+
+## F14 request preparation validated — 2026-11-27
+
+Reviewed human-transcribed http_request_preparation.py without source edits.
+Added nine tests covering DNS/socket-free numeric loopback resolution, exact
+registry binding, canonical POST/empty GET bodies, safe repr, control/workload
+routes, identity rejection, path/origin bypass revalidation, ambiguous contracts
+and fixed errors. Complete backend394 passed; sandbox22 passed; combined Ruff
+--no-cache and git diff --check passed. Independent QA passed nine focused
+tests/Ruff without blockers; supplemental checks covered both approved origins
+and exact8192-byte body (not persisted methods). Numeric pinning prevents DNS
+substitution but does not authenticate the process on port8003. Prepared data
+are not execution tokens; re-prepare at dispatch. Streaming/proxy/redirect/time
+enforcement remain pending. Inspected installed HTTPX async client/transport
+signatures and raw streaming implementation locally, without network requests.
+F14 remains incomplete/unchecked,14/40; no credentials, application edits by
+agent, commits or pushes.
+
+## F14 strict JSON decoder validated — 2026-11-27
+
+Reviewed human-transcribed http_response_json.py without application edits.
+Added nine tests for builtin decoded types, malformed JSON/UTF-8, duplicate
+keys including escaped/nested keys, non-finite/unvisited numbers, depth32,
+quoted brackets/escapes, 128-digit integers, exact65536-byte/lower budgets,
+invalid inputs and fixed error displays. Corrected an overly strict generated
+test assumption: a direct size rejection with no exception context does not
+need context suppression. Complete backend suite:385 passed; sandbox:22 passed;
+combined Ruff --no-cache and git diff --check passed. Independent QA passed
+nine focused tests/Ruff with no blocker and a supplemental2801-case scanner
+corpus plus unvisited-data checks (not persisted test methods). Bounded streaming
+and content-encoding enforcement remain future transport responsibilities.
+F14 remains unchecked, count14/40; no network, credentials, application source
+edits by agent, commits or pushes.
+
+## F14 pure assertion evaluator validated — 2026-11-27
+
+Reviewed human-transcribed http_assertion_evaluator.py without application edits.
+Added eight tests for status and HTTP-200 assertion failures, nested object/array
+paths and literal numeric keys, missing/null/root-null, a 64-case strict scalar
+matrix, safe summaries, numeric limits, unavailable/invalid inputs, ordering,
+empty setup and bypass revalidation. Complete backend suite: 376 passed;
+sandbox: 22 passed; combined Ruff --no-cache and git diff --check passed.
+Independent QA passed eight focused tests/Ruff with no blocker; supplemental
+121-case scalar oracle including integer boundaries/Unicode passed (not
+persisted methods). Input must be bounded builtin decoded JSON; the evaluator
+does not validate unvisited document parts. Decoder/transport remain pending.
+F14 remains unchecked, accepted count14/40. No network, credentials, commits,
+pushes or application source edits by agent.
+
+## F14 operation-result correction validated — 2026-11-27
+
+Inspected human-saved cross-result HTTP status agreement check. Complete
+backend suite: 368 passed; sandbox: 22 passed; combined Ruff --no-cache and
+git diff --check passed. Corrected one generated-test line length, not source.
+Independent QA passed nine focused tests/Ruff and recommends unit acceptance
+with no remaining blocker. This supersedes the failing operation-result
+checkpoint below. F14 stays incomplete/unchecked; no evaluator, transport,
+network requests, credentials, commits or pushes. All application source edits
+remain human-transcribed.
+
+## F14 operation-result consistency correction required — 2026-11-27
+
+Reviewed human-transcribed http_operation_results.py without application edits.
+Added eight outcome-model tests; complete backend suite passed 367 methods,
+sandbox 22, combined Ruff --no-cache and diff checks. Independent QA ran eight
+focused tests/Ruff and found contradictory response evidence was accepted:
+enclosing status_code=200 with a status assertion reporting actual 201.
+Added a ninth regression covering completed/assertion_failed contradictions;
+both subcases fail before human correction. This supersedes the earlier
+all-pass result as current validation. Require each status assertion's actual
+scalar to match the enclosing response status. Fixed one generated-test setup
+error (duplicate keyword), not application code. F14 remains unchecked; no
+transport, evaluator, network, credentials, commits or pushes.
+
+## F14 assertion-result consistency corrected — 2026-11-27
+
+Reviewed the human's saved status-range/code and matched scalar-type/value
+checks without application edits. Complete backend suite: 359 passed; sandbox:
+22 passed; combined Ruff --no-cache and git diff --check passed. Independent QA
+passed nine focused tests and Ruff and recommends unit acceptance with no
+remaining blocker. This supersedes the failing result-model checkpoint below.
+The model checks represented-result consistency, not actual HTTP responses.
+The original closing comment about not comparing values should be read with
+that distinction; actual response evaluation remains unimplemented. F14 stays
+unchecked, overall acceptance 14/40. No network, credentials, commits or pushes.
+
+## F14 result-model correction required — 2026-11-27
+
+Inspected human-transcribed http_assertion_models.py without source edits and
+added seven tests; initial complete backend suite passed 357 methods. Independent
+QA ran the focused seven tests/Ruff and identified a blocking consistency gap:
+a status result can report matched with null/non-status actual data. Known
+contradictory JSON types/scalars can also claim matched. Primary added two
+regression methods and reproduced 16 failing subcases across nine focused
+methods. This supersedes the earlier passing checkpoint as current validation.
+Required human correction: enforce actual integer HTTP status bounds/code
+agreement and reject matched results contradicting known scalar types/values.
+Sandbox 22 tests passed; combined Ruff --no-cache and git diff --check passed.
+No evaluator or transport implemented; F14 remains unchecked, acceptance 14/40.
+No application source edits by agent, network requests, credentials, commits
+or pushes. Expected values remain internal scenario data; actual strings are
+represented without their content.
+
 ## F13 accepted — scenario declaration/validation library, 2026-11-27
 
 Independent custom QA recommends acceptance with no remaining blocker. F13 is

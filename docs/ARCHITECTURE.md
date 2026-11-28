@@ -1,5 +1,16 @@
 # Architecture direction
 
+F14 implemented internal library: http_assertion_models.py and
+http_operation_results.py define safe result contracts; http_assertion_evaluator.py
+performs pure typed comparisons; http_response_json.py strictly decodes bounded
+UTF-8 JSON. http_request_preparation.py rebinds current trusted targets and
+canonical requests; http_streaming_transport.py sends one async bounded request;
+http_assertion_engine.py composes the services. Transport injection is trusted
+server/test configuration. Private decoded documents support future business
+evaluation; report adapters must expose .result only, not the entire execution
+record. No scenario runner, public route, UI or live Flagsmith adapter is added.
+STATUS.md records15/40 scoped acceptance, tested bounds and validation limits.
+
 F13 implemented library: scenario_configuration.py provides strict Boolean
 input wrappers over F05; scenario_assertions.py and scenario_identities.py define
 typed declarations; scenario_http.py and scenario_invariants.py declare workload

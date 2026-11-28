@@ -1,5 +1,12 @@
 # Four-day roadmap
 
+2026-11-27 F14 checkpoint: bounded single-operation HTTP/assertion library
+accepted after422 backend/22 sandbox tests, Ruff and independent QA. Scoped
+acceptance15/40. Next is guided F15 business invariant evaluation from internal
+observations, then controlled-adapter F10. No real listener, live Flagsmith
+write, scenario orchestration or safety architecture change is implied.
+The older F13 ordering below is superseded by this checkpoint.
+
 2026-11-27 current checkpoint: F13 scenario declaration/validation library and
 matched Bank fixtures accepted after 350 backend/22 sandbox tests, Ruff and
 independent QA. Scoped feature count is 14/40. Guided Implementation remains
