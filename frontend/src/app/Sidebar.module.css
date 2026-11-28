@@ -1,0 +1,106 @@
+.sidebar {
+  width: var(--sidebar-width);
+  flex-shrink: 0;
+  background: var(--color-primary);
+  color: var(--color-text-on-dark);
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-4) var(--space-3);
+  gap: var(--space-1);
+}
+
+.wordmark {
+  font-family: var(--font-heading);
+  font-size: var(--font-size-lg);
+  padding: 0 var(--space-2) var(--space-4);
+}
+
+.wordmarkPrimary {
+  font-weight: var(--font-weight-wordmark-primary);
+}
+
+.wordmarkSecondary {
+  font-weight: var(--font-weight-wordmark-secondary);
+}
+
+.tagline {
+  display: block;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-body);
+  color: var(--color-accent);
+  margin-top: 2px;
+}
+
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  overflow-y: auto;
+}
+
+@media (max-width: 860px) {
+  .sidebar {
+    width: 100%;
+    flex-direction: row;
+    align-items: center;
+    overflow-x: auto;
+    padding: var(--space-2) var(--space-3);
+  }
+
+  .wordmark {
+    padding: 0 var(--space-3) 0 0;
+  }
+
+  .tagline {
+    display: none;
+  }
+
+  .nav {
+    flex-direction: row;
+  }
+
+  .link span:not(.badge) {
+    display: none;
+  }
+
+  .badge {
+    display: none;
+  }
+}
+
+.link {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  color: color-mix(in srgb, var(--color-text-on-dark) 85%, transparent);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-label);
+  text-decoration: none;
+  transition: background-color var(--transition-fast);
+}
+
+.link:hover {
+  background: color-mix(in srgb, var(--color-white) 10%, transparent);
+}
+
+.linkActive {
+  background: var(--color-secondary);
+  color: var(--color-white);
+}
+
+.unavailable {
+  opacity: 0.55;
+}
+
+.badge {
+  margin-left: auto;
+  font-size: 10px;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  padding: 1px var(--space-1);
+  border-radius: var(--radius-sm);
+  border: 1px solid color-mix(in srgb, var(--color-white) 35%, transparent);
+  color: color-mix(in srgb, var(--color-white) 75%, transparent);
+}

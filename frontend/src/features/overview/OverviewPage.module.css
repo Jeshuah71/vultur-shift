@@ -1,0 +1,23 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--space-5);
+}
+
+.metric {
+  font-family: var(--font-heading);
+  font-weight: var(--font-weight-metric);
+  font-size: var(--font-size-xl);
+  color: var(--color-primary);
+}
+
+.metricLabel {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+.intro {
+  margin-bottom: var(--space-5);
+  max-width: 68ch;
+  color: var(--color-text-secondary);
+}
