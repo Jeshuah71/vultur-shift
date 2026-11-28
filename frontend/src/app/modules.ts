@@ -30,7 +30,7 @@ export interface ModuleDefinition {
 export const modules: ModuleDefinition[] = [
   { id: 'overview', label: 'Overview', path: '/', icon: LayoutDashboard, available: true },
   { id: 'connection-studio', label: 'Connection Studio', path: '/connection-studio', icon: Cable, available: true },
-  { id: 'state-space-explorer', label: 'State Space Explorer', path: '/state-space-explorer', icon: GitBranch, available: false },
+  { id: 'state-space-explorer', label: 'State Space Explorer', path: '/state-space-explorer', icon: GitBranch, available: true },
   { id: 'transition-intelligence', label: 'Transition Intelligence', path: '/transition-intelligence', icon: Network, available: false },
   { id: 'experiment-runner', label: 'Experiment Runner', path: '/experiment-runner', icon: FlaskConical, available: false },
   { id: 'fault-intelligence', label: 'Fault Intelligence', path: '/fault-intelligence', icon: Bug, available: false },
