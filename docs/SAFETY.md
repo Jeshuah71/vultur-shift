@@ -1,5 +1,22 @@
 # Safety
 
+## Controlled consistency and developer interface boundaries — 2026-11-28
+
+Multi-instance cache observers reuse scalar F29/F30/F32/CAS/F31 contracts; no
+Flagsmith mutation adapter added. Only fixed synthetic Boolean/integer/string
+fixtures execute; cache policy is bounded. Late reads preserve evidence but
+cannot establish timely convergence, and control verification/recovery are
+separate. Deadlines are cooperative; crash guarantees are unchanged.
+
+YAML is untrusted declaration data: safe event budgets, no aliases/tags/duplicate
+keys, F13 validation and current-target checks. Execution remains exact-fixture
+only. CLI restricts origins/endpoints, rejects ambient proxies/redirects and
+never automatically retries uncertain POSTs. File-based CI gates require trusted
+result provenance and cannot authenticate fabricated JSON or authorize deployment.
+MCP is stdio/read-only only: existing private SQLite mode=ro/query_only, fixed
+evidence tools, no user-selectable paths/URLs/SQL, replay, mutation or recovery.
+No external assistant or hosted CI execution is verified by local tests.
+
 ## Controlled execution safeguards — 2026-11-28
 
 Current F10 milestone uses owned in-process Bank stores only. Explicit trusted

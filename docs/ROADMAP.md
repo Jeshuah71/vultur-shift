@@ -1,5 +1,15 @@
 # Four-day roadmap
 
+2026-11-28 latest checkpoint:35/40 scoped accepted after831 backend/32 sandbox
+tests, Ruff/diff and independent QA. Controlled consistency F25–F28 and local
+CLI/YAML/CI/MCP F37–F40 are implemented. All40 targets remain mandatory.
+Remaining unaccepted:F10 (real Management/CAS prerequisites),F16 (full SDK,
+identity/segments/multivariate) and F33–F35 (separate frontend session). Preserve
+frontend ownership; next backend priority is trusted persistent identity/rebinding
+and verified safe disposable integration prerequisites, not unauthorized writes.
+Current API/protocol/learning handoff: DISTRIBUTED_CONSISTENCY.md and
+DEVELOPER_ECOSYSTEM.md. Older milestone totals below are historical.
+
 2026-11-28 latest checkpoint: controlled Experiment Execution milestone works
 end-to-end with real ASGI Bank handlers and independent F29–F32/F14/F15 evidence.
 F11 comparison library, F12 and F36 accepted after681 backend/32 sandbox tests,

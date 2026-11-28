@@ -1,5 +1,56 @@
 # Current status
 
+## Distributed Consistency and Developer Ecosystem — 2026-11-28
+
+**35/40 accepted within explicit scopes.** F25–F28 and F37–F40 accepted after
+independent QA and actual final validation. All40 original catalog requirements
+remain targets. F10 and F16 remain incomplete; frontend F33–F35 are separate
+concurrent work, untouched by this backend milestone.
+
+Final checks actually performed: **831 backend tests passed** (80 added),
+**32 Bank Sandbox tests passed**, combined Ruff and Git diff checks passed.
+Frontend101 remains a previously reported result; frontend was not changed or
+retested here. Existing non-failing Starlette/Pydantic warnings and asyncio
+slow-task diagnostics remain.
+
+Controlled consistency uses actual independently primed TTL caches in 2–4 ASGI
+application instances, real monotonic observations and original typed SQLite CAS
+with F29–F32 reuse. Acknowledgement, observed convergence, independent control
+verification and restoration are separate evidence. One final run: uncached vs
+cached first expected observations were integer0.633/75.049ms,
+string0.713/85.921ms, Boolean0.694/86.663ms. Cached stale reads6/7/7; all three
+converged and restored successfully. These are local samples, not calibrated
+benchmarks or Flagsmith SDK measurements. Late values remain visible but cannot
+establish timely convergence; windows preserve incomplete/censored intervals.
+
+CLI supports bounded fixed local APIs, owned Bank execution, history, comparison,
+coverage, fingerprints/replay, evidence-backed planning and passive exports.
+Safe YAML reuses F13; both complete examples validate structurally but their
+example target UUID does not authorize execution. Server template declarations
+validate against current registration; only exact current fixtures execute.
+
+Actual local CI demonstration: schema-first runner/gate0 (passed), engine-first
+runner/gate1 (failed), live-required gate4 (unverified). Gates do not deploy and
+assume trusted input provenance. MCP initialization/discovery/read were verified
+in an actual local stdio subprocess; all five read-only tools have tool tests,
+with SQLite mode=ro/query_only. No external coding-assistant connection or hosted
+CI execution is claimed.
+
+Independent QA reviewed this milestone once and independently passed all80 new
+tests. Fixed three blockers: post-measure verification failure appeared successful;
+baseline observation failure prevented report creation; a blocking late read
+could establish convergence after timeout. Also corrected uniform unexpected
+value labeling and duplicate JSON policy parsing. No remaining scoped blocker.
+Further restoration-conflict/cancellation-stage tests and reducing real-clock
+test assumptions are nonblocking improvements. Deadlines are cooperative;
+synchronous reads and safe cleanup can extend wall-clock completion.
+
+Human approved PyYAML dependency/installation; version6.0.4 verified. No other
+new dependencies, credential access, live writes, frontend edits or Git
+stage/commit/push/stash/branch/reset operations. Existing user changes preserved.
+See [DISTRIBUTED_CONSISTENCY.md](DISTRIBUTED_CONSISTENCY.md) and
+[DEVELOPER_ECOSYSTEM.md](DEVELOPER_ECOSYSTEM.md) for sources, APIs and commands.
+
 ## Fault Intelligence and Validated Release Planning — 2026-11-28
 
 **27/40 scoped accepted features.** F17–F24 are accepted after independent QA;

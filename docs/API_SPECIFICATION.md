@@ -1,5 +1,44 @@
 # API specification
 
+## Consistency and scenario declaration APIs — verified 2026-11-28
+
+All execution routes require the existing trusted opt-in controlled lab and
+local Host/Origin guards. No arbitrary destinations, credentials, configuration
+IDs/values or executable expressions can be selected.
+
+| Method/path | Request/result |
+|---|---|
+| POST /api/consistency/experiments | ConsistencyRequest → persisted ConsistencyReport |
+| GET /api/consistency/experiments/{report_id} | Revalidated immutable typed report |
+| GET /api/consistency/experiments | limit1–50, optional after UUID → records,next_after |
+| GET /api/scenarios/templates/{scenario_id} | One of two current fixed F13 declarations |
+| POST /api/scenarios/validate | Same F13 ScenarioDefinition → valid/authorized/experimentally_safe summary |
+| POST /api/scenarios/run | Exact current server fixture declaration → ExperimentRecord |
+
+Consistency request example:
+`{"feature":"credit_limit","timeout_ms":500,"poll_ms":10,"max_polls":64,"instances":[{"name":"uncached","ttl_ms":0},{"name":"cached","ttl_ms":80}]}`.
+Feature allowlist:credit_limit,policy_label,lab_switch.2–4 unique named instances,
+TTL0–1000ms, timeout20–2000ms, poll5–100ms no greater than timeout,2–64 rounds.
+4KiB streamed request cap/5s receive deadline. Report contains real acknowledgement
+elapsed time, baseline/expected typed configuration, control outcome/code, safe
+per-instance raw fixture values, first expected times, stale/unavailable/late read
+counts, bounded timeline/windows, censoring, recovery and explicit controlled mode.
+Late observations retain values but cannot establish timely convergence. Instance
+sampling is sequential; timeout/cleanup are cooperative, not hard real time.
+
+Scenario requests:64KiB streamed/5s; same strict F13 models, no HTTP YAML/file
+paths. Validation checks current registration, continuity and references but
+returns authorized:false and experimentally_safe:false. Execution accepts only
+exact current Bank fixtures; arbitrary valid declarations still cannot execute.
+YAML CLI parsing is documented separately. Existing ExperimentRecord persistence
+and historical reads remain backwards compatible.
+
+Closed errors:422 malformed/unsupported input,413 size limit,403 local origin,
+404 missing report/template,409 busy,503 disabled/unavailable/corrupt evidence.
+OpenAPI has nested request/response schemas. Details and reproducible evidence:
+[DISTRIBUTED_CONSISTENCY.md](DISTRIBUTED_CONSISTENCY.md),
+[DEVELOPER_ECOSYSTEM.md](DEVELOPER_ECOSYSTEM.md).
+
 ## Fault intelligence and release APIs — verified 2026-11-28
 
 Implemented in `intelligence_router.py`; same trusted disabled-by-default local

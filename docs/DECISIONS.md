@@ -1,5 +1,31 @@
 # Decision log
 
+## Distributed consistency and developer ecosystem — implemented 2026-11-28
+
+Within the approved eight-feature milestone, compose existing controlled scalar
+safety/recovery with independent actual ASGI TTL-cache observations. Do not
+replace CAS, journaling or recovery. Use monotonic per-reading completion times,
+separate acknowledgement/control verification/recovery, and retain late values
+without counting them as within-budget convergence. Report observed/censored
+windows rather than exact physical event times. Measurements remain controlled,
+matching environment-default context; no SDK/cohort proof is inferred.
+
+Human explicitly approved adding/installing PyYAML (6.0.4 installed). Reuse F13
+models with event-based resource limits and forbidden aliases/tags/duplicate
+keys. YAML is declaration only. Public execution accepts exact server fixtures,
+not arbitrary scenario programs. CLI origin/endpoints remain closed and proxies,
+redirects, retries and credential inputs are absent.
+
+Use standard-library MCP2025-11-25 stdio with official protocol references and
+actual protocol/subprocess tests; no MCP dependency or custom pseudo-protocol.
+Only five read-only evidence tools, with mode=ro/query_only SQLite. CI remains
+portable and local-first, with optional self-hosted example; schema-validated
+result files require trusted provenance and never authorize deployment.
+
+After831 backend/32 sandbox tests, Ruff/diff and independent QA, F25–F28 and
+F37–F40 accepted in documented scopes:35/40. No original criteria removed or
+redefined. F10/F16 remain incomplete; frontend is separate concurrent ownership.
+
 ## Fault/release milestone implementation and acceptance — 2026-11-28
 
 Within the authorized milestone, F17–F24 are implemented and independently

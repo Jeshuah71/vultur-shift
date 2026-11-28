@@ -1,5 +1,21 @@
 # Testing strategy
 
+## Consistency/ecosystem milestone — verified 2026-11-28
+
+Final full suites: **831 backend passed**, **32 sandbox passed**. Combined Ruff
+and Git diff checks passed.80 new backend tests: test_consistency20,
+test_developer_cli15, test_scenario_yaml13, test_release_gate10,
+test_mcp_server15, test_ecosystem_router7. All80 independently rerun by QA;
+no remaining scoped blocker after three timing/control/baseline fixes.
+Actual-cache/ASGI tests are separate from injected-clock deterministic deadline
+oracles. Tests cover cancellation, late values/censoring, timeout/poll limits,
+typed drift, four TTL instances, unsafe YAML, CLI exits, gate failures/unverified
+results, MCP framing/lifecycle/readonly tools/pagination/bounds and API guards.
+Subprocess CLI gate and MCP startup/discovery/read were actually exercised.
+No external assistant connection, live SDK or hosted CI verification claimed.
+See DISTRIBUTED_CONSISTENCY.md and DEVELOPER_ECOSYSTEM.md for reproduction.
+Frontend remains owned by the other session and was not retested here.
+
 ## Fault/release milestone — final verification 2026-11-28
 
 Complete backend **751 passed**; sandbox **32 passed**; combined Ruff passed.

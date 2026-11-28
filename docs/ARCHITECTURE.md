@@ -1,5 +1,30 @@
 # Architecture direction
 
+## Controlled consistency and developer interfaces — implemented 2026-11-28
+
+`consistency_models/observer/service/router.py` adds actual TTL-cache observers
+around the existing typed scalar F29–F32 lifecycle, not another mutation engine.
+A monotonic acknowledgement precedes independent per-instance readings; typed
+values, stable observation context, late/unavailable evidence and censored
+windows are retained. Exact Boolean versus integer semantics and instance
+identity prevent false equality. Outcomes never imply live SDK propagation.
+Checksummed consistency artifacts share existing bounded SQLite storage without
+changing historical ExperimentRecord schemas.
+
+`scenario_yaml.py` performs safe bounded event parsing then F13 validation;
+`scenario_router.py` validates registration/references and permits execution only
+for exact server-owned declarations. `cli.py` exposes closed local API commands
+and explicit owned local runs. `release_gate.py` is a pure fail-closed evaluator
+of trusted results, not deployment authorization or evidence authentication.
+`evidence_reader.py` and `mcp_server.py` serve only safe history/provenance through
+a genuine read-only SQLite projection and standard MCP stdio lifecycle/tools.
+No tool accepts filesystem/network destinations or mutation/replay/recovery.
+
+Scoped acceptance35/40 after831 backend/32 sandbox tests and independent QA.
+F10 real Management API and F16 complete SDK/cohort/multivariate integration
+remain blocked/partial. Frontend work is separate. Detailed sources, budgets and
+protocol references: DISTRIBUTED_CONSISTENCY.md / DEVELOPER_ECOSYSTEM.md.
+
 ## Fault intelligence and evidence-backed planning — implemented 2026-11-28
 
 New layers compose the controlled runner without weakening F29–F32:

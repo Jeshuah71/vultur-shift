@@ -165,6 +165,7 @@ class IntelligenceStore:
                 "minimization": "minimization_id",
                 "release_plan": "plan_id",
                 "remote_config": "report_id",
+                "consistency": "report_id",
             }[kind]
             if (
                 getattr(result, identity_field) != identifier
@@ -192,11 +193,23 @@ class IntelligenceStore:
         return result
 
     def save_artifact(self, identifier: UUID, kind: str, model: BaseModel) -> UUID:
-        if kind not in {"replay", "minimization", "release_plan", "remote_config"}:
+        if kind not in {
+            "replay",
+            "minimization",
+            "release_plan",
+            "remote_config",
+            "consistency",
+        }:
             raise IntelligenceError("invalid_artifact_kind")
         return self._save("intelligence_artifacts_v1", identifier, kind, model)
 
     def get_artifact(self, identifier: UUID, kind: str, model: type[BaseModel]):
-        if kind not in {"replay", "minimization", "release_plan", "remote_config"}:
+        if kind not in {
+            "replay",
+            "minimization",
+            "release_plan",
+            "remote_config",
+            "consistency",
+        }:
             raise IntelligenceError("invalid_artifact_kind")
         return self._get("intelligence_artifacts_v1", identifier, kind, model)

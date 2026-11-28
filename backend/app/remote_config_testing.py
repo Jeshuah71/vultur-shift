@@ -41,14 +41,15 @@ from app.snapshot_serialization import serialize_snapshot, snapshot_checksum
 MAX_REMOTE_CASES = 8
 MAX_REMOTE_SECONDS = 30
 REMOTE_FEATURES = {
+    "lab_switch": (1003, 2003, "boolean", False),
     "credit_limit": (1001, 2001, "integer", 1000),
     "policy_label": (1002, 2002, "string", "strict"),
 }
 
 
 class RemoteCandidate(ScenarioModel):
-    kind: Literal["integer", "string"]
-    value: int | str = Field(repr=False)
+    kind: Literal["integer", "string", "boolean"]
+    value: int | str | bool = Field(repr=False)
 
     @model_validator(mode="after")
     def validate_scalar(self):
@@ -62,7 +63,7 @@ class RemoteCandidate(ScenarioModel):
 
 
 class RemoteValueSummary(ScenarioModel):
-    kind: Literal["integer", "string"]
+    kind: Literal["integer", "string", "boolean"]
     fingerprint: Digest
 
 
@@ -83,7 +84,7 @@ class RemoteConfigReport(ScenarioModel):
     report_id: UUID
     target_id: UUID
     scope_fingerprint: Digest
-    feature: Literal["credit_limit", "policy_label"]
+    feature: Literal["credit_limit", "policy_label", "lab_switch"]
     cases: tuple[RemoteCase, ...] = Field(min_length=1, max_length=MAX_REMOTE_CASES)
     mode: Literal["controlled_typed_scalar"] = "controlled_typed_scalar"
     live_integration: Literal["unverified"] = "unverified"
@@ -307,7 +308,7 @@ class RemoteConfigService:
         finally:
             self.lab._busy.release()
 
-    async def _case(self, feature, candidate):
+    async def _case(self, feature, candidate, *, observer=None):
         identifier = uuid4()
         self.lab.reserve_instance(identifier)
         adapter = ControlledRemoteAdapter(self.lab, identifier, feature)
@@ -440,6 +441,10 @@ class RemoteConfigService:
                     snapshot.features[0].remote_value,
                     candidate.to_snapshot(),
                 )
+                if observer is not None:
+                    # Only trusted internal observers are injected here. Prime
+                    # real caches before mutation; declarations grant no access.
+                    await observer.prime(adapter)
                 if before.model_dump_json() != desired.model_dump_json():
                     operation = uuid4()
                     intent = MutationIntent(
@@ -464,6 +469,9 @@ class RemoteConfigService:
                             desired_original=desired,
                         ),
                     )
+                if observer is not None:
+                    observer.acknowledged()
+                    await observer.measure()
                 # Separate fresh control read and actual ASGI/HTTP JSON evaluation.
                 actual = adapter.read(scope, target, selected).features[0].remote_value
                 engine = HttpAssertionEngine(
@@ -550,6 +558,8 @@ class RemoteConfigService:
                 recovery = restoration.restore(
                     settings, identifier, scope=scope, target_id=target
                 ).status
+            if observer is not None:
+                observer.recovered(recovery)
         return RemoteCase(
             experiment_id=identifier,
             feature_id=adapter.spec[0],

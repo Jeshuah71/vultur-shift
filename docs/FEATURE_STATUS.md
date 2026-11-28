@@ -1,7 +1,7 @@
 # Feature status
 Acceptance is recorded only after verified criteria; evidence and limitations are in STATUS.md.
 
-Current scoped acceptance: **27/40** (2026-11-28). F05–F09 also have bounded
+Current scoped acceptance: **35/40** (2026-11-28). F05–F09 also have bounded
 planning HTTP adapters, independently reviewed with56 endpoint tests. This
 extends API scope without accepting another feature. Planning is not execution.
 
@@ -29,10 +29,10 @@ extends API scope without accepting another feature. Planning is not execution.
 - [x] F22 — deterministic BFS shortest candidate over observed passing edges accepted; observed complete versus synthesized candidate versus freshly validated paths distinguished, including unchanged/unreachable.
 - [x] F23 — observed failure/uncertainty/conflict/checkpoint/latency indicators accepted; negative evidence retained, no calibrated probability or production-safety claim.
 - [x] F24 — bounded passive JSON/Markdown release exports accepted; explicit environment, ordered steps, evidence, assumptions, limitations, prerequisites and recovery. Export never executes changes.
-- [ ] F25
-- [ ] F26
-- [ ] F27
-- [ ] F28
+- [x] F25 — controlled monotonic propagation measurement accepted; acknowledged CAS separated from independent per-instance observed values, bounded polls, late/timeout/cancellation evidence and verified recovery. Real Flagsmith SDK propagation unverified.
+- [x] F26 — exact typed multi-instance drift accepted in matching environment-default context; distinct target/scope/instance bindings, Boolean/integer/string comparisons and persistent per-instance evidence. Live SDK identity cohorts unverified.
+- [x] F27 — observed disagreement timelines/windows accepted; known agreement, incomplete gaps, late samples, polling resolution and censored endpoints explicit. No exact physical event-time claim.
+- [x] F28 — actual independently primed TTL caches versus uncached controlled ASGI targets accepted; Boolean/integer/string workloads, stale reads, convergence and recovery verified. No live Flagsmith cache benchmark claim.
 - [x] F29 — scoped fail-closed authorization library accepted; protected-resource denial, exact target/scope binding, UTC grant checks, 178 tests and independent QA; mutation-path enforcement remains future work.
 - [x] F30 — selected standard-default snapshots accepted; typed originals, canonical integrity checks, atomic append-only SQLite API, 198 tests and independent QA; overrides/live restoration/pre-write wiring unsupported.
 - [x] F31 — adapter-driven restoration library accepted; authorization, durable reconciliation/retries, independent readback, 254 tests and QA; live Flagsmith restoration remains unverified.
@@ -41,7 +41,7 @@ extends API scope without accepting another feature. Planning is not execution.
 - [ ] F34
 - [ ] F35
 - [x] F36 — bounded immutable SQLite experiment/comparison history, chronology, invariant and recovery summaries, restart retrieval, keyset queries and safe APIs accepted; 681 backend/32 sandbox tests and independent QA. No private HTTP documents or credentials persisted by history; recovery snapshots remain private existing F30 data.
-- [ ] F37
-- [ ] F38
-- [ ] F39
-- [ ] F40
+- [x] F37 — local CLI accepted; fixed bounded loopback APIs plus explicit owned Bank execution, JSON output, meaningful exit codes, history/comparison/coverage/replay/planning/passive exports. Module commands verified; installed shell entry point and authenticated live discovery not exercised.
+- [x] F38 — bounded safe YAML accepted against existing F13 models; duplicate/tag/alias/depth/node/type defenses, matched examples and registered-target validation. Validity is not authorization; execution limited to exact server-owned fixtures.
+- [x] F39 — local-first portable quality/release gates accepted; strict policy, machine-readable outcomes, actual passing/failing/unverified demonstrations, no deployment. Optional self-hosted CI example only; hosted CI unverified; input provenance trusted, not authenticated.
+- [x] F40 — read-only MCP stdio server accepted; official 2025-11-25 lifecycle/tools, five bounded evidence tools, keyset pagination and genuine read-only SQLite. Protocol/tool/subprocess tests passed; external coding-assistant connection not exercised.
