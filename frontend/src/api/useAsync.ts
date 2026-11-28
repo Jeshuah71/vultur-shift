@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { ApiError, NetworkError } from './client'
+import { ApiError, isAbortError, MalformedResponseError, NetworkError } from './client'
 
 /**
  * Discriminated union modeling every state a request can be in.
@@ -22,6 +22,9 @@ function describeError(error: unknown): string {
   if (error instanceof ApiError) {
     return `Backend reported "${error.code}" (HTTP ${error.status}).`
   }
+  if (error instanceof MalformedResponseError) {
+    return 'The backend returned an unexpected response shape.'
+  }
   return 'An unexpected error occurred.'
 }
 
@@ -30,9 +33,15 @@ function describeError(error: unknown): string {
  * loading/success/error state. `deps` mirrors useEffect's dependency array:
  * pass the values the fetcher closes over (e.g. a selected project ID) so a
  * change re-runs the request, the same way a change would re-run an effect.
+ *
+ * `fetcher` receives an `AbortSignal` that fires when `deps` changes again or
+ * the component unmounts, so a superseded request is actually cancelled
+ * (not just ignored) — pass it through to `request()`'s own `signal` option
+ * for any fetcher that calls the shared API client. Fetchers that don't need
+ * cancellation can simply ignore the parameter.
  */
 export function useAsync<T>(
-  fetcher: () => Promise<T>,
+  fetcher: (signal: AbortSignal) => Promise<T>,
   deps: React.DependencyList,
 ): AsyncState<T> & { reload: () => void } {
   // A plain string key lets us compare "did the request identity change?"
@@ -57,20 +66,28 @@ export function useAsync<T>(
 
   useEffect(() => {
     let cancelled = false
+    const controller = new AbortController()
 
-    fetcher()
+    fetcher(controller.signal)
       .then((data) => {
         // Guard against a late response from a previous render's request
         // landing after the component moved on (e.g. the user picked a
-        // different project before the first request finished).
+        // different project before the first request finished). The abort
+        // below usually prevents this outright; this flag is a second,
+        // cheaper guard for fetchers that don't fully honor the signal.
         if (!cancelled) setState({ status: 'success', data })
       })
       .catch((error: unknown) => {
+        // An aborted request was intentionally superseded, not a failure —
+        // either a new request is already in flight (deps changed) or the
+        // component unmounted, so there is nothing useful to show.
+        if (isAbortError(error)) return
         if (!cancelled) setState({ status: 'error', message: describeError(error) })
       })
 
     return () => {
       cancelled = true
+      controller.abort()
     }
     // key encodes every value in deps plus the reload counter; fetcher
     // itself is expected to be a fresh closure per render, like useEffect's

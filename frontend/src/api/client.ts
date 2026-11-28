@@ -35,6 +35,26 @@ export class NetworkError extends Error {
   }
 }
 
+/** True for a request intentionally cancelled via AbortController, never a real failure. */
+export function isAbortError(error: unknown): boolean {
+  return error instanceof DOMException && error.name === 'AbortError'
+}
+
+/**
+ * Thrown by a caller that validates a successful (2xx) response body against
+ * the shape it actually expects. `request()` itself only parses JSON; it
+ * does not know what shape any given endpoint promises, so this stays a
+ * caller-side concern. Distinguishing this from a generic error lets the UI
+ * say "the backend responded unexpectedly" instead of a raw TypeError from
+ * code deep in a conversion/render function that assumed a field existed.
+ */
+export class MalformedResponseError extends Error {
+  constructor(path: string) {
+    super(`Response from ${path} did not match the expected shape`)
+    this.name = 'MalformedResponseError'
+  }
+}
+
 async function parseErrorDetail(response: Response): Promise<string> {
   try {
     const body: unknown = await response.json()
@@ -56,6 +76,13 @@ interface RequestOptions {
   method?: 'GET' | 'POST'
   query?: Record<string, string | number | undefined>
   body?: unknown
+  /**
+   * Forwarded straight to fetch. Callers that cancel an in-flight request
+   * (e.g. the selection changed before the previous response arrived) abort
+   * via this signal rather than merely ignoring a late response, so the
+   * backend connection is actually torn down instead of left running.
+   */
+  signal?: AbortSignal
 }
 
 function buildUrl(path: string, query?: RequestOptions['query']): string {
@@ -70,7 +97,7 @@ function buildUrl(path: string, query?: RequestOptions['query']): string {
 
 export async function request<T>(
   path: string,
-  { method = 'GET', query, body }: RequestOptions = {},
+  { method = 'GET', query, body, signal }: RequestOptions = {},
 ): Promise<T> {
   let response: Response
   try {
@@ -78,8 +105,13 @@ export async function request<T>(
       method,
       headers: body !== undefined ? { 'Content-Type': 'application/json' } : undefined,
       body: body !== undefined ? JSON.stringify(body) : undefined,
+      signal,
     })
   } catch (cause) {
+    // An intentional cancellation (the caller aborted a superseded request)
+    // is not a network failure; let it propagate as-is so callers can tell
+    // "this request was cancelled" apart from "the backend is unreachable".
+    if (cause instanceof DOMException && cause.name === 'AbortError') throw cause
     // The backend process is unreachable (not running, wrong port, offline).
     throw new NetworkError(cause)
   }

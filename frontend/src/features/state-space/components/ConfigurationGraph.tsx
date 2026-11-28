@@ -10,6 +10,7 @@ import {
 import '@xyflow/react/dist/style.css'
 import { useMemo } from 'react'
 import type { StateGraph, TransitionStatus } from '../../../types/stateSpace'
+import { shortStateId } from '../stateIdDisplay'
 import styles from './ConfigurationGraph.module.css'
 
 interface ConfigurationGraphProps {
@@ -48,7 +49,9 @@ const STATUS_LABEL: Record<TransitionStatus, string> = {
  * horizontal layer per weight, like a Hasse diagram of the Boolean lattice.
  * This is a deterministic, meaning-carrying layout (adjacent layers are
  * exactly one flag apart) rather than an arbitrary force simulation, and
- * costs only O(nodes) — appropriate for up to 1024 preview nodes.
+ * costs only O(nodes) — appropriate for up to 1024 nodes, this component's
+ * shared hard ceiling regardless of whether the graph came from the local
+ * preview engine or POST /api/planning/graph.
  */
 function layoutNodes(graph: StateGraph): Map<string, { x: number; y: number }> {
   const layers = new Map<number, string[]>()
@@ -96,7 +99,7 @@ export function ConfigurationGraph({
         return {
           id: stateId,
           position: positions.get(stateId) ?? { x: 0, y: 0 },
-          data: { label: stateId.replace('preview-state-', '') },
+          data: { label: shortStateId(stateId) },
           className: classNames.join(' '),
           draggable: false,
           connectable: false,
@@ -110,7 +113,11 @@ export function ConfigurationGraph({
     for (const outgoing of graph.adjacency.values()) {
       for (const transition of outgoing) {
         result.push({
-          id: `${transition.sourceId}->${transition.targetId}:${transition.flagId}`,
+          // The canonical edge_id (backend/app/graph_models.py) is
+          // direction-only (source->target), not flag-qualified — safe as a
+          // React key here because F06 guarantees at most one edge per
+          // (source, flag) pair, which this id already uniquely identifies.
+          id: transition.edgeId,
           source: transition.sourceId,
           target: transition.targetId,
           style: { stroke: STATUS_COLOR[transition.status] },

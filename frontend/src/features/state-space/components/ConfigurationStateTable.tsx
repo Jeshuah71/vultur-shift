@@ -1,15 +1,24 @@
 import { Badge, Button, Table, type Column } from '../../../components/ui'
 import type { ConfigurationState } from '../../../types/stateSpace'
 import type { FlagRef } from '../flagRef'
+import { shortStateId } from '../stateIdDisplay'
 import styles from './ConfigurationStateTable.module.css'
 
 interface ConfigurationStateTableProps {
   states: readonly ConfigurationState[]
   flags: readonly FlagRef[]
-  initialStateId: string | null
-  targetStateId: string | null
-  onSetInitial: (stateId: string) => void
-  onSetTarget: (stateId: string) => void
+  initialStateId?: string | null
+  targetStateId?: string | null
+  /**
+   * Omitted entirely for backend-sourced tables: F09 Transition Sequences
+   * has no backend endpoint yet and always plans over the local preview
+   * graph (see StateSpaceExplorerPage.tsx), so wiring "Set initial/target"
+   * to a real backend state id here would silently mix a canonical id into
+   * logic that only understands preview ids. The column is only rendered
+   * when both handlers are provided.
+   */
+  onSetInitial?: (stateId: string) => void
+  onSetTarget?: (stateId: string) => void
 }
 
 /**
@@ -20,15 +29,15 @@ interface ConfigurationStateTableProps {
 export function ConfigurationStateTable({
   states,
   flags,
-  initialStateId,
-  targetStateId,
+  initialStateId = null,
+  targetStateId = null,
   onSetInitial,
   onSetTarget,
 }: ConfigurationStateTableProps) {
   const columns: Column<ConfigurationState>[] = [
     {
       header: 'State',
-      render: (row) => <span className={styles.idCell}>{row.stateId.replace('preview-state-', '')}</span>,
+      render: (row) => <span className={styles.idCell}>{shortStateId(row.stateId)}</span>,
     },
     ...flags.map((flag) => ({
       header: flag.name,
@@ -49,19 +58,23 @@ export function ConfigurationStateTable({
         return null
       },
     },
-    {
-      header: 'Use for sequence',
-      render: (row) => (
-        <div className={styles.actions}>
-          <Button variant="ghost" onClick={() => onSetInitial(row.stateId)}>
-            Set initial
-          </Button>
-          <Button variant="ghost" onClick={() => onSetTarget(row.stateId)}>
-            Set target
-          </Button>
-        </div>
-      ),
-    },
+    ...(onSetInitial && onSetTarget
+      ? [
+          {
+            header: 'Use for sequence',
+            render: (row: ConfigurationState) => (
+              <div className={styles.actions}>
+                <Button variant="ghost" onClick={() => onSetInitial(row.stateId)}>
+                  Set initial
+                </Button>
+                <Button variant="ghost" onClick={() => onSetTarget(row.stateId)}>
+                  Set target
+                </Button>
+              </div>
+            ),
+          },
+        ]
+      : []),
   ]
 
   return <Table columns={columns} rows={[...states]} rowKey={(row) => row.stateId} />

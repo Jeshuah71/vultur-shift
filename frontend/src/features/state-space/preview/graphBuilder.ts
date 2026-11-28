@@ -55,6 +55,7 @@ export function buildPreviewGraph(
 
       const previousValue = ((code >> index) & 1) === 1
       outgoing.push({
+        edgeId: `${sourceId}->${targetId}`,
         sourceId,
         targetId,
         flagId,

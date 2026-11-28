@@ -27,5 +27,21 @@ export default defineConfig({
     environment: 'jsdom',
     globals: true,
     setupFiles: ['./src/test/setup.ts'],
+    // Without this, vi.mock()'d functions keep accumulating call counts
+    // across test cases in the same file (Vitest does not reset them
+    // automatically), which silently corrupts any assertion on call count.
+    clearMocks: true,
+    // This project's documented constraint is an 8GB M1 (AGENTS.md: "avoid
+    // ... excessive parallel execution"). Running every test file's jsdom
+    // environment + React Flow instances in parallel workers caused
+    // resource-contention flakiness (user-event's internal timers missing
+    // the default 5s test timeout under load) — reproducible only running
+    // the full suite, never in isolation. Sequential files trade some
+    // wall-clock time for determinism, which matters more at this size.
+    fileParallelism: false,
+    // The default 5s has occasionally been too tight for userEvent-driven
+    // tests under this machine's load when the full suite runs together
+    // (isolated test files never approach this); double it for headroom.
+    testTimeout: 10000,
   },
 })

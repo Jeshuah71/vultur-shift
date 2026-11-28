@@ -1,6 +1,7 @@
 import { Badge } from '../../../components/ui'
 import type { StateGraph } from '../../../types/stateSpace'
 import { flagLabel, type FlagRef } from '../flagRef'
+import { shortStateId } from '../stateIdDisplay'
 
 interface NodeDetailsPanelProps {
   graph: StateGraph
@@ -54,7 +55,7 @@ export function NodeDetailsPanel({ graph, flags, selectedStateId }: NodeDetailsP
         <ul>
           {incoming.map((transition) => (
             <li key={transition.sourceId + transition.flagId}>
-              From {transition.sourceId.replace('preview-state-', '')} by flipping{' '}
+              From {shortStateId(transition.sourceId)} by flipping{' '}
               {flagLabel(flags, transition.flagId)}
             </li>
           ))}

@@ -66,6 +66,17 @@ describe('FeatureFlagSelector', () => {
     expect(await screen.findByText('Flag id must be a positive integer.')).toBeInTheDocument()
   })
 
+  it('rejects a manual flag id beyond MAX_BROWSER_FLAG_ID (2^53-1), which the live planning endpoints would also reject', async () => {
+    const user = userEvent.setup()
+    render(<Harness />)
+
+    // 2^53, one past the JS-safe-integer ceiling backend/app/planning_router.py enforces.
+    await user.type(screen.getByLabelText('Manual flag id'), '9007199254740992')
+    await user.click(screen.getByRole('button', { name: 'Add' }))
+
+    expect(await screen.findByText('Flag id must not exceed 9007199254740991.')).toBeInTheDocument()
+  })
+
   it('removes a selected flag via its chip', async () => {
     const user = userEvent.setup()
     render(<Harness initial={[{ id: 5, name: 'instant_transfers', source: 'manual' }]} />)

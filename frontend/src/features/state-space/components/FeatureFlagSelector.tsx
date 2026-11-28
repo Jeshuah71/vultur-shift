@@ -4,6 +4,7 @@ import { getFeatures } from '../../../api/discovery'
 import { useAsync } from '../../../api/useAsync'
 import { Button, ErrorState, Input, Spinner } from '../../../components/ui'
 import { MAX_FLAGS } from '../../../types/stateSpace'
+import { MAX_BROWSER_FLAG_ID } from '../../../types/planning'
 import type { FlagRef } from '../flagRef'
 import styles from './FeatureFlagSelector.module.css'
 
@@ -108,6 +109,14 @@ export function FeatureFlagSelector({ selected, onChange }: FeatureFlagSelectorP
     const id = Number(manualId)
     if (!Number.isInteger(id) || id <= 0) {
       setManualError('Flag id must be a positive integer.')
+      return
+    }
+    // Matches backend/app/planning_router.py's MAX_BROWSER_FLAG_ID exactly:
+    // beyond this, a JS number can't represent the id precisely, and the
+    // live planning endpoints reject it. Catching it here gives a specific
+    // message instead of a round trip ending in a generic 422.
+    if (id > MAX_BROWSER_FLAG_ID) {
+      setManualError(`Flag id must not exceed ${MAX_BROWSER_FLAG_ID}.`)
       return
     }
     if (selected.some((flag) => flag.id === id)) {
