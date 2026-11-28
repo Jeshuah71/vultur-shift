@@ -12,6 +12,7 @@ from pydantic import ValidationError
 from app.compatibility import check_compatibility
 from app.compatibility_models import CompatibilityReport
 from app.config import Settings, load_settings
+from app.experiment_router import router as experiment_router
 from app.integrations.feature_discovery import list_features
 from app.integrations.feature_models import FeaturePage
 from app.integrations.flagsmith import (
@@ -23,6 +24,7 @@ from app.integrations.flagsmith import (
     list_environments,
     list_projects,
 )
+from app.planning_router import router as planning_router
 from app.target_registry import (
     RegisteredTarget,
     TargetRegistry,
@@ -31,6 +33,8 @@ from app.target_registry import (
 from app.targets import TargetRegistration
 
 app = FastAPI(title="Vultur Shift")
+app.include_router(planning_router)
+app.include_router(experiment_router)
 
 # Each application process owns its registry; restarting clears registrations
 app.state.target_registry = TargetRegistry()

@@ -1,5 +1,15 @@
 # Vultur Bank Sandbox
 
+2026-11-28 controlled execution checkpoint:32 sandbox tests pass. BankStore now
+offers internal atomic compare_and_set_flag() sharing writer initialization with
+the existing /flags operation, and reset_if_pristine() which refuses used data
+or non-false flags within one SQLite write transaction. Neither adds a public
+mutation endpoint or live Flagsmith integration. The controlled backend runner
+uses real ASGI workload/observation handlers and separate private databases;
+configuration restoration does not repair the intentional ledger defect. See
+[the execution guide](../docs/EXPERIMENT_EXECUTION.md). Older standalone-only
+scope statements below describe the original sandbox checkpoint.
+
 A separate, deliberately defective FastAPI/SQLite target for studying software
 transitions. All accounts, cents and transactions are fictional. There is no
 bank integration, SDK client, credential loading, external request or payment.

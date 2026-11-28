@@ -1,5 +1,24 @@
 # Four-day roadmap
 
+2026-11-28 latest checkpoint: controlled Experiment Execution milestone works
+end-to-end with real ASGI Bank handlers and independent F29–F32/F14/F15 evidence.
+F11 comparison library, F12 and F36 accepted after681 backend/32 sandbox tests,
+Ruff/diff and independent QA:19/40. F10 real Management API acceptance remains
+blocked; actual runner environment-only, SDK cohorts unverified. All40 targets
+remain mandatory. Accelerated Implementation Mode replaces manual transcription
+for reversible work; no automatic commits/pushes. Next: F17/F18/F20 evidence
+workflows and trusted restart identity; assign experiment frontend separately.
+This supersedes older next-file ordering below.
+
+2026-11-28 current checkpoint: F15 accepted in bounded library/in-process scope
+after independent QA,587 backend/22 sandbox tests,Ruff/diff; acceptance16/40.
+F05–F09 planning API also passed independent QA (56 endpoint tests). Next is
+architecture review then Guided controlled-adapter F10 reusing F13–F15/F29–F32.
+No runner implementation starts at this checkpoint. Preserve concurrent frontend
+work. Genuine atomic CAS, trusted capture, readback and recovery remain mandatory.
+Live writes/restart identity remain unresolved; all40 targets remain in scope.
+This supersedes older next-feature ordering below.
+
 2026-11-27 F14 checkpoint: bounded single-operation HTTP/assertion library
 accepted after422 backend/22 sandbox tests, Ruff and independent QA. Scoped
 acceptance15/40. Next is guided F15 business invariant evaluation from internal

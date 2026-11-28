@@ -1,5 +1,414 @@
 # Current status
 
+## Accelerated controlled Experiment Execution milestone — 2026-11-28
+
+The human explicitly authorized direct application/test implementation, related
+local refactoring and continuous milestone work. Guided transcription is
+suspended for ordinary reversible work; human commit/push ownership remains.
+Existing frontend, user changes and harness configuration were preserved.
+
+Implemented controlled F10 composition: RunnerTransitionService enforces active
+thread/task ownership, current F29 policy/grants and a second authorization at
+the write boundary; commits F32 intent/attempt before genuine Bank CAS; requires
+independent control and actual ASGI effective-flag observations before journal
+confirmation. ControlledSequenceRunner captures F30 originals, prepares the
+journal/reservation, conditionally resets only a pristine all-false fixture,
+verifies baseline, executes ordered F13 steps with F14 evidence and F15 checks,
+hands ownership to F31 and reports execution/restoration/reset separately.
+F29 now supports an explicitly injected controlled read-evidence provider;
+default live discovery behavior and all policy/protected/expiry gates remain.
+No synthetic report is presented as live verification. Store/ASGI instance
+identity is checked at construction and authorization time.
+
+F11 comparison requires matched context/cohort identity-definition fingerprint,
+verified equivalent baseline, workload and HTTP interleaving, assertion/invariant
+specifications, initial/final configurations and complete comparable evidence;
+different transition orders then permit an observed divergence report. F12 uses
+canonical directed-edge denominators and actual transition records. Only explicit
+downstream business checkpoints receive passed/failed labels; confirmed prefix
+edges stay business-unknown. F36 persists bounded safe records/comparisons in the
+existing recovery SQLite architecture with checksums, immutable writes, restart
+retrieval and UUID-keyset queries. Raw HTTP documents, headers, request keys and
+expected assertion values are not stored by experiment history.
+
+Actual verification after implementation and corrections:
+
+- Complete backend: **681 tests passed** (51 added in this milestone).
+- Complete Bank Sandbox: **32 tests passed** (3 added to the actual prior29).
+- Combined backend/sandbox Ruff and Git diff checks passed.
+- Standalone app.experiment_demo with temporary databases passed: schema-first
+  completed/passed, engine-first failed/invariant_failed; both recovery=verified;
+  comparison=observed_divergence. No sockets or live Flagsmith calls used.
+- Full matched tests verify equal baseline/workload/final Boolean configuration
+  and account balances, but2 versus1 ledger postings. Engine-first independently
+  violates ledger conservation, account reconciliation and posting completeness.
+  Both restore flags to all-false; engine-first application corruption persists.
+- Six-flag graph denominator384; matched histories observed8 distinct directed
+  edges (2.083333% confirmed),376 untested. The same final edge has one passed and
+  one failed downstream checkpoint in different histories; prefixes are unknown.
+- Frontend101 is previously reported evidence; frontend was not changed or rerun.
+
+Independent execution and evidence/API QA found and verified corrections for:
+
+1. A real slow POST handler outliving F14 timeout: uncertain mutating requests
+   now prohibit automatic restoration, retain reservation and require manual
+   recovery; task completion is not proof of handler quiescence.
+2. Business assertions occurring before a later edge: that edge remains unknown.
+3. Lost preparation readback hiding committed reservation: journal_failed and
+   incomplete recovery now retain the unresolved obligation.
+4. Premature attempted chronology: transition_started is distinct; attempted is
+   emitted at the adapter dispatch boundary after write-ahead/authorization.
+5. Accidental different ASGI/adapter stores: exact runtime identity is enforced.
+
+QA independently passed19 runner tests,18 F31 tests,22 F29 tests,32 sandbox tests,
+23 evidence tests,9 API tests, focused Ruff/diff, plus adversarial probes. These
+selections overlap the full suite and are not additive. No remaining blocker
+within controlled scope. All discovered critical regressions are persisted.
+
+F11 comparison library, F12 and F36 are accepted within explicit verified scopes:
+**19/40**. F10 remains unchecked because its catalog criterion requires actual
+Management API execution; live atomic conditional writes and trusted target
+rebinding remain unresolved. The requested20/40 is not claimed. Controlled
+identity metadata comparison is tested; actual runner/live SDK identity cohorts
+remain unverified. All40 original features remain targets.
+
+Experiment APIs are disabled by default. Explicit trusted setup offers only two
+server-owned in-process fixtures, with local Host/Origin guards,4KiB streamed
+JSON bodies, no arbitrary URLs/scenarios/keys, one admitted run per lab and an
+atomic64-instance disk allocation quota. History has1024-record/comparison caps,
+256KiB records and50-item pages. Execution uses a cooperative60s deadline; POST
+cancellation drain is15s, and synchronous SQLite/F31 recovery can extend elapsed
+time. Recovery retains existing184-step/two-attempt-per-field caps. No automatic
+cleanup of recovery evidence or abandoned Bank directories occurs.
+
+See EXPERIMENT_EXECUTION.md for source inventory, exact commands, API contracts
+and limitations. No new dependencies, credentials, live mutations, production/
+reference changes, frontend edits, hook changes, destructive Git operations,
+commits or pushes. Next backend priorities: F17/F18/F20 evidence workflows and
+trusted restart identity; frontend experiment integration is separate work.
+Older Guided/incomplete checkpoints below are historical.
+
+## F10 caller ownership correction validated — 2026-11-28
+
+Reviewed human's corrected single contextmanager decorator and new thread/task
+ownership checks. Added three tests: ownership absent/bound/revoked and wrong
+context/thread denial, another async task denial, and current owner denial after
+recovery starts. All12 coordination tests and focused Ruff passed; complete
+backend630 passed; diff checks passed. Latest sandbox29 pass remains the prior
+checkpoint (not rerun for this backend-only correction). No transition service
+implemented yet. Ownership remains an internal correctness boundary, not F29
+authorization. Next runner_transition.py must enforce ownership, fresh F29,
+durable intent/attempt, genuine CAS and independent evidence before confirmation.
+No app/frontend edits by agent, live operations, credentials, installations,
+commits or pushes; F10 incomplete, acceptance16/40.
+
+## F10 execution coordination checkpoint — 2026-11-28
+
+Reviewed human-transcribed runner_coordination.py; nine new tests passed using
+real sidecar locks and temporary journals. Verified normal/exception/cancellation
+handoff, competing ownership rejection, recovery-state entry denial, no duplicate
+recovery request, fixed handoff failure retaining records/reservation, persistent
+sidecar, unsafe permissions, invalid context and mutual exclusion with F31's
+actual lock implementation. F31 orchestration itself was not invoked by these
+lock tests. Complete backend627/sandbox29 passed; combined Ruff/diff passed.
+Handoff persistence failure can leave a prepared journal: callers must require
+explicit recovery, never automatically retry execution. Crashes can skip finally;
+this cooperative library does not prove crash recovery or exclusive external
+access. Next journaled transition integration must enforce F29, ownership,
+intent/attempt durability, atomic CAS and independent observations. F10 remains
+unchecked; acceptance16/40. Only tests/docs edited by agent; no live operations,
+credentials, dependencies, frontend edits, commits or pushes.
+
+## F10 journal preparation checkpoint — 2026-11-28
+
+Reviewed human-transcribed runner_preparation.py; seven new tests passed using
+real temporary snapshot/journal stores. Verified complete durable preparation
+without Bank effects, duplicate and environment-reservation conflicts, invalid
+registry/context/dependencies, partial/unsaved/substituted snapshots, scope
+mismatch and failed/inconsistent readback retaining committed records and
+reservations. Complete backend618/sandbox29 passed; combined Ruff/diff passed.
+Preparation grants no mutation permission and is not a mutation intent. Next
+review cooperative execution/recovery coordination before journaled transitions;
+F31 acquires its own sidecar lock, so execution must not call it while holding
+another lock on that sidecar. F10 remains incomplete, acceptance16/40. Tests/docs
+only edited by agent; no network, credentials, dependencies, frontend changes,
+commits or pushes. Independent integration QA remains reserved for later.
+
+## F10 controlled snapshot capture checkpoint — 2026-11-28
+
+Reviewed human-transcribed controlled_snapshot_capture.py. Added eight tests
+covering complete canonical durable originals, unchanged Bank data, malformed
+selections/bindings, stale/incomplete/mismatched observations, nested validation
+bypasses, unsupported remote values, fixed read/storage errors, failed readback
+retaining saved originals, substituted valid records and invalid clocks.
+Actual regression: 611 backend/29 sandbox passed; combined Ruff/diff passed.
+Only tests/documentation edited by agent; no live reads/writes, credentials,
+installations, frontend changes, commits or pushes. Capture is not authorization,
+reservation or execution. Next prepare F32 journal/reservation from the verified
+snapshot before any mutation; F10 remains incomplete, acceptance16/40.
+
+## F10 controlled Bank adapter checkpoint — 2026-11-28
+
+Reviewed human-transcribed controlled_bank_adapter.py; added eight tests with
+real temporary SQLite and sockets blocked. Verified fresh canonical reads,
+forward/restoration CAS, scope/target/current-registry binding, complete unique
+explicit mappings, strict bounded selections, unsupported remote-value writes,
+bypass-model revalidation, fixed uncertain errors without retries, and both
+matched history effects through the adapter. Complete backend603/sandbox29,
+combined Ruff and diff checks passed. Test-only resets are setup, not runner
+authorization examples. No F31 service integration, F29/journal wiring or live
+execution is claimed. Current adapter reads use the Bank's evaluated flags;
+trusted storage/provenance and restart identity limits remain. Next establish
+controlled snapshot/journal protection before implementing reset orchestration.
+F10 remains unchecked; acceptance16/40. Agent changed tests/docs only; no network,
+credentials, dependencies, frontend edits, commits or pushes.
+
+## F10 controlled CAS storage checkpoint — 2026-11-28
+
+Reviewed human-transcribed runner_contracts.py and BankStore conditional flag
+methods without application edits. Added eight backend contract tests and seven
+sandbox CAS tests. Actual regression: 595 backend and 29 sandbox passed; combined
+Ruff and diff checks passed. CAS tests cover fresh read/reopen, no-op/disable,
+conflict with unchanged data, strict types, corrupt stored state, SQLite-trigger
+rollback after the flag update, two competing connections with exactly one
+winner, and matched histories retaining persistent missing-debit divergence.
+The concurrency test uses threads/separate connections, not separate processes.
+Value-based CAS retains the ABA limitation. No adapter binding, runner wiring,
+live integration or F10 acceptance is claimed; independent integration QA is
+reserved for the later checkpoint. Next is a controlled Bank adapter mapping
+trusted numeric IDs/scope/target to this genuine CAS and existing F31 contracts.
+All40 targets retained; acceptance remains16/40. No frontend/application edits
+by agent, network, credentials, installations, commits or pushes.
+
+## Context recovery, F15 acceptance and Planning API QA — 2026-11-28
+
+Recovered actual source, tests, shared documentation and Git history after human
+Guided Implementation and concurrent frontend work. Branch main; latest inspected
+commit ad31cce. F15 modules/tests, planning_router.py and router registration
+remain uncommitted. Existing .gitignore, README and frontend changes preserved.
+
+Checks actually run during this review:
+
+- Backend: `.venv/bin/python -B -m unittest discover -s tests -q` — 587 passed.
+- Sandbox: `../backend/.venv/bin/python -B -m unittest discover -s tests -q` — 22 passed.
+- Root: `backend/.venv/bin/python -B -m ruff check --no-cache backend/app backend/tests sandbox-app` — passed.
+- `git diff --check` — passed; repeated after documentation updates.
+- Frontend101 is prior human-reported evidence, not rerun here; concurrent
+  frontend changes remain outside this review.
+
+F15 is accepted within its deterministic internal library and in-process Bank
+integration scope, bringing scoped acceptance to **16/40**. It added109 methods
+above F14's422 (531 before56 Planning API methods). Independent QA found no
+blockers after focused invariant/Bank tests and supplemental scenario-level
+idempotency, missing-reference, sequence-slot and synthetic cohort probes.
+Supplemental probes are not persisted methods; persisting them is a nonblocking
+follow-up. Real F13/F14/F15 ASGI Bank tests use separate temporary SQLite files,
+equivalent baselines/workloads, identical final flags and balances: schema-first
+passes; engine-first independently violates ledger conservation, reconciliation
+and posting completeness despite completed HTTP assertions. Target-reported
+consistency Booleans are not used as test oracles.
+
+F15 returns bounded passed/violated/unevaluable results; unavailable evidence
+never passes. Integer cents retain precision. Reconciliation requires verified
+matching baseline evidence; an environment baseline cannot establish cohort
+reconciliation. Synthetic cohort labels preserve controlled evidence context,
+not live SDK evaluation. Metadata relies on trusted capture; it does not
+authenticate evidence or prove reset/chronology. No F15 route/UI, F10 or F11 is
+accepted. F29–F32 runner wiring remains unverified.
+
+Planning API independent QA found no blockers; all56 endpoint tests and focused
+Ruff passed. Additional non-persisted probes verified multi-chunk read limits,
+receive timeout/disconnect, malformed JSON, redaction, nested OpenAPI references,
+browser-safe IDs and deterministic cross-endpoint outputs. Five POST endpoints
+expose F05–F09 without writes. API_SPECIFICATION.md records exact contracts.
+Nonblocking limits: five-second deadline covers body reception only; no dedicated
+admission limit; nested domain constraint IDs retain signed64 schema bounds
+(unselected IDs reject). No live listener or public-load resilience verified.
+
+Next: review the controlled-adapter F10 architecture before implementation.
+Preserve atomic CAS, per-write F29 checks, durable F30/F32 records, F31 recovery
+and independent effective-state readback. Bank mock /flags is not CAS. Live
+Flagsmith writes and trusted target rebinding after restart remain blocked.
+No application/frontend edits, credentials, dependencies, network operations,
+commits or pushes performed. All40 features remain targets. Older pending-QA
+and next-step statements below are historical and superseded by this checkpoint.
+
+## F15 Bank invariant composition validated — 2026-11-27
+
+Reviewed human-transcribed bank_invariant_evaluator.py without application edits.
+Nine tests cover selected checks, baseline error isolation, posting violations,
+retry effects, strict request/receipt binding, unsupported operations, context
+mismatches, synthetic cohort labels and unchanged inputs. Complete backend520
+passed; sandbox22 passed; combined Ruff --no-cache and diff checks passed.
+Independent QA passed nine focused tests/Ruff with no blockers. Cohort labels
+preserve controlled evidence context, not real cohort-isolated SDK execution.
+Final scenario reference/evidence composition remains pending; F15 unchecked,
+count15/40. No network, credentials, Flagsmith operations, application edits by
+agent, commits or pushes.
+
+## F15 evidence binding validated — 2026-11-27
+
+Reviewed human-transcribed invariant_evidence.py without application edits.
+Added nine tests for matching/available-null documents, failed assertion versus
+verified-baseline policy, missing/malformed evidence, target/operation/sequence
+mismatch, typed Boolean/integer request metadata, changed documents/omitted
+results, unavailable responses, revalidation and safe repr/baseline slot0.
+Complete backend511 passed; sandbox22 passed; combined Ruff --no-cache/diff
+passed. Independent QA passed nine focused tests/Ruff without blockers.
+Recomputation detects contradictory selected response evidence, not every
+unasserted-field change or fabricated provenance. Sequence metadata is a trusted
+executor assertion. Request/receipt and final rule-context composition remain
+pending; F15 unchecked,count15/40. No network, credentials, application edits by
+agent, Flagsmith operations, commits or pushes.
+
+## F15 Bank idempotency checks validated — 2026-11-27
+
+Reviewed human-transcribed bank_idempotency_checks.py without application edits.
+Added eleven tests using real private temporary BankStore data: guarded pending/
+posted retries, unguarded duplicates/reservations and posted effects, forged
+replay markers, missing/conflicting evidence, settlement before measurement,
+revalidation/context, deterministic unchanged inputs and earlier duplicates
+not claimed repaired. Complete backend502 passed; sandbox22 passed; combined
+Ruff --no-cache/diff passed. Independent QA passed eleven focused tests/Ruff
+without blockers. Receipt identities must be supported by observed transfer
+facts; replay flags alone cannot pass. Scope is observed effects of this retry,
+not hidden side effects or historical repair. Final F13/F14 operation, request,
+target/context and chronology binding remains pending; F15 unchecked,count15/40.
+Only synthetic mock flags/tempSQLite used; no sockets, credentials, application
+edits by agent, Flagsmith operations, commits or pushes.
+
+## F15 Bank receipt facts validated — 2026-11-27
+
+Reviewed human-transcribed bank_receipt_facts.py without application edits.
+Added eight tests for actual receipt field names/JSON, missing fields, nulls,
+strict number/Boolean/text types, amount/ID/text limits, pending/posted/replay
+facts, safe copying/repr/immutability and fixed errors. Complete backend491
+passed; sandbox22 passed; combined Ruff --no-cache/diff passed. Independent QA
+passed eight focused tests/Ruff without blockers. Replay markers remain data,
+not proof of idempotency; compare receipts with stored before/after facts next.
+No F15 acceptance yet,count15/40; no network, credentials, application edits by
+agent, Flagsmith operations, commits or pushes.
+
+## F15 Bank posting completeness validated — 2026-11-27
+
+Reviewed human-transcribed bank_posting_checks.py without application edits.
+Added nine tests for complete/empty obligations, missing debit/credit/all rows,
+balanced duplicate pairs, wrong accounts/amounts/zero deltas, invalid parties,
+pending postings, orphan counts, order/immutability/revalidation and both real
+temporary Bank histories. Complete backend483 passed; sandbox22 passed; combined
+Ruff --no-cache/diff passed. Independent QA passed nine focused tests/Ruff
+without blockers; supplemental312-case posting/status oracle passed (not
+persisted methods). Multiset reconstruction detects the engine-first missing
+debit and does not hide balanced duplicate pairs. Scope is observed transfers:
+a transfer absent from both facts/ledger cannot be inferred without workload/
+receipt evidence. Idempotency and composed F15 evidence binding remain pending.
+F15 unchecked,count15/40; no network, credentials, source edits by agent,
+Flagsmith operations, commits or pushes.
+
+## F15 Bank balance checks validated — 2026-11-27
+
+Reviewed human-transcribed bank_balance_checks.py without application edits.
+Added nine tests covering reset and both real matched histories, tampered target
+verdicts, missing/invalid/mismatched baselines, retained baseline ledger history,
+unknown accounts, cache/negative-balance violations, arithmetic limits, bypass
+revalidation and nonempty baseline additions/order independence. Complete
+backend474 passed; sandbox22 passed; combined Ruff --no-cache/diff passed.
+Independent QA passed nine focused tests/Ruff with no blocker. Both histories
+conserve account totals; engine-first violates independent ledger conservation
+and account reconciliation. This is relative to supplied baseline evidence,
+not proof of its prior historical correctness. Posting completeness, idempotency
+and composed evidence binding remain pending; F15 unchecked,count15/40. Only
+temporary synthetic SQLite/demo handlers used, no sockets/Flagsmith operations,
+credentials, source edits by agent, commits or pushes.
+
+## F15 reusable checks validated — 2026-11-27
+
+Reviewed human-transcribed invariant_checks.py without application edits.
+Added eight tests for exact equality and invalid operands, precision/empty sums,
+overflow/resource failures, per-item nonnegative counts, no partial passes,
+aggregate precedence/determinism, result factories/revalidation and unchanged
+inputs. Complete backend465 passed; sandbox22 passed; combined Ruff --no-cache
+and git diff --check passed. Independent QA passed eight focused tests/Ruff
+without blockers; supplemental121-case sum/nonnegative grid passed (not
+persisted methods). Empty-domain mathematical behavior is explicit; business
+adapters still require account/baseline evidence. Bank reconciliation, posting
+and idempotency algorithms remain pending; F15 unchecked, count15/40. No source
+edits by agent, network, credentials, commits or pushes.
+
+## F15 Bank projection validated — 2026-11-27
+
+Reviewed human-transcribed bank_observation_projection.py without source edits.
+Added nine tests for selected fields/ignored target claims, missing/null/type
+distinctions at all levels, empty and oversized collections, malformed and
+duplicate records, text bounds/fixed errors, immutable copied records, iterator
+rejection and actual matched Bank demo observations from temporary SQLite.
+Tampering consistent/checks/calculated ledger balances leaves projected facts
+unchanged. Complete backend457 passed; sandbox22 passed; combined Ruff --no-cache
+and git diff --check passed. Independent QA passed nine focused tests/Ruff with
+no blocker. Baseline/account identity validation and actual business algorithms
+remain pending; projection alone does not establish correctness. No network,
+credentials, source edits by agent, Flagsmith mutations, commits or pushes.
+F15 remains unchecked, count15/40.
+
+## F15 Bank fact amount correction validated — 2026-11-27
+
+Inspected the human's saved strict int Field(ge=1, le=100000) correction.
+Complete backend448 passed; sandbox22 passed; combined Ruff --no-cache and
+git diff --check passed. Independent QA passed all eight focused tests/Ruff;
+the Pydantic competing-bound blocker is closed. This supersedes the failing
+fact-model checkpoint below. No raw projection or business evaluator yet;
+F15 remains incomplete/unchecked. No application edits by agent, network,
+credentials, commits or pushes.
+
+## F15 Bank fact amount correction required — 2026-11-27
+
+Reviewed human-transcribed bank_invariant_facts.py without application edits.
+Added eight model tests covering canonical ordering/JSON, account evidence,
+duplicate IDs, strict types/retained negative balances, schema/amount limits,
+collection ceilings, retained unknown references, excluded calculated fields,
+aliasing/immutability and revalidation. Complete backend run:448 methods,
+one failing method; focused subcases reproduce acceptance of amount0 and100001.
+Independent QA reproduced the same blocker; other seven focused tests and
+Ruff pass. Pydantic applies the wider ExpectedInteger annotation constraints
+after the intended tighter Field bounds in the supplied declaration.
+Required human correction: `amount: int = Field(ge=1, le=100000)`; strict inherited
+validation still rejects Booleans/coercions. Source not edited by agent.
+Sandbox22 tests, combined Ruff --no-cache and git diff --check passed. F15 remains
+incomplete/unchecked; no raw projection or business evaluation yet, network,
+credentials, commits or pushes.
+
+## F15 invariant primitives validated — 2026-11-27
+
+Reviewed human-transcribed invariant_primitives.py without application edits.
+Added ten tests for exact signed64-bit operands and precision beyond2^53,
+Boolean/coercion rejection, bounded collection snapshots and iterator rejection,
+missing/null fields, empty sums, cancellation-order independence, overflow and
+differences, programmer budgets and fixed errors. Complete backend440 passed;
+sandbox22 passed; combined Ruff --no-cache and git diff --check passed.
+Independent QA passed ten focused tests/Ruff without blockers; supplemental
+392-case signed-boundary oracle passed (not persisted methods). Collections are
+shallow snapshots: observation projection must validate/copy individual facts.
+Account/baseline requirements must be enforced by the Bank adapter rather than
+inferred from an empty sum. No business observation evaluation yet; F15 remains
+unchecked, count15/40. No source edits by agent, network, credentials, commits
+or pushes.
+
+## F15 invariant-result models validated — 2026-11-27
+
+Reviewed human-transcribed invariant_results.py without application edits.
+Added eight tests for code/outcome and count consistency, strict count types,
+limits, the27-combination aggregate precedence oracle, bounded unique checks,
+identity-context JSON round trips, unknown fields, immutability and nested
+revalidation. Complete backend430 passed; sandbox22 passed; combined Ruff
+--no-cache and git diff --check passed. Independent QA passed eight focused
+tests/Ruff without blockers; supplemental135-case outcome/count grid passed
+(not persisted methods). Unevaluable outranks violated for completeness while
+individual violations remain visible. Both outcomes must fail future quality
+gates. Empty-domain semantics belong to evaluators, not these report models.
+No invariant algorithms or observation evaluation implemented yet. F15 remains
+unchecked, count15/40; no network, credentials, commits, pushes or application
+source edits by agent.
+
 ## F14 accepted — bounded HTTP assertion-engine library, 2026-11-27
 
 Independent custom QA recommends acceptance without a remaining blocker.
@@ -568,7 +977,7 @@ infer live readiness or new feature acceptance from this mock demonstration.
 
 ## Previous accepted-library summary and historical evidence
 
-F01–F09 and F29–F32 accepted within the documented local scopes (13/40). F10–F28 and F33–F40 remain unaccepted. Prior learning sandbox: Docker self-hosted Flagsmith, Python SDK boolean and integer remote config reads, Management API GET projects HTTP 200. Agent harness instructions, custom skill, Docs MCP and QA delegation validated for both agents; Codex audit and blocking hook validated. Claude hook configuration and shared log observed, exact source/blocking not independently verified. Backend regression tests and human-reported live F01/F02/F04 evidence are recorded below.
+F01–F09 and F29–F32 accepted within the documented local scopes (13/40). F10–F28 and F33–F40 remain unaccepted. Prior learning sandbox: Docker self-hosted Flagsmith, Python SDK boolean and integer remote config reads, Management API GET projects HTTP 200. Agent harness instructions, custom skill, Docs MCP and QA delegation validated for both agents; Codex audit and blocking hook validated. Hook configuration and shared log observed, exact source/blocking not independently verified. Backend regression tests and human-reported live F01/F02/F04 evidence are recorded below.
 
 ## Repository migration — 2026-11-25
 
@@ -1004,3 +1413,88 @@ Durable retries are capped at two per field, within existing 64-operation/256-ev
 This acceptance is not live restoration verification. No concrete Flagsmith write adapter, mutation payload, atomic conditional-write contract or uncached live-read behavior has been verified. Snapshot restoration_contract and result live_integration remain unverified; application_reset remains not_performed. Restore calls do not repair application data. Trusted target rebinding/persistence after restart is unresolved and unknown registry IDs fail closed. F10 must invoke restoration after completion/handled failures, share coordination safeguards and verify write-boundary integration before live execution. External concurrent changes/ABA and verification-to-later-change races require the real adapter's guarantees; mocked tests cannot prove them away.
 
 Human typed and corrected all application code. Agent additions are tests and shared documentation only. No credentials accessed, dependencies installed, real Flagsmith configuration reads/writes performed, environments authorized/created/modified, commits or pushes. Existing unrelated warnings remain non-failing. Nonblocking QA note: the reservation-release comment in recovery_store.py still describes only cancellation; code also correctly handles verified restoration. Optional future tests: persist the supplemental QA cases.
+
+## F15 checkpoint — integrated invariant validation
+
+F15 application source implementation is complete and regression validation has passed. Development continued through ChatGPT Guided Implementation after the Codex usage allowance approached exhaustion.
+
+Validation results:
+- 531 backend tests passed.
+- 109 additional backend tests since F14 acceptance.
+- 22 Bank Sandbox tests passed.
+- Backend Ruff checks passed.
+- 10 scenario-level invariant engine tests passed.
+- One matched-history Bank integration test passed.
+
+New integration test files:
+- backend/tests/test_invariant_engine.py
+- backend/tests/test_invariant_bank_integration.py
+
+The integrated test combines F13 scenario declarations, F14 HTTP evidence capture, F15 independent business invariant evaluation, actual Bank Sandbox ASGI handlers and isolated temporary SQLite databases.
+
+Both histories begin with equivalent business data, reach identical final Boolean configurations and execute equivalent workloads.
+
+The schema-first history passes the declared banking invariants. The engine-first history violates ledger conservation, account-to-ledger agreement and transaction posting completeness.
+
+This validates the central history-dependent failure demonstration using mock feature evaluation.
+
+No external network calls, live Flagsmith mutations, credentials, dependency installations or complete F10 runner implementation were required.
+
+Existing non-failing Starlette and Pydantic warnings remain. Asyncio slow-task diagnostics were also observed without test failures.
+
+Independent QA remains pending. F15 is not formally accepted yet, and the accepted feature count remains 15/40.
+
+Next steps:
+1. Independent F15 QA.
+2. Formal feature acceptance and documentation updates.
+3. Commit and push F15.
+4. Expose existing planning algorithms through bounded backend API endpoints.
+5. Implement controlled-adapter F10 Sequence Runner.
+
+Claude Code continues frontend development independently.
+
+## Planning API milestone — F05–F09
+
+Implemented public FastAPI planning endpoints through Guided Implementation with ChatGPT while Claude Code continued frontend development.
+
+Implemented endpoints:
+
+- POST /api/planning/states
+- POST /api/planning/graph
+- POST /api/planning/pairwise
+- POST /api/planning/constraints
+- POST /api/planning/sequences
+
+All endpoints reuse existing domain algorithms rather than duplicating computational logic.
+
+Validation:
+- 14 state and graph API tests.
+- 12 pairwise API tests.
+- 15 constraint API tests.
+- 15 sequence API tests.
+- 56 additional planning API tests in total.
+- 587 backend regression tests passed.
+- Ruff and Git diff checks passed.
+
+Verified canonical identifiers, deterministic generation, strict Boolean and integer validation, request size limits, resource budgets, constrained graphs, feasible pairwise coverage, contradictory constraints, cross-endpoint consistency and 720 unique candidate activation orders for six differing flags.
+
+Architecture:
+- Dedicated planning_router.py registered through main.py.
+- Browser-facing numeric flag identifiers restricted to JavaScript-safe positive integers.
+- Bounded streamed JSON request parsing.
+- Fixed, redacted validation errors.
+- Shared canonical graph construction.
+- Optional declarative constraints across graph, pairwise and sequence endpoints.
+
+Planning results represent mathematical possibilities and feasibility, not experimentally verified execution or safety.
+
+No live Flagsmith mutations, external services, credentials or dependency installations were required.
+
+Independent QA of the new API layer and F15 remains pending.
+
+Next priorities:
+1. Complete frontend integration with all five planning endpoints.
+2. Implement F10 controlled Sequence Runner.
+3. Implement F11 Order Sensitivity Detector.
+4. Implement F36 Experiment History.
+5. Implement F12 Transition Coverage.

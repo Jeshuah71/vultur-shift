@@ -1,5 +1,55 @@
 # Architecture direction
 
+## Controlled execution milestone — 2026-11-28
+
+RunnerTransitionService now composes existing ownership, F29 authorization,
+durable F32 intents/attempts and genuine Bank SQLite CAS. Confirmation requires
+both fresh control state and F14 ASGI effective-flag observation. The transport's
+actual Bank store must be the adapter's exact store. ControlledSequenceRunner
+uses F30 originals, conditional pristine reset, F13 ordering, private F14 evidence,
+F15 evaluation and explicit F31 handoff outside the execution lock. Uncertain
+mutating handlers prohibit automatic recovery; task completion is not quiescence.
+
+ControlledReadProbe is an explicit server-owned F29 evidence injection; default
+live discovery and all classification/grant/protected/expiry checks remain.
+ControlledExperimentLab creates separate owned Bank databases, fixed fixtures,
+synthetic scope/grants, one-run admission and a durable 64-instance disk quota.
+The API is opt-in; no arbitrary scenario or live write adapter is exposed.
+
+Safe experiment DTOs flow into immutable checksum-validated SQLite history.
+Comparison checks baseline/workload/interleaving/specification/cohort-definition
+equivalence before interpreting divergent outcomes. Coverage uses canonical
+directed edges but actual attempted/readback/checkpoint evidence. Prefix edges
+remain business-unknown. F11 library/F12/F36 accepted; count 19/40. F10 remains
+unchecked pending real Management API and restart identity prerequisites. The
+actual runner is environment-only; library identity metadata is not SDK proof.
+See EXPERIMENT_EXECUTION.md for complete source inventory, budgets and commands.
+Older no-runner descriptions below describe earlier checkpoints.
+
+## Current implemented adapters and invariant evaluation — 2026-11-28
+
+F15 is an internal deterministic evidence library. Generic invariant results,
+primitives and checks define bounded outcomes and exact integer algorithms.
+Bank fact/projection/balance/posting/receipt/idempotency modules independently
+derive business correctness. invariant_evidence.py binds private F14 documents
+to exact operations, target UUIDs, contexts and sequence slots;
+bank_invariant_evaluator.py composes domain checks; invariant_engine.py resolves
+F13 references and dispatches without I/O. Baseline assertions must pass before
+reconciliation. Controlled cohort labels do not establish SDK evaluation; an
+environment baseline cannot establish cohort reconciliation. Evidence capture
+is trusted, not authenticated. No F15 endpoint/UI or full runner is implemented.
+Scoped acceptance: 16/40.
+
+planning_router.py, registered in main.py, exposes all five F05–F09 planning POST
+endpoints. Bounded streamed JSON reuses canonical domain algorithms and produces
+deterministic possible/candidate outputs. Graph and sequence endpoints share
+graph construction; constraints also restrict pairwise selection. The deadline
+bounds body reception only; thread work/serialization have no overall deadline
+or dedicated admission control. The frontend has separately developed state
+space integration; its concurrent latest changes were not reviewed here.
+Earlier library-only descriptions concern core modules, not absence of these
+current HTTP adapters. See API_SPECIFICATION.md for limits and contracts.
+
 F14 implemented internal library: http_assertion_models.py and
 http_operation_results.py define safe result contracts; http_assertion_evaluator.py
 performs pure typed comparisons; http_response_json.py strictly decodes bounded
@@ -41,9 +91,9 @@ Proposed code layout: backend/app/{api,domain,algorithms,integrations,services,p
 
 Implemented F05 pure algorithm: backend/app/state_generator.py uses frozen standard-library dataclasses, itertools.product and canonical SHA-256 fingerprints. It consumes selected numeric IDs rather than importing API/discovery models. No HTTP endpoint or side effects are part of this module. Future graph construction must consume validated generator outputs; manually constructed ConfigurationState objects are not an input-validation boundary. See ALGORITHMS.md for limits and empty-input semantics.
 
-Implemented F06 pure graph core: graph_models.py defines internal graph/transition outputs; state_graph.py revalidates F05 plans, indexes Boolean encodings, creates directed one-flag neighbors and returns immutable adjacency maps. No graph API endpoint or visualization exists yet. Future finite-valued neighbor logic can be separate from the graph representation; only Boolean construction is currently implemented. See ALGORITHMS.md for resource and retained-subset contracts.
+Implemented F06 pure graph core: graph_models.py defines internal graph/transition outputs; state_graph.py revalidates F05 plans, indexes Boolean encodings, creates directed one-flag neighbors and returns immutable adjacency maps. The planning router now exposes this core through /api/planning/graph. Future finite-valued neighbor logic can be separate from the graph representation; only Boolean construction is currently implemented. See ALGORITHMS.md for resource and retained-subset contracts.
 
-Implemented F08 pure constraint library: constraint_models.py provides bounded Pydantic declarations; constraint_engine.py evaluates validated F05 configurations and retains all diagnostics. Feasible state IDs reuse the existing F06/F07 subset interface. No FastAPI, HTTPX, credentials or external services are involved in evaluation; no constraint endpoint or execution adapter exists yet.
+Implemented F08 pure constraint library: constraint_models.py provides bounded Pydantic declarations; constraint_engine.py evaluates validated F05 configurations and retains all diagnostics. Feasible state IDs reuse the existing F06/F07 subset interface. The core uses no FastAPI, HTTPX, credentials or external services. The planning router now exposes /api/planning/constraints; no execution adapter is implied.
 
 Implemented F09: sequence_models.py defines internal immutable candidate paths; sequence_generator.py validates canonical F06 graph inputs, checks factorial/length budgets, traverses lazy monotonic permutations and returns candidate/blocked counts. F08 feasible graph inputs require no duplicated constraint evaluation. These pure standard-library modules have no HTTP endpoint or execution side effects. F29–F32 safety/recovery are the next priority before F10 live execution.
 

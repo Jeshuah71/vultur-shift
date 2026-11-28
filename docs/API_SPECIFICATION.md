@@ -1,5 +1,117 @@
 # API specification
 
+## Controlled experiment APIs — independently reviewed 2026-11-28
+
+Implemented in experiment_router.py and registered in main.py. Disabled until
+trusted local setup installs ControlledExperimentLab on app.state with the same
+registry. Only bank-schema-first/bank-engine-first fixtures execute, using owned
+temporary/private Bank databases and real in-process ASGI, never live Flagsmith.
+Detailed request/response/error contracts and startup commands:
+[EXPERIMENT_EXECUTION.md](EXPERIMENT_EXECUTION.md).
+
+| Method/path | Implemented capability |
+|---|---|
+| GET /api/experiments/capabilities | Explicit controlled mode, enabled state, fixed scenarios, no live writes |
+| POST /api/experiments | Run one fixed scenario; safe ExperimentRecord with execution/recovery/reset separated |
+| GET /api/experiments | Persistent UUID-keyset history, limit 1..50 |
+| GET /api/experiments/{experiment_id} | Revalidated immutable result |
+| POST /api/experiments/compare | Match recorded IDs and persist ComparisonResult |
+| GET /api/experiments/comparisons/{comparison_id} | Retrieve/recompute validated comparison |
+| POST /api/experiments/coverage | Canonical graph denominator and actual evidence sets for 1..50 IDs |
+
+POST bodies cap 4096 actual streamed bytes, five-second receive deadline, strict
+known fields/types. Local Host/Origin and duplicate-header guards apply; no
+arbitrary destinations, scenarios, policies, credentials, adapters or paths.
+Unconfigured=503, busy=409, malformed=422, missing record=404. HTTP 200 can report
+execution=failed/invariant_failed. Experiment records exclude raw documents,
+headers, request keys and expected assertion values. Mode remains controlled,
+live_integration=unverified. Identity cohort metadata/definition fingerprints can
+be compared by the library; actual execution remains environment-only.
+
+Run deadline is cooperative 60 seconds; cancellation drain is 15 seconds, not a
+guarantee of handler completion. Uncertain mutating requests require manual
+recovery with reservation retained. SQLite/F31 recovery have their own bounds.
+Atomic allocation quota: 64 owned Bank instances per trusted directory; history
+caps 1024 records/comparisons, 256 KiB each. No automatic evidence deletion.
+No API recovery/replay/minimize/live Management mutation route is implemented.
+
+## Implemented Planning API — independently reviewed 2026-11-28
+
+All five POST routes reuse F05–F09 algorithms through planning_router.py. They
+perform no target requests, Flagsmith reads/writes or experiment execution.
+Require application/json. Requests forbid unknown fields and use strict types.
+Selected flag_ids are unique positive integers at most 9007199254740991
+(JavaScript's maximum safe integer); up to ten flags and 1024 exhaustive cases.
+Input order is canonicalized by the domain algorithms.
+
+| POST path | Additional declaration | Response |
+|---|---|---|
+| /api/planning/states | max_cases | flag_ids, state_count, states with state_id/assignments |
+| /api/planning/graph | max_cases, max_nodes, max_edges, optional constraints | flag_ids, node_count/edge_count, nodes, edges with status=possible |
+| /api/planning/pairwise | max_cases, max_selected_states, optional constraints | selected_states, independent coverage, deterministic_greedy_set_cover, optimality=not_proven |
+| /api/planning/constraints | max_cases, optional constraints | all state evaluations, feasible/rejected counts, feasible IDs and feasible/impossible pairs |
+| /api/planning/sequences | graph fields plus initial_state_id, target_state_id, max_sequence_length, max_candidate_orders | sequences with status=candidate, order/blocked counts, generated/unchanged/no_monotonic_path |
+
+Constraints reuse ConstraintSet: rules contain unique rule_id, kind=forbid and
+bounded conditions of flag_id/value. At most 32 rules, ten conditions per rule;
+referenced flags must belong to the selected space. Nested domain schemas retain
+signed64 ID bounds, but an unsafe/unselected nested ID cannot produce a successful
+planning response. No executable expressions are accepted.
+
+The states body cap is 4096 bytes; all other planning routes use 32768 bytes.
+Actual chunks are checked before extending the retained body. Body reception has
+a five-second cooperative deadline, independent of declared Content-Length.
+This does not bound parsing, thread-pool queuing/computation or serialization.
+No dedicated concurrent-request admission limit exists. Intended scope is local
+learning, not hardened public service availability.
+
+Graph limits: 1024 nodes/10240 directed edges; caller budgets may be lower.
+Candidate limits: ten changes and 1024 proposed monotonic orders, including
+blocked orders. Six differing flags yield 720 orders; seven reject before
+permutation enumeration even if constraints would block many. Present blocked
+endpoints return no_monotonic_path; infeasible/missing endpoints reject. Identical
+endpoints produce one empty candidate. Contradictory constraints can yield no
+feasible states; pairwise coverage_percentage is null when no pairs are required.
+
+Fixed errors: 415/json_required, 413/request_too_large, 408/request_timeout,
+400/request_disconnected, 422/invalid_request (JSON/schema), and
+422/invalid_planning_request (domain/budget). Errors never echo rejected data.
+OpenAPI documents request and response models; current nested request references
+resolve. All five endpoints have in-process coverage (56 methods), independent
+QA and additional non-persisted stream/schema/consistency probes. No live
+listener or frontend execution was tested by this backend review.
+Feasibility, mathematical pairwise coverage, possible edges and candidate paths
+are not observed transitions, passed experiments or safety authorization.
+
+## F15 implemented invariant library (no HTTP endpoint)
+
+`evaluate_scenario_invariants(declaration, *, evidence, baseline_evidence=None)`
+returns a tuple of InvariantEvaluationResult in declaration order. Evidence maps
+declared operation IDs to private InvariantOperationEvidence records (maximum32);
+sequence slot zero is baseline, program index i uses i+1 including configuration
+steps. `baseline_observation_operation(scenario)` builds the canonical GET
+declaration without executing it. Exact operation/target/context/slot binding and
+recomputed F14 assertions reject inconsistent evidence. Malformed declarations
+or evidence mappings raise validation errors; unavailable business evidence
+produces structured unevaluable results, never passed.
+
+Bank declarations dispatch balance conservation, ledger conservation, cache
+agreement, nonnegative balances, baseline-to-ledger reconciliation, posting
+completeness and retry idempotency. Independent integer calculations ignore
+target consistency claims. Baseline verification is required for reconciliation;
+failed current response assertions do not erase otherwise usable business facts.
+Passed/violated/unevaluable outcomes contain stable identifiers, bounded counts
+and fixed codes without raw records or request keys. Generic arithmetic and
+result libraries remain application-independent; Bank adapters are explicit.
+
+Internal decoded documents must come from bounded trusted F14 capture. Metadata
+does not authenticate fabricated evidence or prove reset/chronology. Controlled
+cohort labels are bound and returned; an environment baseline is rejected for
+cohort reconciliation. No live SDK cohort evaluation, public F15 endpoint or
+full experiment orchestration is implemented. ASGI Bank histories are verified
+with mock flags and separate temporary SQLite files; F29–F32 runner wiring is
+future work. See STATUS.md for scoped acceptance and QA evidence.
+
 ## F14 implemented HTTP assertion library (no public endpoint)
 
 HttpAssertionEngine(registry, transport=optional_trusted_async_transport) exposes
@@ -133,21 +245,21 @@ Read probes: connection, projects_read, environments_read, feature_states_read. 
 
 Version stays {value: null, status: untested, reason: no_verified_version_contract}; the installed schema's v1 is not treated as an application release. Unsupported status is representable but is not inferred without definitive evidence. HTTP 200 is diagnostic completion, not global compatibility or write permission. Query/configuration failures retain fixed redacted 422/503 handling. All 76 regression tests and Ruff pass; independent QA recommends acceptance and the human reported a successful live Sandbox/Development check. Version remains unknown and writes/target execution untested; diagnostic acceptance does not imply those capabilities.
 
-## F05/F06 pure library capabilities
+## F05/F06 core library capabilities (also exposed by Planning API above)
 
-F05 BooleanStateSpace and F06 build_state_graph are tested pure Python library components, not HTTP routes. Graph outputs reuse state fingerprints and contain directed possible transitions with changed-flag/previous/new metadata. There is no state-generation/graph endpoint, graph visualization, transition execution or BFS path route implemented by these features. Future API adapters must preserve validation, case/node/edge limits and the distinction between possible and experimentally verified edges.
+F05 BooleanStateSpace and F06 build_state_graph are pure Python core components. The Planning API now exposes state and graph generation. Graph outputs reuse state fingerprints and contain directed possible transitions with changed-flag/previous/new metadata. No transition execution or BFS path route is implemented. API adapters preserve validation, case/node/edge limits and possible-versus-observed distinctions.
 
 ## F07 pure pairwise library
 
-Pairwise selection and independent coverage verification are pure library capabilities; no HTTP endpoint is implemented. PairwiseResult contains selected F05 states, actual PairwiseCoverage metrics, algorithm label and optimality=not_proven. Reports distinguish exhaustive and feasible reduction baselines; no-pair percentage is None. Feasible subsets share the F06 ID interface. No configurations are executed and coverage does not imply passing tests or transition coverage.
+Pairwise selection and independent coverage verification are pure core capabilities, now exposed through /api/planning/pairwise. PairwiseResult contains selected F05 states, PairwiseCoverage metrics, algorithm label and optimality=not_proven. Reports distinguish exhaustive and feasible reduction baselines; no-pair percentage is None. Feasible subsets share the F06 ID interface. No configurations are executed and coverage does not imply passing tests or transition coverage.
 
 ## F08 pure constraint library
 
-ConstraintSet and ConstraintEngine are accepted library capabilities, not HTTP endpoints. Evaluations retain satisfied/violated rule IDs and invalid configurations. ConstraintResult supplies feasible IDs and feasible/impossible pair sets for existing graph/pairwise functions. Future API serialization must sort unordered pair sets and preserve the distinction between rule validity and experimentally verified safety. No Flagsmith write permission is granted.
+ConstraintSet and ConstraintEngine are accepted core capabilities, now exposed through /api/planning/constraints. Evaluations retain satisfied/violated rule IDs and invalid configurations. ConstraintResult supplies feasible IDs and feasible/impossible pair sets for graph/pairwise functions. API serialization sorts unordered pair sets and preserves rule-validity-versus-observed-safety distinctions. No Flagsmith write permission is granted.
 
 ## F09 pure transition planning library
 
-No transition-planning HTTP route is implemented. generate_transition_sequences takes a canonical F06 StateGraph and existing initial/target IDs, with bounded length/order budgets. SequenceGenerationResult reports sequences, candidate_order_count, blocked_order_count, sequence_count and generated/unchanged/no_monotonic_path status. CandidateSequence exposes initial ID, ordered transitions, state IDs, target ID, transition count, versioned fingerprint and fixed candidate status. Missing endpoints and invalid/insufficient budgets raise ValueError; no_monotonic_path describes the bounded monotonic search only. No execution authorization or Flagsmith mutation is involved.
+POST /api/planning/sequences now adapts generate_transition_sequences over canonical F06 graphs and initial/target IDs, with bounded length/order budgets. SequenceGenerationResult reports sequences, candidate_order_count, blocked_order_count, sequence_count and generated/unchanged/no_monotonic_path status. CandidateSequence exposes initial ID, ordered transitions, state IDs, target ID, transition count, versioned fingerprint and candidate status. Missing endpoints and invalid/insufficient budgets raise ValueError; no_monotonic_path describes the bounded monotonic search only. No execution authorization or Flagsmith mutation is involved.
 
 ## F29 scoped safety library
 

@@ -1,5 +1,121 @@
 # Decision log
 
+## Authorized accelerated workflow and verified controlled milestone — 2026-11-28
+
+The human explicitly authorized direct application/test implementation, multiple
+related modules, local refactoring, regression checks and blocking-QA fixes.
+Guided transcription/file-by-file approval is suspended for ordinary reversible
+development. Learning explanations remain; commits/pushes still need approval.
+No frontend changes or unrelated harness edits were authorized by this milestone.
+
+Implemented the controlled execution proposal below using actual isolated Bank
+ASGI handlers, genuine SQLite CAS including writer initialization, F29 checks,
+F30 snapshots, F32 write-ahead events and F31 readback/handoff. Trusted controlled
+probe injection is explicit; default live compatibility behavior is preserved.
+Pristine reset is conditional and cannot erase a prior workload/competing flag
+write. Uncertain POST quiescence blocks automatic restoration and retains the
+reservation. Cooperative timeout/finally is not crash-recovery proof.
+
+After 681 backend/32 sandbox tests, Ruff/diff and independent QA: F11 comparison
+library (including controlled cohort-definition binding), F12 observed coverage
+and F36 persistent safe history accepted; scoped count 19/40. F10 remains
+unchecked because the catalog requires real Management API execution. No target
+count overrides missing evidence. Actual runner/cohort SDK evaluation remains
+environment-only/unverified respectively. All 40 features remain targets.
+
+APIs opt in through trusted configuration and execute only two server fixtures.
+Execution does not accept arbitrary scenarios/destinations/credentials/policies.
+Instance allocation is capped at64 before directory creation; history records
+are immutable bounded safe summaries, not raw HTTP evidence. Bank corruption
+remains after flag restoration. See EXPERIMENT_EXECUTION.md and STATUS.md for
+QA-discovered corrections and remaining boundaries. No live mutations, installs,
+frontend edits, commits or pushes occurred.
+
+## Proposed F10 controlled-runner architecture — 2026-11-28
+
+For detailed human review; no runner/source implementation or safety-architecture
+change is made by this proposal. Initial scope is Boolean/environment-only,
+fresh isolated Bank instances, trusted process-local target binding, controlled
+read/CAS adapters and in-process HTTP transport. Full F10 live Management API
+acceptance remains pending. Unknown target IDs after restart continue to block.
+
+Next proposed application file: backend/app/runner_contracts.py. Define bounded
+internal run context/results, fixed failure codes, independent execution and
+recovery outcomes, and trusted adapter protocols. Reuse existing ScenarioDefinition,
+F14/F15 results, EnvironmentScope, snapshot values and F31 read/CAS contracts;
+avoid a duplicate scenario language or credential-bearing request model.
+
+Proposed orchestration stages:
+
+1. Revalidate F13 with current registry; enforce F29 and controlled scope/budgets.
+2. Independently capture selected original fields into F30 and create the F32
+   journal/reservation before configuration effects, including baseline setup.
+   Initial fresh Bank baselines are all-false; reset also changes mock flags,
+   so it must never become an unjournaled path around configuration protection.
+3. Establish and verify reset/configuration baseline; capture canonical F15
+   baseline evidence at slot zero. Reset and configuration restoration have
+   separate meanings and result fields.
+4. For each ordered step, record intent/attempt durably before a conditional
+   configuration write, recheck authorization, perform genuine atomic CAS and
+   independently read back control state plus application-effective flags before
+   confirming. Capture bounded F14 documents using original program slots.
+5. Evaluate F15 before recovery. Preserve assertion/transport/unevaluable/unknown
+   outcomes without retrying non-idempotent workload requests automatically.
+6. On normal completion and handled failure/cancellation, explicitly enter
+   recovery and invoke F31, independently reporting restoration verification.
+   Crashes require journal discovery and explicit recovery, not a finally claim.
+
+Existing SnapshotCaptureService probes live read adapters; a controlled capture
+boundary must reuse its F30 integrity/storage rules with injected verified
+reads rather than fabricate live evidence. Likewise F29 compatibility evidence
+must be injected as controlled test evidence, never presented as live approval.
+
+Atomicity must reside at the owned Bank storage boundary: expected-value check,
+flag update and engine writer initialization belong in one SQLite write
+transaction (or equivalent shared owner lock covering every accessor). A separate
+configuration map plus GET/POST /flags cannot supply that guarantee. This needs
+explicit detailed review before changing Bank source; the intentional defect
+and existing behavior must remain intact. No live adapter is proposed here.
+
+Runner and recovery must coordinate through the same existing sidecar protocol
+and durable reservation. Do not hold a separately acquired sidecar flock while
+calling F31, which acquires its own lock. Review an explicit recovery-state
+handoff or shared lock ownership design before implementing orchestration;
+avoid nested-lock deadlock and prevent execution after recovery begins.
+
+Acceptance target: both matched histories via genuine controlled CAS, bounded
+effective-state readback, real ASGI workload evidence and F15 results; injected
+write/timeout/cancellation/journal/readback/conflict failures exercise explicit
+F29–F32 recovery. Restored flags must not imply repaired Bank data. No real
+Flagsmith contract, live restoration or trusted restart rebinding is claimed.
+
+## Verified F15 acceptance and Planning API scope — 2026-11-28
+
+Per the human's conditional acceptance instruction, independent QA with no
+blockers and actual 587 backend/22 sandbox tests plus Ruff/diff checks establish
+F15 acceptance within its bounded library and in-process Bank scope (16/40).
+Reuse F13 declarations/F14 private decoded evidence. Evaluate integer business
+facts independently of target consistency/replay markers. Preserve distinct
+passed/violated/unevaluable outcomes, strict operation/target/context/slot binding
+and verified baseline prerequisites. Environment baselines cannot establish
+cohort reconciliation. Controlled labels do not establish actual SDK cohorts.
+F10 owns future trusted capture/order; metadata itself cannot prove provenance.
+
+The human-transcribed Planning API reuses F05–F09 with fixed redacted errors,
+browser-safe selected IDs, bounded body reception and canonical serialization.
+Independent QA accepted local planning scope. Five seconds is a receive deadline,
+not total execution time; shared threadpool has no dedicated admission limit.
+Nested constraint schemas retain domain signed64 bounds while unknown selected
+references reject. Possible edges, feasible states and candidate sequences are
+not observed experiments or safety grants. All 40 features remain targets.
+
+Next F10 architecture is proposed for human review, not implemented here.
+Controlled adapters must supply genuine atomic CAS and independent reads;
+existing Bank /flags is not CAS. Preserve F29–F32 without weakening safety,
+separate application reset from configuration restoration and block unknown
+restart target identity. No live mutation/admin authorization is inferred.
+Guided Implementation and human commit/push ownership remain in force.
+
 ## Implemented F14 policy — 2026-11-27
 
 Human-transcribed bounded async assertion library accepted with independent QA

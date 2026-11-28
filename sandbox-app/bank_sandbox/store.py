@@ -118,26 +118,126 @@ class BankStore:
             self._fixtures(db)
             return self._observe(db)
 
+    def reset_if_pristine(self) -> dict[str, Any]:
+        """Reset only a verified fresh all-false fixture, atomically.
+
+        Controlled F10 must not use unconditional reset to bypass its flag
+        journal. This reset changes no configuration values and refuses any
+        prior workload or concurrent flag edit inside the same write lock.
+        """
+        with self._connection(write=True) as db:
+            flags = db.execute("SELECT name, enabled FROM flags").fetchall()
+            accounts = db.execute(
+                "SELECT id, opening, balance, cached FROM accounts ORDER BY id"
+            ).fetchall()
+            writer = db.execute(
+                "SELECT value FROM metadata WHERE name='writer_schema'"
+            ).fetchone()
+            if (
+                len(flags) != len(FLAG_NAMES)
+                or {row["name"] for row in flags} != set(FLAG_NAMES)
+                or any(
+                    type(row["enabled"]) is not int or row["enabled"] != 0
+                    for row in flags
+                )
+                or [tuple(row) for row in accounts]
+                != [(name, amount, amount, amount) for name, amount in FIXTURES]
+                or writer is None
+                or writer[0] != 1
+                or db.execute("SELECT COUNT(*) FROM transfers").fetchone()[0]
+                or db.execute("SELECT COUNT(*) FROM ledger").fetchone()[0]
+            ):
+                raise BankError("baseline_conflict", 409)
+            for table in ("ledger", "transfers", "accounts", "flags", "metadata"):
+                db.execute(f"DELETE FROM {table}")
+            self._fixtures(db)
+            return self._observe(db)
+
+    @staticmethod
+    def _write_flag(
+        db: sqlite3.Connection,
+        change: FlagChange,
+        before: dict[str, bool],
+    ) -> None:
+        """Apply a flag update inside the caller's existing transaction."""
+
+        updated = db.execute(
+            "UPDATE flags SET enabled=? WHERE name=?",
+            (int(change.enabled), change.name),
+        )
+        if updated.rowcount != 1:
+            raise BankError("invalid_flag_state", 503)
+
+        if (
+            change.name == "transaction_engine_v2"
+            and change.enabled
+            and not before[change.name]
+        ):
+            # Writer initialization is a persistent side effect of enabling
+            # the engine. It must commit atomically with the flag update.
+            initialized = db.execute(
+                "UPDATE metadata SET value=? WHERE name='writer_schema'",
+                (2 if before["ledger_schema_v2"] else 1,),
+            )
+            if initialized.rowcount != 1:
+                raise BankError("invalid_writer_state", 503)
+
+        # INTENTIONAL BANK-HISTORY-001:
+        # Enabling ledger_schema_v2 does not migrate an existing writer.
+        # Preserving this behavior keeps the history-dependent defect.
+
     def change_flag(self, change: FlagChange) -> dict[str, Any]:
+        """Preserve the existing unconditional mock flag operation."""
+
         change = FlagChange.model_validate(change.model_dump())
         with self._connection(write=True) as db:
             before = self._flags(db)
-            db.execute(
-                "UPDATE flags SET enabled=? WHERE name=?",
-                (int(change.enabled), change.name),
-            )
+            self._write_flag(db, change, before)
+            return self._observe(db)
+
+    def compare_and_set_flag(
+        self,
+        change: FlagChange,
+        *,
+        expected_enabled: bool,
+    ) -> dict[str, Any]:
+        """Update only when the current flag matches the expected value."""
+
+        # Python considers True == 1. An expected flag value must instead
+        # be an actual Boolean, never an integer or coerced string.
+        if type(expected_enabled) is not bool:
+            raise BankError("invalid_flag_expectation", 400)
+
+        # Revalidate even an existing model: model_construct/model_copy
+        # can bypass ordinary Pydantic validation.
+        change = FlagChange.model_validate(change.model_dump())
+
+        # BEGIN IMMEDIATE acquires SQLite's writer reservation BEFORE
+        # reading. Other SQLite writers cannot change the flag between
+        # this comparison and our commit, including in other processes.
+        with self._connection(write=True) as db:
+            row = db.execute(
+                "SELECT enabled FROM flags WHERE name=?",
+                (change.name,),
+            ).fetchone()
+
             if (
-                change.name == "transaction_engine_v2"
-                and change.enabled
-                and not before[change.name]
+                row is None
+                or type(row["enabled"]) is not int
+                or row["enabled"] not in (0, 1)
             ):
-                db.execute(
-                    "UPDATE metadata SET value=? WHERE name='writer_schema'",
-                    (2 if before["ledger_schema_v2"] else 1,),
-                )
-            # INTENTIONAL BANK-HISTORY-001: enabling ledger_schema_v2 does not
-            # migrate the engine's persisted writer_schema. Flag state alone
-            # therefore cannot describe the application's future behavior.
+                raise BankError("invalid_flag_state", 503)
+
+            if bool(row["enabled"]) is not expected_enabled:
+                # Raising inside _connection rolls back the transaction.
+                # Neither the flag nor writer metadata is modified.
+                raise BankError("configuration_conflict", 409)
+
+            before = self._flags(db)
+            self._write_flag(db, change, before)
+
+            # This returned observation is an acknowledgment snapshot.
+            # The runner still needs a separate fresh read after commit.
             return self._observe(db)
 
     def transfer(self, request: Transfer) -> dict[str, Any]:

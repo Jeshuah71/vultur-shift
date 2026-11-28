@@ -1,5 +1,47 @@
 # Safety
 
+## Controlled execution safeguards — 2026-11-28
+
+Current F10 milestone uses owned in-process Bank stores only. Explicit trusted
+setup injects controlled read evidence into F29; default live probes/policy
+checks remain unchanged. F29 checks run before effects and again at each CAS
+boundary. F30 snapshots/F32 reservations precede conditional pristine reset;
+each flag change has durable intent/attempt before genuine atomic CAS and fresh
+control plus application observations. Reset refuses prior work/flag edits
+within its SQLite write transaction; it changes no original flag values.
+
+Execution/recovery share the persistent sidecar and an explicit durable handoff.
+An ASGI POST can outlive F14 timeout: unknown mutating outcomes retain flags and
+reservation and require manual recovery; no optimistic restoration or retry.
+F31 runs outside execution ownership, keeps its atomic contract and separately
+verifies originals. It never repairs application data. Missing journal discovery
+after possible preparation commit reports incomplete, never not_required.
+
+Experiment API is disabled by default, fixed-fixture-only, local Host/Origin
+guarded and bounded. No request selects credentials, policies, URLs or paths.
+Disk allocation has an atomic 64-instance quota including failed runs; history
+has explicit caps. Retention is operator work, not automatic deletion. Default
+backend import creates no lab files or sockets. Live listeners were not tested;
+no public-service hardening claim. Trusted restart identity, live conditional
+writes, actual SDK cohorts and crash recovery remain unresolved. See
+EXPERIMENT_EXECUTION.md for bounds and provenance limitations.
+
+## Current F15 and Planning boundaries — 2026-11-28
+
+F15 evaluates private bounded internal evidence without requests or mutations.
+Exact metadata/assertion checks detect mismatches, not forged provenance or
+proof of reset/chronology. Never expose raw decoded documents. Missing evidence
+is unevaluable; environment baselines cannot authorize cohort reconciliation.
+F10 must capture evidence, enforce trusted target binding and preserve F29–F32.
+
+Planning endpoints are read-only calculations with 4 KiB (states)/32 KiB (other)
+body caps and a five-second receive deadline. They have hard algorithm budgets,
+but no overall compute deadline or dedicated concurrent admission limit. Bind
+the backend to loopback; local in-process QA is not public-service hardening.
+No generated plan authorizes execution. Bank mock /flags does not implement
+atomic CAS; a future controlled adapter must supply it genuinely, including the
+history-dependent writer side effect within its appropriate transaction.
+
 ## Vultur Bank Sandbox boundary
 
 The independent `sandbox-app` target contains fictional data only and the

@@ -1,5 +1,84 @@
 # Testing strategy
 
+## Controlled Experiment Execution milestone — 2026-11-28
+
+Actual full regressions: **681 backend tests,32 sandbox tests passed**, combined
+Ruff and diff passed. New backend methods:19 runner/failure,23 evidence/history/
+comparison/coverage,9 API. Three sandbox methods exercise conditional pristine
+reset and competing writes. Frontend101 remains previously reported, not rerun.
+
+Independent QA discovered and verified fixes for a real slow POST outliving F14
+timeout, incorrect business attribution to a later edge, hidden prepared
+reservation after failed readback, premature attempted chronology and mismatched
+ASGI/store identity. All critical cases are persisted. Other cases cover expiry
+at write boundary, attempt/confirmation journal failures, lost CAS response,
+cancellation drain/history, F31 conflict, capacity admission, missing/incomparable
+records, checksum/SQL guards, strict safe DTOs, cohort/identity-definition binding,
+duplicate Host/Origin and all nested OpenAPI references.
+
+Independent selections:19 runner,18 existing F31,22 existing F29,32 sandbox,
+23 evidence and9 API tests passed; selections overlap full totals. Passing tests
+are not exhaustive proof. Remaining gaps include process termination/rebinding,
+repeated cancellation and broader multi-process/public-load behavior.
+
+Standalone tested from root (temporary private databases, no listener):
+
+```bash
+PYTHONPATH=backend:sandbox-app backend/.venv/bin/python -B -m app.experiment_demo
+```
+
+Schema-first passes, engine-first violates three independent ledger checks,
+both restore flags; comparison observes matched divergence. Eight distinct
+confirmed edges out of384, with only the shared final edge receiving passed/
+failed business checkpoints. Raw response documents stay private. See
+EXPERIMENT_EXECUTION.md for opt-in APIs, resource limits and catalog acceptance
+boundary (19/40; real Management F10 remains unchecked).
+
+## Independently reviewed F15 and Planning API checkpoint — 2026-11-28
+
+Actual review runs: 587 backend tests, 22 sandbox tests, combined backend/sandbox
+Ruff and git diff --check passed. Commands from repository root:
+
+```bash
+(cd backend && .venv/bin/python -B -m unittest discover -s tests -q)
+(cd sandbox-app && ../backend/.venv/bin/python -B -m unittest discover -s tests -q)
+backend/.venv/bin/python -B -m ruff check --no-cache backend/app backend/tests sandbox-app
+git diff --check
+```
+
+F15 adds 109 methods above F14's 422-test baseline. Its generic result/arithmetic
+and Bank-specific tests cover strict signed64 integers, Boolean rejection,
+missing/null/type errors, collection/arithmetic bounds, immutable projections,
+independent balance/ledger/posting/retry checks, baseline history retention and
+redacted deterministic results. test_invariant_engine.py supplies ten scenario
+tests; test_invariant_bank_integration.py supplies one real F13/F14/F15 ASGI
+matched-history test with separate temporary SQLite databases and sockets/DNS
+blocked. Same baselines, final flags and balances still yield three independent
+ledger integrity violations in engine-first while schema-first passes.
+
+Independent F15 QA ran overlapping invariant/Bank test selections and Ruff;
+counts are not additive. Supplemental non-persisted probes verified scenario
+idempotency success/duplicate effects, each missing or wrong-slot reference,
+synthetic cohort binding/undeclared cohort denial, and refusal to reconcile a
+cohort against an environment baseline. No blockers found. Persist these probes
+as follow-up regression methods. Evidence provenance is trusted capture, not
+authenticated proof; hidden side effects/live SDK cohorts remain unverified.
+
+Planning adds 56 methods: 14 states/graph, 12 pairwise, 15 constraints and 15
+sequences. Independent QA reran all 56 and Ruff, plus non-persisted probes for
+multi-chunk overflow before retaining excess bytes, actual receive timeout,
+disconnects, malformed/deep JSON, resolved nested OpenAPI schemas, maximum safe
+browser IDs, exact serialization and cross-endpoint feasibility agreement.
+Persist these probes as nonblocking follow-up. Five seconds bounds reception
+only; no public-load resilience, overall deadline or admission limit verified.
+
+Frontend 101 tests is prior human-reported evidence, not rerun in this backend
+review; concurrent frontend work is preserved. Existing Starlette/Pydantic
+warnings remain non-failing. These checks prove neither exhaustive correctness
+nor F29–F32 runner wiring, live Flagsmith writes/restoration or a live listener.
+F15 accepted in bounded library/in-process scope; count 16/40. Historical
+checkpoints below retain their original evidence and scope.
+
 ## Current F14 checkpoint — 2026-11-27
 
 Complete backend suite: **422 methods in43 files**; sandbox: **22 methods**.

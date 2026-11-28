@@ -25,6 +25,8 @@ class EnvironmentSafetyGuard:
         registry: TargetRegistry,
         *,
         clock: Callable[[], datetime] = _utc_now,
+        compatibility_probe: Callable | None = None,
+        evidence_mode: str = "live",
     ) -> None:
         # Dependencies are server-owned. Never build this guard from an
         # experiment request, or let that request choose its clock or policy.
@@ -34,6 +36,12 @@ class EnvironmentSafetyGuard:
             raise ValueError("A TargetRegistry is required")
         if not callable(clock):
             raise ValueError("A server clock is required")
+        if (
+            evidence_mode not in {"live", "controlled"}
+            or (evidence_mode == "live" and compatibility_probe is not None)
+            or (evidence_mode == "controlled" and not callable(compatibility_probe))
+        ):
+            raise ValueError("Invalid trusted compatibility evidence source")
 
         try:
             # Revalidate a detached snapshot, including nested models.
@@ -46,6 +54,8 @@ class EnvironmentSafetyGuard:
 
         self._registry = registry
         self._clock = clock
+        self._compatibility_probe = compatibility_probe
+        self._evidence_mode = evidence_mode
 
     def check(
         self,
@@ -81,8 +91,7 @@ class EnvironmentSafetyGuard:
         if (
             selected.instance_id != instance.instance_id
             or selected.instance_url != instance.instance_url
-            or configured.flagsmith_base_url.removesuffix("/")
-            != instance.instance_url
+            or configured.flagsmith_base_url.removesuffix("/") != instance.instance_url
         ):
             return SafetyDecision(reason="instance_mismatch")
 
@@ -114,9 +123,7 @@ class EnvironmentSafetyGuard:
             return SafetyDecision(reason="target_not_registered")
 
         scoped_grants = tuple(
-            grant
-            for grant in self._policy.authorizations
-            if grant.scope == selected
+            grant for grant in self._policy.authorizations if grant.scope == selected
         )
         if not scoped_grants:
             return SafetyDecision(reason="missing_authorization")
@@ -138,7 +145,10 @@ class EnvironmentSafetyGuard:
         try:
             # Authentication/read access is evidence, not authorization.
             # Only the separate policy checks above can permit this scope.
-            report = check_compatibility(
+            # Controlled evidence is explicitly selected by trusted setup;
+            # policy, scope, protected-resource and expiry checks are unchanged.
+            probe = self._compatibility_probe or check_compatibility
+            report = probe(
                 configured,
                 self._registry,
                 selected.project_id,
@@ -223,7 +233,4 @@ class EnvironmentSafetyGuard:
         }
 
         # Comparing length also rejects duplicate capability entries.
-        return (
-            len(validated.capabilities) == len(expected)
-            and observed == expected
-        )
+        return len(validated.capabilities) == len(expected) and observed == expected
