@@ -1,4 +1,7 @@
 .page { display: grid; gap: var(--space-5); min-width: 0; }
+.page > *, .form > *, .metrics > * { min-width: 0; }
+.page { overflow-wrap: anywhere; }
+.page select { min-width: 0; width: 100%; }
 .page h1 { font-size: var(--font-size-xl); }
 .page p { line-height: 1.65; }
 .form { display: grid; gap: var(--space-4); }

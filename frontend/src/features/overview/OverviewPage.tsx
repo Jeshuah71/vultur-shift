@@ -11,13 +11,13 @@ function BackendStatusCard() {
 
   return (
     <Card title="Backend status">
-      <p>
+      <div className={styles.statusRow}>
         <strong>Process liveness (GET /health):</strong>{' '}
         {health.status === 'loading' && <Spinner label="Checking…" />}
         {health.status === 'error' && <ErrorState message={health.message} onRetry={health.reload} />}
         {health.status === 'success' && <Badge tone="passed">{health.data.status}</Badge>}
-      </p>
-      <p>
+      </div>
+      <div className={styles.statusRow}>
         <strong>Flagsmith connection (GET /api/connection):</strong>{' '}
         {connection.status === 'loading' && <Spinner label="Checking…" />}
         {connection.status === 'error' && (
@@ -26,7 +26,7 @@ function BackendStatusCard() {
         {connection.status === 'success' && (
           <Badge tone={connection.data.connected ? 'passed' : 'failed'}>{connection.data.code}</Badge>
         )}
-      </p>
+      </div>
     </Card>
   )
 }

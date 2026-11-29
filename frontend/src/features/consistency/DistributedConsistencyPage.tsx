@@ -95,7 +95,7 @@ export function DistributedConsistencyPage() {
       {capability.status === 'success' && !capability.data && <EmptyState title="Controlled execution is disabled"><p>An operator must start the opt-in controlled lab. Historical evidence remains available when configured.</p></EmptyState>}
       <form onSubmit={submit} className={styles.stack}>
         <fieldset disabled={busy}><legend>Bounded measurement settings</legend><div className={styles.formGrid}>
-          <label className={styles.field}>Typed fixture<select value={feature} onChange={e => setFeature(e.target.value as ConsistencyFeature)}><option value="credit_limit">credit_limit · integer 1000 → 2000</option><option value="policy_label">policy_label · string strict → relaxed</option><option value="lab_switch">lab_switch · boolean false → true</option></select></label>
+          <label className={styles.field}>Typed fixture<select name="feature" value={feature} onChange={e => setFeature(e.target.value as ConsistencyFeature)}><option value="credit_limit">credit_limit · integer 1000 → 2000</option><option value="policy_label">policy_label · string strict → relaxed</option><option value="lab_switch">lab_switch · boolean false → true</option></select></label>
           <Input label="Timeout (ms)" type="number" min={20} max={2000} value={timeout} onChange={e => setTimeoutMs(e.target.valueAsNumber)} />
           <Input label="Poll interval (ms)" type="number" min={5} max={100} value={poll} onChange={e => setPoll(e.target.valueAsNumber)} />
           <Input label="Maximum polling rounds" type="number" min={2} max={64} value={rounds} onChange={e => setRounds(e.target.valueAsNumber)} />

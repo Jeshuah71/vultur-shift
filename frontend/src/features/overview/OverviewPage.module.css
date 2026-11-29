@@ -1,8 +1,10 @@
 .grid {
+  margin-top: var(--space-5);
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
   gap: var(--space-5);
 }
+.statusRow { margin-block: var(--space-4); }
 
 .metric {
   font-family: var(--font-heading);

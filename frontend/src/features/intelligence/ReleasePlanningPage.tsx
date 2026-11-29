@@ -1,9 +1,10 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import type { Experiment } from '../../api/experiments'
 import { HistoryPicker } from './HistoryPicker'
 import { ResultSummary } from './ResultSummary'
 import { getCapabilities } from '../../api/experiments'
 import { useAsync } from '../../api/useAsync'
+import { RefitOnResize } from '../../components/graph/RefitOnResize'
 import { Background, Controls, MarkerType, ReactFlow } from '@xyflow/react'
 import '@xyflow/react/dist/style.css'
 import { intelligence, releasePlan, type EvidenceDocument, type ReleasePath } from '../../api/intelligence'
@@ -12,11 +13,12 @@ import { Evidence, Feedback, ids, useEvidenceAction, validId } from './shared'
 import styles from './Intelligence.module.css'
 
 function PathGraph({ plan }: { plan: ReleasePath }) {
+  const canvas = useRef<HTMLDivElement>(null)
   const graph = useMemo(() => {
     const states = [...new Set([plan.initial_state_id, ...plan.steps.map(s => s.target_state_id)])]
     return { nodes: states.map((id, index) => ({ id, position: { x: index * 240, y: 70 }, data: { label: `${index === 0 ? 'Initial' : index === states.length - 1 ? 'Target' : `State ${index}`} · ${id.slice(-8)}` } })), edges: plan.steps.map((step, index) => ({ id: String(index), source: step.source_state_id, target: step.target_state_id, label: `Flag ${step.flag_id}: ${String(step.new_value)}`, markerEnd: { type: MarkerType.ArrowClosed } })) }
   }, [plan])
-  return <div className={styles.graph} aria-label="Directed release path"><ReactFlow nodes={graph.nodes} edges={graph.edges} fitView nodesDraggable={false} nodesConnectable={false}><Background/><Controls/></ReactFlow></div>
+  return <div className={styles.graph} ref={canvas} aria-label="Directed release path"><ReactFlow nodes={graph.nodes} edges={graph.edges} fitView nodesDraggable={false} nodesConnectable={false}><Background/><RefitOnResize container={canvas}/><Controls/></ReactFlow></div>
 }
 export function ReleasePlanningPage() {
   const capability = useAsync(signal => getCapabilities(signal), [])

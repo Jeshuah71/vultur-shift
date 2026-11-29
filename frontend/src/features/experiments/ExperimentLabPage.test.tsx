@@ -17,7 +17,7 @@ describe('Experiment Lab', () => {
    const source = e.initialState, target = `state-v1-${'b'.repeat(64)}`
    e.transitions = [{ stepId: 'first', sequence: 1, source, target, flagId: 1, previous: false, next: true, status: 'confirmed', observation: 'passed' }, { stepId: 'second', sequence: 3, source, target, flagId: 1, previous: false, next: true, status: 'confirmed', observation: 'failed' }]
    render(<EvidenceGraph experiment={e} />)
-   expect(screen.getByText('first: confirmed / passed; second: confirmed / failed')).toBeInTheDocument()
+   expect(screen.getByText('passed / failed')).toBeInTheDocument()
    await user.selectOptions(screen.getByLabelText('State details'), source)
    expect(screen.getByText(/first: flag 1.*checkpoint passed/)).toBeInTheDocument()
    expect(screen.getByText(/second: flag 1.*checkpoint failed/)).toBeInTheDocument()

@@ -8,7 +8,8 @@ import {
   type NodeMouseHandler,
 } from '@xyflow/react'
 import '@xyflow/react/dist/style.css'
-import { useMemo } from 'react'
+import { useMemo, useRef } from 'react'
+import { RefitOnResize } from '../../../components/graph/RefitOnResize'
 import type { StateGraph, TransitionStatus } from '../../../types/stateSpace'
 import { shortStateId } from '../stateIdDisplay'
 import styles from './ConfigurationGraph.module.css'
@@ -64,7 +65,8 @@ function layoutNodes(graph: StateGraph): Map<string, { x: number; y: number }> {
 
   const positions = new Map<string, { x: number; y: number }>()
   const layerGapY = 90
-  const nodeGapX = 110
+  // Default React Flow nodes are 150px wide; allow room between labels.
+  const nodeGapX = 210
 
   for (const [weight, ids] of layers) {
     const width = ids.length * nodeGapX
@@ -86,6 +88,7 @@ export function ConfigurationGraph({
   targetStateId,
   onSelectNode,
 }: ConfigurationGraphProps) {
+  const container = useRef<HTMLDivElement>(null)
   const positions = useMemo(() => layoutNodes(graph), [graph])
 
   const nodes: Node[] = useMemo(
@@ -132,7 +135,7 @@ export function ConfigurationGraph({
 
   return (
     <div>
-      <div className={styles.wrapper}>
+      <div className={styles.wrapper} ref={container}>
         <ReactFlow
           nodes={nodes}
           edges={edges}
@@ -141,9 +144,9 @@ export function ConfigurationGraph({
           nodesConnectable={false}
           fitView
           onlyRenderVisibleElements
-          proOptions={{ hideAttribution: true }}
         >
           <Background />
+          <RefitOnResize container={container} />
           <Controls showInteractive={false} />
         </ReactFlow>
       </div>
