@@ -1,6 +1,8 @@
 """Read only connection checking"""
 
+import json
 import re
+import time
 from dataclasses import dataclass
 
 import httpx
@@ -12,14 +14,14 @@ from app.config import Settings
 @dataclass(frozen=True)
 class ConnectionResult:
     """Safe application result containing no credentials or upstream body"""
-    
+
     connected: bool
     code: str
 
 
 class FlagsmithReadError(Exception):
     """Carry a safe error code accorss the integration boundary"""
-    
+
     def __init__(self, code: str) -> None:
         super().__init__(code)
         self.code = code
@@ -33,13 +35,11 @@ def _get_json(
     transport: httpx.BaseTransport | None = None,
 ) -> object:
     """Internal helped; its raw result must never become an API response."""
-    
+
     # Restrict this helper to installed-schema discovery routes.
     allowed_path = (
         path in {"/api/v1/projects/", "/api/v1/environments/"}
-        or re.fullmatch(
-            r"/api/v1/projects/[1-9][0-9]*/features/", path
-        ) is not None
+        or re.fullmatch(r"/api/v1/projects/[1-9][0-9]*/features/", path) is not None
     )
     if not allowed_path:
         raise FlagsmithReadError("unsupported_path")
@@ -50,6 +50,13 @@ def _get_json(
 
     url = settings.flagsmith_base_url.rstrip("/") + path
 
+    status_errors = {
+        401: "authentication_failed",
+        403: "permission_denied",
+        404: "endpoint_not_found",
+        429: "rate_limited",
+    }
+    deadline = time.monotonic() + settings.http_timeout_seconds
     try:
         with httpx.Client(
             timeout=settings.http_timeout_seconds,
@@ -57,14 +64,42 @@ def _get_json(
             trust_env=False,
             transport=transport,
         ) as client:
-            response = client.get(
+            with client.stream(
+                "GET",
                 url,
                 params=params,
                 headers={
                     "Authorization": f"Api-Key {key.get_secret_value()}",
                     "Accept": "application/json",
+                    "Accept-Encoding": "identity",
                 },
+            ) as response:
+                if response.status_code in status_errors:
+                    raise FlagsmithReadError(status_errors[response.status_code])
+                if response.status_code != 200:
+                    raise FlagsmithReadError("unexpected_status")
+                if response.headers.get("content-encoding", "identity") != "identity":
+                    raise FlagsmithReadError("unsupported_encoding")
+                payload = bytearray()
+                for chunk in response.iter_bytes():
+                    # Bound before accumulating, including chunked responses.
+                    # Deadline is cooperative; sync socket timeouts remain active.
+                    if time.monotonic() > deadline:
+                        raise FlagsmithReadError("timeout")
+                    if len(payload) + len(chunk) > 2 * 1024 * 1024:
+                        raise FlagsmithReadError("response_too_large")
+                    payload.extend(chunk)
+                if time.monotonic() > deadline:
+                    raise FlagsmithReadError("timeout")
+        try:
+            return json.loads(
+                payload,
+                parse_constant=lambda _: (_ for _ in ()).throw(
+                    ValueError("Nonfinite JSON")
+                ),
             )
+        except (ValueError, RecursionError):
+            raise FlagsmithReadError("invalid_json") from None
     except httpx.TimeoutException:
         raise FlagsmithReadError("timeout") from None
     except httpx.RequestError:
@@ -72,32 +107,12 @@ def _get_json(
     except (UnicodeError, ValueError):
         raise FlagsmithReadError("invalid_request") from None
 
-    status_errors = {
-        401: "authentication_failed",
-        403: "permission_denied",
-        404: "endpoint_not_found",
-        429: "rate_limited",
-    }
-
-    if response.status_code in status_errors:
-        raise FlagsmithReadError(status_errors[response.status_code])
-
-    if response.status_code != 200:
-        raise FlagsmithReadError("unexpected_status")
-
-    try:
-        return response.json()
-    except ValueError:
-        raise FlagsmithReadError("invalid_json") from None
-
 
 def check_connection(
-    settings: Settings,
-    *,
-    transport: httpx.BaseTransport | None = None
+    settings: Settings, *, transport: httpx.BaseTransport | None = None
 ) -> ConnectionResult:
     """Preview F01 behavior while reusing the shared HTTP helper."""
-    
+
     try:
         payload = _get_json(
             settings,
@@ -114,21 +129,22 @@ def check_connection(
         return ConnectionResult(False, "unexpected_response")
 
     return ConnectionResult(True, "connected")
-    
-    
+
+
 class ProjectSummary(BaseModel):
     """Only explicitly declared fields ma leave the integration layer."""
-    
+
     model_config = ConfigDict(
         strict=True,
         extra="ignore",
         hide_input_in_errors=True,
     )
-    
+
     id: int = Field(gt=0)
     name: str = Field(min_length=1, max_length=2000)
     organisation: int = Field(gt=0)
-    
+
+
 def list_projects(
     settings: Settings,
     *,
@@ -148,28 +164,25 @@ def list_projects(
     try:
         # Create new validated models instead of returning upstream dictionaries.
         # Unknown fields are discarded, including any unexpected credential fields.
-        return [
-            ProjectSummary.model_validate(project)
-            for project in payload
-        ]
+        return [ProjectSummary.model_validate(project) for project in payload]
     except ValidationError:
         # Validation errors can contain upstream inputs; expose only a safe code.
         raise FlagsmithReadError("unexpected_response") from None
-    
+
 
 class EnvironmentSummary(BaseModel):
     """Public environment fields; api_key is deliberately excluded."""
-    
+
     model_config = ConfigDict(
         strict=True,
         extra="ignore",
         hide_input_in_errors=True,
     )
-    
+
     id: int = Field(gt=0)
     name: str = Field(min_length=1, max_length=2000)
     project: int = Field(gt=0)
-    
+
 
 class _EnvironmentPageResponse(BaseModel):
     """Internal validation model for the installed paginated response."""

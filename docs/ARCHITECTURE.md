@@ -1,5 +1,27 @@
 # Architecture direction
 
+## Final backend integration groundwork — 2026-11-28
+
+`target_identity.py` stores passive immutable enrollment in existing private
+artifacts, with exact target/incarnation/scope/fixture identity and fresh trusted
+probe challenges. It neither installs registry bindings nor authorizes writes;
+default restart recovery remains blocked. Real incarnation authentication and
+explicit F29 reauthorization still need integration review.
+
+`sdk_observations.py` projects official flag-result getter contracts into typed
+redacted fingerprints with exact target/scope and declared cohort context. It
+is independent of network/SDK construction; injected contract tests are not
+actual SDK, segment membership or multivariate allocation verification. Existing
+controlled scalar execution additionally supports Boolean and string/null.
+No upstream override/allocation mutation/restoration was added.
+
+`evidence_router.py` adds bounded artifact ID discovery/readiness without exposing
+private declarations/enrollment. `complete_demo.py` composes actual ASGI routes,
+CLI and read-only MCP stdio for one reproducible workflow; incomplete stages
+remain explicit and affect exit status. The shared management read connector
+streams2MiB max and checks a cooperative deadline, retaining old safe shapes.
+Acceptance35/40;848 backend/32 sandbox tests passed. F10/F16 remain incomplete.
+
 ## Controlled consistency and developer interfaces — implemented 2026-11-28
 
 `consistency_models/observer/service/router.py` adds actual TTL-cache observers

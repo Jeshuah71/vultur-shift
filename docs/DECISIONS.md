@@ -1,5 +1,26 @@
 # Decision log
 
+## Final backend integration and unresolved live criteria — 2026-11-28
+
+Read-only inspection identifies installed Flagsmith2.295.2/revision5369ece3ff3aefbd021d2496f82a7ce0e9cd04d6.
+Inspected standard updates/version publication do not establish F31 CAS. Preserve
+the blocker: no GET/PATCH emulation, PostgreSQL bypass or weakened ownership.
+A disposable instance is containment, not proof of atomicity. No live writes while
+the human is away; future verification needs explicit approval and a genuine
+precondition contract first.
+
+Implement passive persistent target enrollment and fresh trusted-probe identity
+checks without automatic rebinding or grant issuance. Implement SDK result
+projection only; SDK dependency absent and remote identity calls may persist
+traits. Keep all real SDK/segment/multivariate criteria incomplete. Controlled
+Boolean/null mechanics reuse existing snapshots/journal/CAS/restoration.
+
+Add bounded evidence index/readiness APIs, bounded upstream streaming, an actual
+ASGI/CLI/MCP complete demo and exact observed dependency-version manifest. No
+new installation or live source/data mutation was performed. Independent QA and
+848 backend/32 sandbox checks support these local additions, not acceptance of
+F10/F16. Catalog count35/40; all40 original targets remain.
+
 ## Distributed consistency and developer ecosystem — implemented 2026-11-28
 
 Within the approved eight-feature milestone, compose existing controlled scalar

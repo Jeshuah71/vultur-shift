@@ -63,7 +63,7 @@ class PathRequest(RecordSelection):
 
 
 class RemoteRequest(EmptyRequest):
-    feature: Literal["credit_limit", "policy_label"]
+    feature: Literal["credit_limit", "policy_label", "lab_switch", "nullable_policy"]
     candidates: list[RemoteCandidate] = Field(min_length=1, max_length=8)
 
 

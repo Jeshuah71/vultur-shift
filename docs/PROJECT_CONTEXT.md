@@ -3,8 +3,9 @@
 Current workflow: Accelerated Implementation Mode (human authorization,
 2026-11-28) permits direct application/test edits and related refactoring.
 Human still owns commits/pushes; frontend integration is separate work.
-Consistency/ecosystem milestone validated:831 backend/32 sandbox tests, Ruff/diff
-and independent QA; scoped acceptance35/40 (F25–F28/F37–F40 added). F16 partial.
+Final backend checkpoint:848 backend/32 sandbox tests, Ruff/diff and independent
+QA; scoped acceptance35/40 unchanged. F10 blocked and F16 partial.
+See BACKEND_RELEASE_READINESS.md for full demo, exact blockers and prerequisites.
 See DISTRIBUTED_CONSISTENCY.md and DEVELOPER_ECOSYSTEM.md for current contracts.
 F10 controlled functionality works, but real Management API criterion and
 trusted restart identity remain blocked. No live mutations authorized. See

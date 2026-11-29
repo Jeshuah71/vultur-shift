@@ -1,5 +1,13 @@
 # Four-day roadmap
 
+Final backend checkpoint2026-11-28:35/40 scoped accepted,848 backend/32 sandbox
+passing, Ruff/diff and independent QA. Complete local API/CLI/MCP workflow is
+reproducible via app.complete_demo. F10 needs genuine native/verified conditional
+writes; F16 needs reviewed SDK dependency and real identity/segment/multivariate
+integration. Passive identity persistence is groundwork, not auto-rebinding.
+Frontend F33–F35 remains separately owned. All40 original criteria remain targets.
+See BACKEND_RELEASE_READINESS.md; no live mutation is authorized by this checkpoint.
+
 2026-11-28 latest checkpoint:35/40 scoped accepted after831 backend/32 sandbox
 tests, Ruff/diff and independent QA. Controlled consistency F25–F28 and local
 CLI/YAML/CI/MCP F37–F40 are implemented. All40 targets remain mandatory.

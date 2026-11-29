@@ -1,5 +1,22 @@
 # API specification
 
+## Final integration additions — 2026-11-28
+
+GET `/api/evidence/readiness` reports controlled mode, absence of live-write
+approval/CAS verification, automatic rebinding disabled and installed SDK package
+metadata only; it does not load settings/keys or contact Flagsmith.
+GET `/api/evidence/artifacts?kind=remote_config&limit=20&after=UUID` lists IDs
+and next_after using bounded keyset pagination. Kinds: replay, minimization,
+release_plan, remote_config, consistency. Limit1–50; nil cursor rejected. Requires
+trusted configured lab; private declarations and identity enrollment are never
+indexed. Individual payload retrieval remains through existing typed endpoints.
+
+POST `/api/experiments/remote-config` additionally supports fixed lab_switch
+(Boolean) and nullable_policy (string/null) fixtures. Candidate kinds now include
+boolean/null; null is an explicit value, not omitted input. Existing integer and
+string contracts are unchanged. All actual mutations remain owned controlled
+SQLite CAS with F29–F32; no live SDK or upstream override restoration is claimed.
+
 ## Consistency and scenario declaration APIs — verified 2026-11-28
 
 All execution routes require the existing trusted opt-in controlled lab and
@@ -366,3 +383,13 @@ No restoration HTTP endpoint or Flagsmith mutation endpoint is implemented. Rest
 The trusted adapter must implement fresh typed read and atomic compare_and_set with explicit expected/desired field values. Acknowledgment is never sufficient for verification. Journal vocabulary adds restoration_started/intended/attempted/confirmed/unknown/reconciled/verified without changing stored event fields; final observed_digest is the canonical complete configuration fingerprint. Retries require read reconciliation and a durable two-attempt cap. Restored histories are terminal and excluded from unfinished discovery; repeated service calls recheck current data without new writes.
 
 These are internal Python contracts, not invented upstream API schemas. Actual Flagsmith mutation/conditional-update semantics and trusted target identity recovery require verification before any live adapter or runner use.
+
+## Management read resource hardening — final integration
+
+Existing connection/discovery payload shapes are unchanged. Shared upstream
+reads now accumulate at most2MiB from streamed responses, request identity
+encoding, reject unexpected compressed encodings and check a cooperative
+monotonic deadline in addition to socket timeouts. New fixed upstream errors
+response_too_large/unsupported_encoding map through the existing redacted502
+handling. This is not a hard wall-clock interruption for blocking synchronous
+I/O. No credential-backed live calls were rerun for this change.

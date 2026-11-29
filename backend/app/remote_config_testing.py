@@ -42,14 +42,19 @@ MAX_REMOTE_CASES = 8
 MAX_REMOTE_SECONDS = 30
 REMOTE_FEATURES = {
     "lab_switch": (1003, 2003, "boolean", False),
+    "nullable_policy": (1004, 2004, "string", "strict"),
     "credit_limit": (1001, 2001, "integer", 1000),
     "policy_label": (1002, 2002, "string", "strict"),
 }
 
 
+def _kinds(spec):
+    return {"string", "null"} if spec[0] == 1004 else {spec[2]}
+
+
 class RemoteCandidate(ScenarioModel):
-    kind: Literal["integer", "string", "boolean"]
-    value: int | str | bool = Field(repr=False)
+    kind: Literal["integer", "string", "boolean", "null"]
+    value: int | str | bool | None = Field(repr=False)
 
     @model_validator(mode="after")
     def validate_scalar(self):
@@ -63,7 +68,7 @@ class RemoteCandidate(ScenarioModel):
 
 
 class RemoteValueSummary(ScenarioModel):
-    kind: Literal["integer", "string", "boolean"]
+    kind: Literal["integer", "string", "boolean", "null"]
     fingerprint: Digest
 
 
@@ -84,7 +89,7 @@ class RemoteConfigReport(ScenarioModel):
     report_id: UUID
     target_id: UUID
     scope_fingerprint: Digest
-    feature: Literal["credit_limit", "policy_label", "lab_switch"]
+    feature: Literal["credit_limit", "policy_label", "lab_switch", "nullable_policy"]
     cases: tuple[RemoteCase, ...] = Field(min_length=1, max_length=MAX_REMOTE_CASES)
     mode: Literal["controlled_typed_scalar"] = "controlled_typed_scalar"
     live_integration: Literal["unverified"] = "unverified"
@@ -107,7 +112,7 @@ class RemoteConfigReport(ScenarioModel):
             raise ValueError("Invalid remote report identity")
         if any(
             (case.feature_id, case.feature_state_id) != spec[:2]
-            or case.requested.kind != spec[2]
+            or case.requested.kind not in _kinds(spec)
             for case in self.cases
         ):
             raise ValueError("Remote report configuration identity mismatch")
@@ -212,7 +217,7 @@ class ControlledRemoteAdapter:
             raise RestorationAdapterError("adapter_unavailable")
         with closing(self.lab.snapshots._connect()) as db:
             value = self._value(db, self.identifier)
-        if value.kind != self.spec[2]:
+        if value.kind not in _kinds(self.spec):
             raise RestorationAdapterError("adapter_unavailable")
         return RestorationObservation(
             scope=self._scope,
@@ -233,7 +238,7 @@ class ControlledRemoteAdapter:
         change = RestorationChange.model_validate(change.model_dump(warnings="error"))
         if (
             change.field_name != "remote_value"
-            or change.desired_original.kind != self.spec[2]
+            or change.desired_original.kind not in _kinds(self.spec)
         ):
             raise RestorationAdapterError("conditional_write_unsupported")
         if (change.feature_id, change.feature_state_id) != self.spec[:2]:
@@ -274,7 +279,8 @@ class RemoteConfigService:
             RemoteCandidate.model_validate(candidate) for candidate in candidates
         )
         if any(
-            candidate.kind != REMOTE_FEATURES[feature][2] for candidate in candidates
+            candidate.kind not in _kinds(REMOTE_FEATURES[feature])
+            for candidate in candidates
         ) or len({c.model_dump_json() for c in candidates}) != len(candidates):
             raise IntelligenceError("invalid_remote_candidates")
         if not self.lab._busy.acquire(blocking=False):

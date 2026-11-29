@@ -166,6 +166,7 @@ class IntelligenceStore:
                 "release_plan": "plan_id",
                 "remote_config": "report_id",
                 "consistency": "report_id",
+                "target_identity": "target_id",
             }[kind]
             if (
                 getattr(result, identity_field) != identifier
@@ -199,6 +200,7 @@ class IntelligenceStore:
             "release_plan",
             "remote_config",
             "consistency",
+            "target_identity",
         }:
             raise IntelligenceError("invalid_artifact_kind")
         return self._save("intelligence_artifacts_v1", identifier, kind, model)
@@ -210,6 +212,7 @@ class IntelligenceStore:
             "release_plan",
             "remote_config",
             "consistency",
+            "target_identity",
         }:
             raise IntelligenceError("invalid_artifact_kind")
         return self._get("intelligence_artifacts_v1", identifier, kind, model)

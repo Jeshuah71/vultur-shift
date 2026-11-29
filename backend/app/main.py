@@ -13,6 +13,7 @@ from app.compatibility import check_compatibility
 from app.compatibility_models import CompatibilityReport
 from app.config import Settings, load_settings
 from app.consistency_router import router as consistency_router
+from app.evidence_router import router as evidence_router
 from app.experiment_router import router as experiment_router
 from app.integrations.feature_discovery import list_features
 from app.integrations.feature_models import FeaturePage
@@ -41,6 +42,7 @@ app.include_router(experiment_router)
 app.include_router(intelligence_router)
 app.include_router(consistency_router)
 app.include_router(scenario_router)
+app.include_router(evidence_router)
 
 # Each application process owns its registry; restarting clears registrations
 app.state.target_registry = TargetRegistry()

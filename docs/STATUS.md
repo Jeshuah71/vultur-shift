@@ -1,5 +1,55 @@
 # Current status
 
+## Final backend integration checkpoint — 2026-11-28
+
+Acceptance remains **35/40**, with all40 original criteria retained. F10 real
+Management API execution and F16 full SDK/identity/segment/multivariate criteria
+remain unaccepted; F33–F35 are separate frontend ownership.
+
+Actual final `sh scripts/local_quality_gate.sh` passed: **848 backend tests**,
+**32 sandbox tests**, Ruff and Git diff checks.17 new focused tests independently
+passed QA. After
+the final small MCP summary correction, the6 integration tests were rerun,
+including a deliberately failed MCP response; actual successes are counted,
+workflow failure remains visible. No frontend test result is newly claimed.
+
+Read-only Docker metadata identified installed Flagsmith2.295.2, image48905c664152,
+revision5369ece3ff3aefbd021d2496f82a7ce0e9cd04d6, ARM64. Selected installed
+update/serializer/version-publication source establishes no native CAS contract
+satisfying F31: version is read-only and ordinary updates lack expected-state
+preconditions. No PostgreSQL/data reads, credentials, authenticated mutations or
+live restoration were performed. F10 remains blocked rather than using fake CAS.
+
+New target_identity.py persists passive incarnation/scope/fixture enrollment and
+checks fresh independent witness challenges. It installs no binding or write
+grant; default restart recovery still fails closed. sdk_observations.py projects
+trusted official SDK-result getter contracts into typed redacted fingerprints
+with explicit context/cohort definitions; it performs no client construction or
+real identity/segment/multivariate evaluation. Python SDK is absent; no dependency
+was installed. Controlled Boolean and string/null candidate CAS, observation and
+restoration now pass real in-process tests; floats/overrides remain unsupported.
+
+Added bounded evidence artifact discovery/readiness APIs and hardened upstream
+read streaming to2MiB with cooperative deadlines and redacted errors. Existing
+API shapes/history remain compatible. Documentation updated immediately for new
+routes. requirements-verified.txt records actual Python3.13.9/ARM64 package
+versions; fresh installation was not attempted or claimed.
+
+The new complete_demo exercises real ASGI planning/execution/coverage/fault/path/
+consistency APIs, CLI history/gates and all five actual MCP stdio tools. Planning
+preview:3 flags,8states/24edges/6orders. Actual Bank evidence:6 flags,384 possible
+edges and8 confirmed across the original matched histories. Replay/minimization
+reproduce; release rerun validates; consistency restores; gate outcomes0/1/4.
+Both failing business evidence and unverified live status remain in output.
+
+QA found no remaining safety blocker after nested-scope/context/probe-error
+hardening and per-stage demo checks. Further interruption/corruption combinations
+are nonblocking. No global assistant configuration changed or external assistant
+connection verified. No installs, live mutations, frontend edits, staging,
+commits or pushes; existing user/harness work preserved. See
+[BACKEND_RELEASE_READINESS.md](BACKEND_RELEASE_READINESS.md) for exact evidence,
+commands, limitations and user-review prerequisites.
+
 ## Distributed Consistency and Developer Ecosystem — 2026-11-28
 
 **35/40 accepted within explicit scopes.** F25–F28 and F37–F40 accepted after

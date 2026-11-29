@@ -1,5 +1,17 @@
 # Testing strategy
 
+## Final backend integration — 2026-11-28
+
+Full regression848 backend/32 sandbox passed; Ruff/diff passed. New tests:
+test_final_infrastructure.py11, test_final_integration.py6 (17 total), also
+independently passed by QA. Source changes include bounded management reads,
+controlled null/Boolean restoration, passive identity/catalog witness validation,
+pure SDK-result contracts, additive APIs and complete ASGI/CLI/MCP demonstration.
+The6 integration tests were rerun after correcting MCP-success counting, including
+a failed-tool reply that must retain workflow_passed:false and4 successes.
+No live SDK/CAS or clean install proof is claimed. Frontend was not modified or
+retested. Complete reproduction and recorded versions: BACKEND_RELEASE_READINESS.md.
+
 ## Consistency/ecosystem milestone — verified 2026-11-28
 
 Final full suites: **831 backend passed**, **32 sandbox passed**. Combined Ruff
