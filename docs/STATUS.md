@@ -1,5 +1,11 @@
 # Current status
 
+## Final showcase integration — 2026-11-29
+
+Codex interoperability is **verified by user-observed testing with `codex --no-daemon`**. All five read-only tools were discovered and invoked: list_experiments, get_experiment_results, get_failed_transitions, get_failure_details and get_validated_paths. The client retrieved16 recorded experiments, the original failed banking experiment and three violated business checks, successful HTTP responses despite business failure, verified restoration and application reset, and one validated path (`complete_rerun_passed`) ordered **2 → 1 → 3 → 4 → 5 → 6**. Invalid tool arguments returned JSON-RPC **-32602**. This client verification used no direct SQLite queries or source inspection. Other external MCP clients remain unverified. Personal configuration is private and is not committed. All tools remain read-only; no execution, replay or recovery mutations are exposed.
+
+Scoped acceptance remains38/40; F10/F16 are unchanged. Guided demo and README showcase navigation are complete. No suitable existing screenshot assets were available; none were fabricated.
+
 ## Consolidated release QA — 2026-11-29
 
 Release QA consolidated **38/40 scoped accepted features** after F33–F35 review. Actual tests:855 backend,32 Bank Sandbox,236 frontend and9 separate SDK contracts (**1,132 total**). Local quality gate, Ruff, TypeScript, ESLint, builds and Git diff checks passed. Fresh isolated source installation and Node24 ARM64 verification passed after fixing setuptools package discovery. Actual Brave controlled-evidence inspection and independent QA support acceptance. F10/F16 live criteria remain incomplete. No live mutations or publication actions occurred.

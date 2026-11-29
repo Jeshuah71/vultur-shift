@@ -44,14 +44,20 @@ export function OverviewPage() {
         Sandbox become visible.
       </p>
 
-      <Card title="Your guided workflow">
+      <Card title="Guided demo">
         <ol>
           <li><Link to="/connection-studio">Inspect connection and target capabilities</Link>. Confirm the disposable scope and available observations.</li>
           <li><Link to="/state-space-explorer">Plan configurations and candidate orders</Link>. Generated paths are untested.</li>
-          <li><Link to="/experiment-runner">Open Experiment Lab</Link>. Inspect history or explicitly initiate an authorized controlled fixture.</li>
+          <li><Link to="/transition-intelligence">Compare matched banking histories</Link>. Select recorded schema-first and engine-first runs with equivalent baselines and workloads.</li>
           <li><Link to="/fault-intelligence">Investigate failures</Link>. Compare evidence, inspect signatures, then explicitly replay or minimize if needed.</li>
           <li><Link to="/safe-path-discovery">Build a release plan</Link>. Review passing edges, conflicts and recovery prerequisites before fresh validation and passive export.</li>
+          <li><Link to="/distributed-consistency">Inspect distributed consistency</Link>. Review recorded cache observations and polling limitations.</li>
+          <li><Link to="/safety-and-recovery">Inspect safety and restoration evidence</Link>. Execution and recovery have separate outcomes.</li>
+          <li><Link to="/developer-ecosystem">Explore CLI, YAML, CI gates and MCP</Link>. Read-only evidence tools do not authorize mutations.</li>
         </ol>
+        <p>If a destination has no recorded evidence, do not infer a result. Generate an isolated local demonstration explicitly from the repository root:</p>
+        <pre><code>PYTHONPATH=backend:sandbox-app backend/.venv/bin/python -B -m app.complete_demo</code></pre>
+        <p>The command creates a separate temporary laboratory; it does not populate an already running browser laboratory. Open Experiment Lab history to inspect the evidence available to your configured backend. These links never start experiments.</p>
       </Card>
 
       <div className={styles.grid}>

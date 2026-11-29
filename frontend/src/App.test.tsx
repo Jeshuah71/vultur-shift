@@ -29,6 +29,17 @@ describe('Integrated application routes', () => {
     expect(screen.getByRole('navigation', { name: 'Product modules' })).toBeInTheDocument()
     expect(fetcher.mock.calls.every(call => (call as unknown[])[1] === undefined || ((call as unknown[])[1] as RequestInit).method === 'GET')).toBe(true)
   })
+  it('provides an evidence-first guided demo without starting experiments', async () => {
+    const fetcher = vi.fn(async () => ({ ok: true, json: async () => ({ enabled: false, status: 'ok', connected: false, code: 'unconfigured' }) }))
+    vi.stubGlobal('fetch', fetcher)
+    render(<MemoryRouter initialEntries={['/']}><App /></MemoryRouter>)
+    expect(await screen.findByText('Guided demo')).toBeInTheDocument()
+    for (const label of ['Compare matched banking histories', 'Inspect distributed consistency', 'Inspect safety and restoration evidence', 'Explore CLI, YAML, CI gates and MCP']) {
+      expect(screen.getByRole('link', { name: label })).toBeInTheDocument()
+    }
+    expect(screen.getByText(/does not populate an already running browser laboratory/)).toBeInTheDocument()
+    expect(fetcher.mock.calls.every(call => (call as unknown[])[1] === undefined || ((call as unknown[])[1] as RequestInit).method === 'GET')).toBe(true)
+  })
   it('shows unavailable backend errors and keeps execution disabled', async () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('offline')))
     render(<MemoryRouter initialEntries={['/experiment-runner']}><App /></MemoryRouter>)

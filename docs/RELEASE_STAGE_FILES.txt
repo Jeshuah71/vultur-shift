@@ -18,6 +18,7 @@ docs/PROJECT_CONTEXT.md
 docs/RELEASE_READINESS.md
 docs/RELEASE_STAGE_FILES.txt
 docs/ROADMAP.md
+docs/SHOWCASE_GUIDE.md
 docs/STATUS.md
 docs/TESTING.md
 examples/ci/gate-policy.json

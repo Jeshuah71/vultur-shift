@@ -21,6 +21,17 @@ All40 original targets remain. F10 and F16 remain incomplete:
   multivariate evaluation/restoration remain unverified. Offline fixtures do not
   satisfy those live criteria.
 
+## Final showcase addendum
+
+The subsequent showcase added one frontend navigation regression, bringing the
+frontend suite to237 passing tests and the combined verified-suite count to1,133
+(855 backend +32 sandbox +237 frontend +9 SDK). Backend/sandbox/SDK counts remain
+the preceding release runs; they were not rerun for documentation/UI-only changes.
+The release table below retains its original checkpoint. Codex client verification
+above is user-observed evidence, separate from automated protocol checks.
+No application screenshot assets were available, so no image references were added.
+README and showcase-guide local links were checked and resolve.
+
 ## Actual release checks
 
 | Check | Result | Exit status |
@@ -82,8 +93,11 @@ live Flagsmith SDK propagation or calibrated performance claims.
 Local release gates returned0(passed),1(failed),4(unverified/live integration).
 No gate authorized deployment. All five required MCP tools succeeded over actual
 stdio: list_experiments, get_experiment_results, get_failed_transitions,
-get_validated_paths and get_failure_details. External assistant interoperability
-was not observed; examples/mcp-client.json is a placeholder configuration.
+get_validated_paths and get_failure_details.
+
+Codex interoperability is **verified by user-observed testing with `codex --no-daemon`**. All five read-only tools were discovered and invoked: list_experiments, get_experiment_results, get_failed_transitions, get_failure_details and get_validated_paths. The client retrieved16 recorded experiments, the original failed banking experiment and three violated business checks, successful HTTP responses despite business failure, verified restoration and application reset, and one validated path (`complete_rerun_passed`) ordered **2 → 1 → 3 → 4 → 5 → 6**. Invalid tool arguments returned JSON-RPC **-32602**. This client verification used no direct SQLite queries or source inspection. Other external MCP clients remain unverified. Personal configuration is private and is not committed. All tools remain read-only; no execution, replay or recovery mutations are exposed.
+
+examples/mcp-client.json is a placeholder generic configuration; Codex uses private TOML configuration.
 
 ## Browser evidence
 

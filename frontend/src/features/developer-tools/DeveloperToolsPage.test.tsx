@@ -6,7 +6,9 @@ describe('Developer Tools', () => {
   it('describes actual passive integrations and verification limits', () => {
     render(<DeveloperToolsPage />)
     expect(screen.getByText('Hosted CI unverified')).toBeInTheDocument()
-    expect(screen.getByText('External assistant connection unverified')).toBeInTheDocument()
+    expect(screen.getByText('Codex interoperability verified')).toBeInTheDocument()
+    expect(screen.getByText(/Other external MCP clients remain unverified/)).toBeInTheDocument()
+    expect(screen.getByText(/Invalid arguments were rejected with JSON-RPC -32602/)).toBeInTheDocument()
     expect(screen.getByText(/copying never executes/)).toBeInTheDocument()
   })
   it('copies a command without running it', async () => {

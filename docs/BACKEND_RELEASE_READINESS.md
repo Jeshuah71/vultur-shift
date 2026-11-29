@@ -1,5 +1,11 @@
 # Backend release readiness — 2026-11-28
 
+## Codex interoperability update — 2026-11-29
+
+Codex interoperability is **verified by user-observed testing with `codex --no-daemon`**. All five read-only tools were discovered and invoked: list_experiments, get_experiment_results, get_failed_transitions, get_failure_details and get_validated_paths. The client retrieved16 recorded experiments, the original failed banking experiment and three violated business checks, successful HTTP responses despite business failure, verified restoration and application reset, and one validated path (`complete_rerun_passed`) ordered **2 → 1 → 3 → 4 → 5 → 6**. Invalid tool arguments returned JSON-RPC **-32602**. This client verification used no direct SQLite queries or source inspection. Other external MCP clients remain unverified. Personal configuration is private and is not committed. All tools remain read-only; no execution, replay or recovery mutations are exposed.
+
+Earlier verification statements below describe their historical checkpoint.
+
 ## Consolidated release QA — 2026-11-29
 
 Superseding consolidated release checkpoint:38/40 scoped accepted;855 backend,32 sandbox,236 frontend and9 SDK tests passed. Historical backend-only evidence below remains valid for its date; current clean-install/browser/security evidence is in RELEASE_READINESS.md.

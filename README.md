@@ -6,6 +6,10 @@
 
 Built for the WeMakeDevs × Flagsmith Hackathon — Track 03.
 
+**Verified controlled banking experiments, reproducible failure investigation, evidence-backed release planning and read-only Codex MCP integration.**
+
+**1,133 reported passing automated tests** across backend, Bank Sandbox, frontend and official SDK contract suites. Live integration boundaries are documented below.
+
 ![Python](https://img.shields.io/badge/Python-Backend-3776AB)
 ![FastAPI](https://img.shields.io/badge/FastAPI-API-009688)
 ![React](https://img.shields.io/badge/React-Frontend-61DAFB)
@@ -13,6 +17,10 @@ Built for the WeMakeDevs × Flagsmith Hackathon — Track 03.
 ![SQLite](https://img.shields.io/badge/SQLite-Persistence-003B57)
 ![Flagsmith](https://img.shields.io/badge/Flagsmith-Feature%20Management-6837FC)
 ![MCP](https://img.shields.io/badge/MCP-Developer%20Integration-123E4A)
+
+## Guided showcase
+
+Start with **Guided demo** on the Overview page. Follow recorded banking histories through comparison, failure investigation, release planning, consistency and recovery. See the [showcase and manual Codex MCP guide](docs/SHOWCASE_GUIDE.md). Navigation never starts experiments.
 
 ## Overview
 
@@ -467,7 +475,7 @@ Vultur Shift provides a read-only MCP server exposing five tools:
 
 The server accesses experiment storage in read-only mode and does not expose mutation, replay or configuration-changing tools.
 
-Local stdio protocol verification has passed. External assistant interoperability remains unverified.
+Codex interoperability is **verified by user-observed testing with `codex --no-daemon`**. All five read-only tools were discovered and invoked: list_experiments, get_experiment_results, get_failed_transitions, get_failure_details and get_validated_paths. The client retrieved16 recorded experiments, the original failed banking experiment and three violated business checks, successful HTTP responses despite business failure, verified restoration and application reset, and one validated path (`complete_rerun_passed`) ordered **2 → 1 → 3 → 4 → 5 → 6**. Invalid tool arguments returned JSON-RPC **-32602**. This client verification used no direct SQLite queries or source inspection. Other external MCP clients remain unverified. Personal configuration is private and is not committed. All tools remain read-only; no execution, replay or recovery mutations are exposed.
 
 See [Developer Ecosystem](docs/DEVELOPER_ECOSYSTEM.md).
 
@@ -526,9 +534,9 @@ Consolidated release verification (2026-11-29):
 |---|---:|
 | Backend | 855 |
 | Bank Sandbox | 32 |
-| Frontend | 236 |
+| Frontend | 237 |
 | Separate installed Flagsmith SDK contracts | 9 |
-| **Total** | **1,132** |
+| **Total** | **1,133** |
 
 Additional verification includes:
 
@@ -537,25 +545,43 @@ Additional verification includes:
 - ESLint.
 - Frontend production builds.
 - Independent agent-based QA.
-- Desktop, tablet and mobile browser checks.
+- Desktop browser release verification; earlier frontend checkpoints also recorded tablet and mobile checks.
 - Controlled end-to-end application demonstrations.
 
-These suites were rerun for release QA using their documented environments. SDK contracts use the separate existing sandbox interpreter; the main backend does not silently acquire that dependency.
+The reported total combines 855 backend, 32 Bank Sandbox and 9 SDK tests from release QA with the latest 237-test frontend regression. Frontend type checking, lint, build and Git whitespace checks also passed after the showcase changes. SDK contracts were verified in separate environments; the main backend does not silently acquire that dependency.
 
-## Implementation Status
+## Future Development and Current Limitations
 
-The original project scope contains 40 feature targets.
+The controlled banking workflow, failure replay and bounded minimization,
+evidence-backed release planning, distributed consistency observations and
+read-only Codex MCP integration are verified within their documented scopes.
+These results do not establish production safety or live Flagsmith mutation readiness.
 
-Formal scoped acceptance is **38/40** after consolidating F33–F35 source, regression and real-browser evidence. F10 and F16 retain their original outstanding live integration criteria.
+Remaining integration requirements include:
 
-The remaining integration targets are:
+- Live Flagsmith sequence execution with genuine atomic conditional updates,
+  trusted target identity, explicit isolated-environment authorization and verified
+  restoration/recovery. GET followed by PATCH is not atomic compare-and-swap.
+- Full live SDK configuration, identity/trait, segment and multivariate evaluation,
+  including independent observation and reproducible cohort evidence. Controlled
+  fixtures and offline SDK contracts do not substitute for live verification.
+- Verification of other external MCP clients; only Codex with `--no-daemon` has
+  observed external-client interoperability evidence.
 
-- Live Flagsmith sequence execution with verified atomic conditional-write and recovery contracts.
-- Complete live SDK configuration, identity, segment and multivariate evaluation.
+A potential future open-source contribution to Flagsmith is an investigation and
+proposal for atomic conditional feature flag updates. Any contribution would
+require upstream discussion, a precise concurrency contract, conflict tests and
+review of restoration implications. No supported live atomic-write contract or
+upstream contribution is claimed today.
 
-Controlled implementations and live integration acceptance are tracked separately.
+All **40 original feature targets** remain in scope, including incomplete live
+requirements. The accurate scoped acceptance record is maintained in
+[Feature Status](docs/FEATURE_STATUS.md) and [Project Status](docs/STATUS.md).
+No requirements were removed or weakened to change acceptance figures.
 
-See [Feature Status](docs/FEATURE_STATUS.md) and [Project Status](docs/STATUS.md).
+Live mutations remain disabled. Use explicitly owned, isolated controlled targets;
+keep the enabled laboratory on loopback. Registration, successful discovery and
+release-plan exports do not grant mutation or deployment authorization.
 
 ## Documentation
 
