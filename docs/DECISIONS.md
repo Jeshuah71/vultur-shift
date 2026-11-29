@@ -1,5 +1,11 @@
 # Decision log
 
+## Consolidated release QA — 2026-11-29
+
+Release decision: accept F33/F34/F35 within their original controlled-evidence visualization/timeline/coverage scope after actual browser inspection,236 frontend tests and independent QA. Scoped total38/40; F10/F16 criteria are unchanged and unaccepted. Preserve legacy compatibility responses through optional frontend integration typing. Enabled controlled labs remain local-only.
+
+See [RELEASE_READINESS.md](RELEASE_READINESS.md) for commands, evidence and limitations.
+
 ## Final backend integration and unresolved live criteria — 2026-11-28
 
 Read-only inspection identifies installed Flagsmith2.295.2/revision5369ece3ff3aefbd021d2496f82a7ce0e9cd04d6.

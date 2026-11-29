@@ -3,6 +3,7 @@ import { ApiError, isAbortError, MalformedResponseError, NetworkError } from '..
 import { consistencyAvailable, listConsistency, runConsistency, type ConsistencyFeature, type ConsistencyReport, type ConsistencyRequest, type EffectiveConfiguration, type InstanceReading } from '../../api/consistency'
 import { useAsync } from '../../api/useAsync'
 import { Button, Card, EmptyState, ErrorState, Input } from '../../components/ui'
+import { Help, Identifier, ResultRegion, WorkspaceTabs } from '../../components/workspace/Workspace'
 import styles from './DistributedConsistencyPage.module.css'
 
 const ms = (value: number | null) => value === null ? 'Not observed' : `${value.toFixed(3)} ms`
@@ -14,7 +15,7 @@ export function ConsistencyEvidence({ report }: { report: ConsistencyReport }) {
   const maxTime = Math.max(r.request.timeout_ms, ...r.timeline.flatMap(f => f.readings.map(x => x.after_ack_ms)), 1)
   return <div className={styles.stack}>
     <Card title="Recorded consistency result">
-      <p className={styles.identity}>Report {report.id}</p>
+      <Identifier value={report.id} label="consistency report ID"/>
       <dl className={styles.metrics}>
         <div><dt>Outcome</dt><dd>{r.outcome}</dd></div><div><dt>Stop reason</dt><dd>{r.stop_reason}</dd></div>
         <div><dt>Control acknowledgement</dt><dd>{r.acknowledgement} · {ms(r.mutation_ack_elapsed_ms)}</dd></div>
@@ -28,7 +29,7 @@ export function ConsistencyEvidence({ report }: { report: ConsistencyReport }) {
       <div className={styles.scroll}><table className={styles.table}><thead><tr><th>Instance / cache TTL</th><th>First expected observation</th><th>Stale reads</th><th>Unavailable / late</th><th>Observation limit</th></tr></thead><tbody>
         {r.propagation.map(p => <tr key={p.instance_id}><th scope="row">{p.name} / {p.ttl_ms} ms</th><td>{ms(p.first_expected_ms)}</td><td>{p.stale_reads}</td><td>{p.unavailable_reads} / {p.late_reads}</td><td>{p.censored ? 'Censored — expected value not observed within budget' : 'Observed within budget'}</td></tr>)}
       </tbody></table></div>
-      <p>Latency starts at acknowledged control update. Cache priming precedes acknowledgement. Missing or late observations never establish timely convergence.</p>
+      <Help label="Censored observations">Censored means the expected value was not observed within the measurement budget. It does not mean convergence never occurs. Stale counts and windows describe actual sampled readings, not continuous observation.</Help><p>Latency starts at acknowledged control update. Cache priming precedes acknowledgement. Missing or late observations never establish timely convergence.</p>
     </Card>
     <Card title="Convergence timeline">
       {r.timeline.length === 0 ? <EmptyState title="No application observation frames recorded" /> : <>
@@ -60,6 +61,7 @@ function actionError(error: unknown): string {
 }
 
 export function DistributedConsistencyPage() {
+  const [tab, setTab] = useState('history')
   const [after, setAfter] = useState<string | undefined>()
   const history = useAsync(signal => listConsistency(after, signal), [after])
   const capability = useAsync(signal => consistencyAvailable(signal), [])
@@ -82,13 +84,25 @@ export function DistributedConsistencyPage() {
     const body: ConsistencyRequest = { feature, timeout_ms: timeout, poll_ms: poll, max_polls: rounds, instances: policies }
     try {
       const result = await runConsistency(body, controller.signal)
-      if (running.current === controller && !controller.signal.aborted) { setSelected(result); history.reload() }
+      if (running.current === controller && !controller.signal.aborted) { setSelected(result); setTab('analysis'); history.reload() }
     } catch (cause: unknown) { if (running.current === controller && !controller.signal.aborted && !isAbortError(cause)) setError(actionError(cause)) }
     finally { if (running.current === controller) { running.current = null; setBusy(false) } }
   }
   return <div className={styles.page}>
     <header><h1>Distributed Consistency</h1><p>Measure propagation, instance drift and cache behavior using controlled local observations. These are not live Flagsmith SDK benchmarks.</p></header>
-    <Card title="Controlled cache experiment">
+    {busy && tab !== 'configuration' && <p role="status">A controlled measurement is pending. Leaving its configuration view does not cancel or establish recovery.</p>}{error && tab !== 'configuration' && <ErrorState message={error}/>}
+    <WorkspaceTabs label="Consistency workflows" value={tab} onChange={setTab} tabs={[
+      { id: 'history', label: 'History', content: <div>    <Card title="Recorded consistency experiments">
+      <Button variant="secondary" onClick={history.reload}>Refresh history</Button>
+      {history.status === 'loading' && <p role="status">Loading recorded evidence…</p>}
+      {history.status === 'error' && <ErrorState message={history.message} onRetry={history.reload} />}
+      {history.status === 'success' && <>
+        {history.data.records.length === 0 ? <EmptyState title="No consistency evidence on this page"><p>Run an explicitly initiated controlled measurement after enabling the lab, or return to the first history page.</p></EmptyState> : <ul className={styles.history}>{history.data.records.map(r => <li key={r.id}><Button variant="ghost" aria-pressed={selected?.id === r.id} onClick={() => { setSelected({ ...r }); setTab('analysis') }}>{r.evidence.request.feature} · {r.evidence.outcome} · {r.id.slice(0, 8)}</Button><Identifier value={r.id} label="consistency report ID"/></li>)}</ul>}
+        <div className={styles.actions}><Button variant="secondary" disabled={after === undefined} onClick={() => setAfter(undefined)}>First page</Button><Button variant="secondary" disabled={!history.data.nextAfter} onClick={() => setAfter(history.data.nextAfter ?? undefined)}>Next page</Button></div>
+      </>}
+    </Card>
+</div> },
+      { id: 'configuration', label: 'Measurement configuration', content: <div>    <Card title="Controlled cache experiment">
       <p>Execution uses server-owned typed fixtures, independent application instances and bounded polling. It changes a disposable local configuration and attempts verified restoration. No experiment runs automatically.</p>
       {capability.status === 'loading' && <p role="status">Checking controlled execution availability…</p>}
       {capability.status === 'error' && <ErrorState message={capability.message} onRetry={capability.reload} />}
@@ -111,16 +125,9 @@ export function DistributedConsistencyPage() {
       {busy && <p role="status">Waiting for measured evidence and recovery. Leaving this page does not establish that execution stopped.</p>}
       {error && <ErrorState message={error} />}
     </Card>
-    <Card title="Recorded consistency experiments">
-      <Button variant="secondary" onClick={history.reload}>Refresh history</Button>
-      {history.status === 'loading' && <p role="status">Loading recorded evidence…</p>}
-      {history.status === 'error' && <ErrorState message={history.message} onRetry={history.reload} />}
-      {history.status === 'success' && <>
-        {history.data.records.length === 0 ? <EmptyState title="No consistency evidence on this page"><p>Run an explicitly initiated controlled measurement after enabling the lab, or return to the first history page.</p></EmptyState> : <ul className={styles.history}>{history.data.records.map(r => <li key={r.id}><Button variant="ghost" aria-pressed={selected?.id === r.id} onClick={() => setSelected(r)}>{r.evidence.request.feature} · {r.evidence.outcome} · {r.id}</Button></li>)}</ul>}
-        <div className={styles.actions}><Button variant="secondary" disabled={after === undefined} onClick={() => setAfter(undefined)}>First page</Button><Button variant="secondary" disabled={!history.data.nextAfter} onClick={() => setAfter(history.data.nextAfter ?? undefined)}>Next page</Button></div>
-      </>}
-    </Card>
-    {selected ? <ConsistencyEvidence report={selected} /> : <EmptyState title="Select a recorded experiment to inspect its measured evidence" />}
+</div> },
+      { id: 'analysis', label: 'Propagation, drift & cache', content: <div>    {selected ? <ResultRegion label="Selected consistency analysis" identity={selected}><ConsistencyEvidence report={selected}/></ResultRegion> : <EmptyState title="Select a recorded experiment to inspect its measured evidence" />}</div> },
+    ]}/>
   </div>
 }
 export default DistributedConsistencyPage

@@ -62,3 +62,13 @@ button, a, input, select, textarea { touch-action: manipulation; }
   outline: 2px solid var(--color-accent);
   outline-offset: 2px;
 }
+
+[hidden] { display: none !important; }
+summary { cursor: pointer; border-radius: var(--radius-sm); }
+summary:hover { color: var(--color-secondary); }
+button:active:not(:disabled) { transform: translateY(1px); }
+button[aria-pressed="true"] { background: var(--color-surface); box-shadow: inset 3px 0 var(--color-secondary); }
+input:not([type=checkbox]):not([type=radio]):hover, select:hover, textarea:hover { border-color: var(--color-secondary); }
+a:hover { text-decoration-thickness: 2px; }
+thead { background: var(--color-surface); }
+@media (pointer: coarse) { button, select, summary { min-height: 44px; } }

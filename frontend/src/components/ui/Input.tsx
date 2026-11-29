@@ -25,7 +25,7 @@ export function Input({ label, hint, error, id, ...rest }: InputProps) {
         id={inputId}
         className={styles.input}
         aria-invalid={error !== undefined}
-        aria-describedby={error ? `${inputId}-error` : undefined}
+        aria-describedby={error ? `${inputId}-error` : hint ? `${inputId}-hint` : undefined}
         {...rest}
       />
       {error ? (
@@ -33,7 +33,7 @@ export function Input({ label, hint, error, id, ...rest }: InputProps) {
           {error}
         </span>
       ) : hint ? (
-        <span className={styles.hint}>{hint}</span>
+        <span id={`${inputId}-hint`} className={styles.hint}>{hint}</span>
       ) : null}
     </div>
   )

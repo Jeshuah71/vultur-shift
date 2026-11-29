@@ -32,7 +32,7 @@ export function LivePairwiseSection({ flagIds, flags, constraints }: LivePairwis
   return (
     <div>
       <LiveResultBanner>
-        Backend-generated — real F07 output from <code>POST /api/planning/pairwise</code>. This is
+        Backend-generated planning output from <code>POST /api/planning/pairwise</code>. This is
         independently-verified mathematical coverage, not execution coverage: it does not mean any
         configuration was run.
       </LiveResultBanner>

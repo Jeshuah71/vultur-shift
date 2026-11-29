@@ -1,3 +1,4 @@
+import { getCapabilities } from '../../api/experiments'
 import { Link } from 'react-router-dom'
 import { getConnection, getHealth } from '../../api/connection'
 import { useAsync } from '../../api/useAsync'
@@ -32,8 +33,10 @@ function BackendStatusCard() {
 }
 
 export function OverviewPage() {
+  const capability = useAsync(signal => getCapabilities(signal), [])
   return (
     <div>
+      <h1>Testing laboratory</h1>
       <p className={styles.intro}>
         Vultur Shift is a Software Transition Testing Laboratory for self-hosted Flagsmith. It
         exercises ordered configuration changes against a real target, not just a single end
@@ -58,6 +61,13 @@ export function OverviewPage() {
         </Card>
 
         <BackendStatusCard />
+        <Card title="Controlled Bank demonstration">
+          {capability.status === 'loading' && <Spinner label="Checking lab availability…"/>}
+          {capability.status === 'error' && <ErrorState message={capability.message} onRetry={capability.reload}/>}
+          {capability.status === 'success' && <Badge tone={capability.data.enabled ? 'passed' : 'warning'}>{capability.data.enabled ? 'Controlled lab available' : 'Execution disabled'}</Badge>}
+          <p>Inspect original schema-first and engine-first histories, compare activation orders and check independent business invariants. No run starts by following these links.</p>
+          <p><Link to="/experiment-runner">Browse Bank evidence</Link> · <Link to="/transition-intelligence">Compare histories</Link> · <Link to="/safety-and-recovery">Inspect recovery</Link></p>
+        </Card>
 
         <Card title="Available modules">
           <ul>

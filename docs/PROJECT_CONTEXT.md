@@ -1,4 +1,10 @@
 # Vultur Shift — Software Transition Testing Laboratory
+
+## Consolidated release QA — 2026-11-29
+
+Current release checkpoint: **38/40 scoped accepted**, with F10/F16 live integration incomplete. Actual release suites:855 backend/32 sandbox/236 frontend/9 separate SDK contracts. Fresh source-snapshot installation, Node24 verification, controlled demo and read-only browser evidence inspection passed. Historical checkpoints below are retained.
+
+See [RELEASE_READINESS.md](RELEASE_READINESS.md) for commands, evidence and limitations.
 **Don't just test the state. Test the journey.**
 Current workflow: Accelerated Implementation Mode (human authorization,
 2026-11-28) permits direct application/test edits and related refactoring.

@@ -1,7 +1,7 @@
 # Feature status
 Acceptance is recorded only after verified criteria; evidence and limitations are in STATUS.md.
 
-Current scoped acceptance: **35/40** (2026-11-28). F05–F09 also have bounded
+Current scoped acceptance: **38/40** (2026-11-29). F05–F09 also have bounded
 planning HTTP adapters, independently reviewed with56 endpoint tests. This
 extends API scope without accepting another feature. Planning is not execution.
 
@@ -37,9 +37,9 @@ extends API scope without accepting another feature. Planning is not execution.
 - [x] F30 — selected standard-default snapshots accepted; typed originals, canonical integrity checks, atomic append-only SQLite API, 198 tests and independent QA; overrides/live restoration/pre-write wiring unsupported.
 - [x] F31 — adapter-driven restoration library accepted; authorization, durable reconciliation/retries, independent readback, 254 tests and QA; live Flagsmith restoration remains unverified.
 - [x] F32 — scoped recovery journal accepted; atomic intent/progress records, lifecycle/conflict checks, reservations, restart discovery, 227 tests and QA; live external recovery remains unverified.
-- [ ] F33
-- [ ] F34
-- [ ] F35
+- [x] F33 — controlled interactive graph accepted after consolidated source, regression and native-browser QA; actual directed states/edges, selected details, unknown/passed/failed and conflicting evidence retained. No production-safety inference.
+- [x] F34 — actual execution timeline accepted; ordered recorded events, monotonic offsets, wall-clock bounds, assertions/invariants and separate restoration/reset views verified with preserved Bank evidence.
+- [x] F35 — API-derived coverage dashboard accepted in recorded controlled scope; selected environment cohort, exact denominator, confirmed/checkpoint/uncertain/untested/conflicting sets verified. Live SDK cohort execution remains unverified under F16.
 - [x] F36 — bounded immutable SQLite experiment/comparison history, chronology, invariant and recovery summaries, restart retrieval, keyset queries and safe APIs accepted; 681 backend/32 sandbox tests and independent QA. No private HTTP documents or credentials persisted by history; recovery snapshots remain private existing F30 data.
 - [x] F37 — local CLI accepted; fixed bounded loopback APIs plus explicit owned Bank execution, JSON output, meaningful exit codes, history/comparison/coverage/replay/planning/passive exports. Module commands verified; installed shell entry point and authenticated live discovery not exercised.
 - [x] F38 — bounded safe YAML accepted against existing F13 models; duplicate/tag/alias/depth/node/type defenses, matched examples and registered-target validation. Validity is not authorization; execution limited to exact server-owned fixtures.

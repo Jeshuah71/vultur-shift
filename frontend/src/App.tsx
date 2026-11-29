@@ -9,8 +9,7 @@ import { EnvironmentExplorerPage } from './features/environments/EnvironmentExpl
 import { OverviewPage } from './features/overview/OverviewPage'
 import { TargetRegistrationPage } from './features/targets/TargetRegistrationPage'
 
-// @xyflow/react (~180KB gzipped) is only needed by this one page; lazy
-// loading it keeps that cost out of every other route's initial bundle.
+// Graph-dependent workspaces are lazy loaded to keep the initial shell small.
 const StateSpaceExplorerPage = lazy(() =>
   import('./features/state-space/StateSpaceExplorerPage').then((module) => ({
     default: module.StateSpaceExplorerPage,
@@ -18,6 +17,8 @@ const StateSpaceExplorerPage = lazy(() =>
 )
 
 const ExperimentLabPage = lazy(() => import('./features/experiments/ExperimentLabPage').then((m) => ({ default: m.ExperimentLabPage })))
+const TransitionIntelligencePage = lazy(() => import('./features/experiments/TransitionIntelligencePage').then((m) => ({ default: m.TransitionIntelligencePage })))
+const SafetyRecoveryPage = lazy(() => import('./features/experiments/SafetyRecoveryPage').then((m) => ({ default: m.SafetyRecoveryPage })))
 const AnalyticsPage = lazy(() => import('./features/experiments/AnalyticsPage').then((m) => ({ default: m.AnalyticsPage })))
 const FaultIntelligencePage = lazy(() => import('./features/intelligence/FaultIntelligencePage').then((m) => ({ default: m.FaultIntelligencePage })))
 const ReleasePlanningPage = lazy(() => import('./features/intelligence/ReleasePlanningPage').then((m) => ({ default: m.ReleasePlanningPage })))
@@ -51,8 +52,8 @@ export default function App() {
         />
 
         <Route path="/experiment-runner" element={loading(<ExperimentLabPage />)} />
-        <Route path="/transition-intelligence" element={loading(<ExperimentLabPage />)} />
-        <Route path="/safety-and-recovery" element={loading(<ExperimentLabPage />)} />
+        <Route path="/transition-intelligence" element={loading(<TransitionIntelligencePage />)} />
+        <Route path="/safety-and-recovery" element={loading(<SafetyRecoveryPage />)} />
         <Route path="/fault-intelligence" element={loading(<FaultIntelligencePage />)} />
         <Route path="/safe-path-discovery" element={loading(<ReleasePlanningPage />)} />
         <Route path="/distributed-consistency" element={loading(<DistributedConsistencyPage />)} />

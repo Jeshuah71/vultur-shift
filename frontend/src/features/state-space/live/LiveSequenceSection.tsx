@@ -39,7 +39,7 @@ function ReadyLiveSequenceSection({
   return (
     <div>
       <LiveResultBanner>
-        Backend-generated — real F09 output from <code>POST /api/planning/sequences</code>. These are
+        Backend-generated planning output from <code>POST /api/planning/sequences</code>. These are
         candidate orders, never experimentally validated release paths.
       </LiveResultBanner>
       <SequenceResultView result={planning.data} flags={flags} />

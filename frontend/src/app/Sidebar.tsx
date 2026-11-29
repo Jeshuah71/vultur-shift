@@ -1,3 +1,5 @@
+import { useId, useState } from 'react'
+import { Menu, X } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
 import { modules } from './modules'
 import styles from './Sidebar.module.css'
@@ -8,6 +10,8 @@ import styles from './Sidebar.module.css'
  * active module without manually comparing the current path.
  */
 export function Sidebar() {
+  const [open, setOpen] = useState(false)
+  const id = useId()
   return (
     <nav className={styles.sidebar} aria-label="Product modules">
       <div className={styles.wordmark}>
@@ -15,11 +19,13 @@ export function Sidebar() {
         <span className={styles.wordmarkSecondary}>Shift</span>
         <span className={styles.tagline}>Don&apos;t just test the state. Test the journey.</span>
       </div>
-      <div className={styles.nav}>
+      <button className={styles.toggle} type="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen(value => !value)}>{open ? <X size={18} aria-hidden="true"/> : <Menu size={18} aria-hidden="true"/>} Modules</button>
+      <div id={id} className={`${styles.nav} ${open ? styles.navOpen : ''}`} onKeyDown={event => { if (event.key === 'Escape') { setOpen(false); (document.getElementById(id)?.previousElementSibling as HTMLButtonElement | null)?.focus() } }}>
         {modules.map((mod) => (
           <NavLink
             key={mod.id}
             to={mod.path}
+            onClick={() => setOpen(false)}
             aria-label={mod.label}
             title={mod.label}
             end={mod.path === '/'}

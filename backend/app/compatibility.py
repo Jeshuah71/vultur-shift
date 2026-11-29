@@ -10,6 +10,7 @@ from app.compatibility_models import (
     CapabilityName,
     CapabilityResult,
     CompatibilityReport,
+    IntegrationBoundaries,
     ReasonCode,
 )
 from app.config import Settings
@@ -105,11 +106,13 @@ def check_compatibility(
 
     for capability, operation, absent_reason in probes:
         if reads[-1].status != "verified":
-            reads.append(CapabilityResult(
-                capability=capability,
-                status="untested",
-                reason="prerequisite_not_verified",
-            ))
+            reads.append(
+                CapabilityResult(
+                    capability=capability,
+                    status="untested",
+                    reason="prerequisite_not_verified",
+                )
+            )
             continue
 
         try:
@@ -117,11 +120,13 @@ def check_compatibility(
         except FlagsmithReadError as error:
             reads.append(_failed_result(capability, error.code))
         else:
-            reads.append(CapabilityResult(
-                capability=capability,
-                status="verified" if observed else "untested",
-                reason="read_succeeded" if observed else absent_reason,
-            ))
+            reads.append(
+                CapabilityResult(
+                    capability=capability,
+                    status="verified" if observed else "untested",
+                    reason="read_succeeded" if observed else absent_reason,
+                )
+            )
 
     target_result = CapabilityResult(
         capability="target_registration",
@@ -168,5 +173,6 @@ def check_compatibility(
         environment_id=environment_id,
         target_id=target_id,
         read_status=read_status,
+        integration=IntegrationBoundaries(authenticated_discovery=read_status),
         capabilities=tuple(reads + [target_result] + remaining),
     )

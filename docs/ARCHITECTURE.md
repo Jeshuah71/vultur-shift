@@ -1,5 +1,11 @@
 # Architecture direction
 
+## Consolidated release QA — 2026-11-29
+
+Release packaging explicitly discovers only app* packages; sdk_contract_tests is an optional isolated verification environment, not a backend runtime dependency. Compatibility integration boundaries remain additive; frontend accepts older responses without the object. No successful discovery or persisted registration grants live mutation/restart authorization.
+
+See [RELEASE_READINESS.md](RELEASE_READINESS.md) for commands, evidence and limitations.
+
 ## Final backend integration groundwork — 2026-11-28
 
 `target_identity.py` stores passive immutable enrollment in existing private

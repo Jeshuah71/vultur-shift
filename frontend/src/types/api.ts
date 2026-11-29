@@ -91,9 +91,8 @@ export type CapabilityName =
   | 'target_observation'
   | 'target_reset'
 
-// Mirrors ReasonCode in backend/app/compatibility_models.py exactly, so a
-// backend reason-code typo or addition is caught at compile time instead of
-// silently rendering as an opaque string.
+// Keep in sync with the backend ReasonCode vocabulary; unknown server errors
+// still require runtime handling at the API boundary.
 export type ReasonCode =
   | 'read_succeeded'
   | 'declaration_registered'
@@ -116,6 +115,8 @@ export type ReasonCode =
   | 'unexpected_status'
   | 'unexpected_response'
   | 'unsupported_path'
+  | 'response_too_large'
+  | 'unsupported_encoding'
 
 export interface CapabilityResult {
   capability: CapabilityName
@@ -129,6 +130,21 @@ export interface VersionResult {
   reason: 'no_verified_version_contract'
 }
 
+export interface IntegrationBoundaries {
+  authenticated_discovery: 'verified' | 'partial' | 'failed' | 'untested'
+  controlled_execution: 'separate_opt_in_laboratory'
+  typed_configuration: 'boolean_integer_string_null_controlled_only'
+  sdk_read_only: 'unverified_for_selected_environment'
+  identity_evaluation: 'unverified_for_selected_environment'
+  segment_evaluation: 'unverified_for_selected_environment'
+  multivariate_evaluation: 'unverified_for_selected_environment'
+  atomic_write: 'no_verified_contract'
+  trusted_target_identity: 'not_established_by_registration'
+  restart_rebinding: 'not_automatically_authorized'
+  live_restoration: 'unverified'
+  ready_for_live_execution: false
+}
+
 export interface CompatibilityReport {
   scope: 'read_only_discovery'
   project_id: number
@@ -137,4 +153,6 @@ export interface CompatibilityReport {
   read_status: 'verified' | 'partial' | 'failed' | 'untested'
   version: VersionResult
   capabilities: CapabilityResult[]
+  // Older backends omit this additive diagnostic; neither shape grants writes.
+  integration?: IntegrationBoundaries
 }

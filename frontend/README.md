@@ -1,12 +1,22 @@
 # Vultur Shift frontend
 
+## Consolidated release checkpoint — 2026-11-29
+
+F33–F35 are now formally accepted in controlled evidence scope (38/40 overall),
+with F10/F16 live criteria still incomplete. Release QA reran236 frontend tests
+(including2 compatibility integration regressions), TypeScript, ESLint and build.
+Fresh locked installation and production build succeeded in an isolated source
+snapshot. Existing browser evidence was preserved and inspected without new runs.
+See [release readiness](../docs/RELEASE_READINESS.md) for exact scope and commands.
+The historical sprint records below are retained as evidence of their checkpoints.
+
 React 19, strict TypeScript and Vite application. The UI uses the existing Sora font,
 #123E4A / #24788A palette, shared controls and React Flow. All 40 catalog features
 remain targets. A navigable module does not establish feature acceptance or live safety.
 
 ## Run and verify
 
-Use the already provisioned dependencies; this milestone installed none.
+Use Node24 LTS and the declared locked dependencies (`npm ci`). Release QA verified a fresh temporary installation; your existing environment was preserved.
 
 ```sh
 cd frontend
@@ -20,8 +30,9 @@ npm run preview
 
 Development proxies `/api` and `/health` to `http://127.0.0.1:8002`.
 Override with `VULTUR_BACKEND_ORIGIN=http://127.0.0.1:8002 npm run dev`.
-Production hosting must serve `dist/`, provide SPA history fallback, and proxy those
-paths to the backend on the same origin. `vite preview` previews static assets;
+Static hosting must serve `dist/` with SPA history fallback. Any backend proxy
+requires a separate deployment/security review; do not publicly expose the
+enabled controlled laboratory. Local Host/Origin checks are not authentication. `vite preview` previews static assets;
 it is not the production API proxy. Never place credentials in `VITE_` variables.
 
 The backend normally disables execution. Its operator can launch the existing
@@ -40,9 +51,25 @@ retrying an uncertain execution. No mutation automatically retries.
 ## Architecture
 
 - `src/app/`: persistent responsive navigation, topbar liveness and route metadata.
-- `src/App.tsx`: lazy module routes. Transition Intelligence and Safety and Recovery
-  intentionally open the shared Experiment Lab, whose recorded results include
-  comparison, restoration and application reset. No recovery mutation API is invented.
+- `src/App.tsx`: distinct lazy routes for Experiment Lab, Transition Intelligence,
+  Safety and Recovery, Analytics and the other modules. Existing route paths remain valid.
+- `src/features/experiments/RecordedEvidence.tsx`: shared graph, phase-grouped timeline,
+  summary, HTTP assertions and independent invariant views. All consumers use the same
+  validated records; there is no duplicate mutation or comparison implementation.
+- `TransitionIntelligencePage.tsx`, `SafetyRecoveryPage.tsx`, `CoverageWorkspace.tsx`
+  and `AnalyticsPage.tsx` own focused analysis surfaces. Safety is read-only and explicitly
+  limits snapshot/journal inspection to events exposed in the experiment DTO.
+- `src/components/workspace/Workspace.tsx`: retained-state tabs with arrow/Home/End
+  keyboard navigation, visible active tabs on narrow screens, explicit explanatory
+  popovers, expandable/copyable identifiers and focus/scroll result regions.
+  Panels remain mounted when hidden to preserve form state and pending requests.
+- `src/features/intelligence/HistoryPicker.tsx`: shared bounded experiment selection
+  across Lab, comparison, analytics, failure and release views. Scenario/outcome/purpose
+  filters and identifier search apply ONLY to the loaded page; selections survive filters
+  and pagination. Each picker has an independent radio group.
+- `src/api/artifacts.ts` and `ArtifactPicker.tsx`: runtime-validated passive report index
+  with UUID keyset pagination, cancellation and explicit Open actions. Replays, reductions,
+  scalar reports and release plans can be inspected without rerunning them.
 - `src/components/ui/`: shared accessible controls, pagination, error/empty states.
 - `src/api/client.ts`: same-origin JSON client, abort propagation, stable error codes.
 - `src/api/useAsync.ts`: read requests with cancellation and stale-response rejection.
@@ -73,8 +100,9 @@ sorting. Frontend page size is 20 where supported.
 | Connection Studio F01–F04 | `GET /health`, `/api/connection`, `/api/projects`, `/api/environments`, `/api/features`, `/api/targets`, `/api/compatibility`; `POST /api/targets` |
 | Planning F05–F09 | `POST /api/planning/states`, `/graph`, `/pairwise`, `/constraints`, `/sequences` |
 | Experiment Lab | `GET /api/experiments/capabilities`, `/api/experiments`; explicit `POST /api/experiments`; recorded ordered events, HTTP assertions, structured invariants, selected state details and recovery |
+| Passive report discovery | `GET /api/evidence/artifacts?kind=replay\|minimization\|release_plan\|remote_config&limit=20&after=UUID`; reports remain individually retrieved through their existing endpoints |
 | Comparison / coverage | `POST /api/experiments/compare`, `/coverage`; actual comparable-run results and directed-edge denominator |
-| Fault Intelligence F17–F20 | `GET /api/experiments/{id}`, `/{id}/fingerprint`; `POST /api/experiments/failures/group`, `/diff`, `/{id}/replay`, `/{id}/minimize` |
+| Fault Intelligence F17–F20 | `GET /api/experiments/{id}`, `/{id}/fingerprint`, `/api/experiments/replays/{report_id}`, `/api/experiments/minimizations/{report_id}`; `POST /api/experiments/failures/group`, `/diff`, `/{id}/replay`, `/{id}/minimize` |
 | Remote configuration F16 partial | Explicit `POST /api/experiments/remote-config`: integer, string, Boolean and nullable-string controlled fixtures; typed observation summaries and per-case restoration |
 | Release Planning F21–F24 | `POST /api/experiments/shortest-path`; `GET /api/experiments/release-plans/{id}`, `/{id}/risk`, `/{id}/export?format=json\|markdown`; explicit `POST /api/experiments/release-plans/{id}/validate` |
 | Distributed Consistency F25–F28 | `GET /api/consistency/experiments`, `/{id}`; explicit `POST /api/consistency/experiments`; 2–4 instance TTL settings and actual measured evidence |
@@ -93,7 +121,7 @@ measurements, not Flagsmith SDK benchmarks.
 
 ## Verification and acceptance evidence
 
-Final checks: **220 tests passed across 35 files**; `npm run typecheck`,
+Final polishing checks: **234 tests passed across 39 files**; `npm run typecheck`,
 `npm run lint`, `npm run build` and frontend `git diff --check` passed.
 The build emits one non-failing dependency warning about the `use no memo` directive
 in `react-compiler-runtime`; no application error was reported. Independent QA also
@@ -117,7 +145,7 @@ request cancellation, recorded invariant/timeline/coverage and page routing are 
 No shared catalog acceptance file was changed: frontend ownership was restricted to
 this directory. No backend/sandbox tests were rerun by this frontend task.
 
-### Browser QA follow-up
+### Earlier browser acceptance checkpoint (before this polishing sprint)
 
 Native Brave Computer Use now works; direct browser-host access still reports
 unavailable. Screenshots and accessibility trees were actually inspected in the
@@ -187,10 +215,122 @@ covered by regression tests, rather than claimed as browser-verified here.
 
 **Recommend accepting F33, F34 and F35 in these controlled scopes and increasing the
 shared accepted count from 35/40 to 38/40.** Shared status files were not modified.
-F10 and full F16 live integration remain unaccepted. Authenticated real discovery
-remains blocked by missing credentials. No credentials or live mutations were used.
+F10 and full F16 live integration were not accepted by this controlled evidence.
+Authenticated discovery was blocked by missing credentials at that checkpoint. No credentials or live mutations were used.
 Graph interactions were responsive for inspected histories; no maximum-size or FPS
 benchmark is claimed.
+
+## Final frontend engineering audit — 2026-11-29
+
+### Findings and confirmed defects
+
+- Three routes explicitly rendered the same ExperimentLabPage. They now have distinct
+  module responsibilities, sharing validated evidence components instead of full pages.
+- Experiment selection was duplicated and mixed original histories with derived child
+  runs. Shared filters, provenance, selected rows, bounded search and full-ID copy now
+  make those differences visible. Comparison selection remains bound to its submitted pair.
+- Remote scalar testing was unrelated to failure fingerprinting. It now belongs to Lab.
+- Result cards previously appeared far below their triggers. Inspection now selects the
+  corresponding view and focuses a labeled result region; newly loaded risk evidence does
+  the same. Loading/errors remain visible and responses retain submitted provenance.
+- Live State Space inspection state was local to an unmounted graph section. Initial and
+  target configuration choices already lived in the parent and were not confirmed lost.
+  The inspected node now also lives in the parent and is clamped to the current graph.
+- Compact icon/scroll navigation concealed too many modules. A Modules disclosure now
+  exposes labeled links with active-route feedback, closes on navigation and supports Escape.
+- Input hint text lacked its programmatic description link. Hints now use aria-describedby.
+
+### Final module organization and retained feature mapping
+
+| Existing route | Workflows / original targets |
+|---|---|
+| `/` | Real liveness/connection/capability summaries, guided workflow and Bank evidence links; no global invented metrics |
+| `/connection-studio/*` | Existing Connector, Environments, Targets, Compatibility; F01–F04 unchanged |
+| `/state-space-explorer` | Existing Features, Graph, Pairwise, Constraints, Sequences; F05–F09, planning versus execution distinctions retained |
+| `/transition-intelligence` | Matched-history side-by-side orders, actual HTTP/invariant checks and experimental coverage; F11–F12; F09 planning stays in State Space |
+| `/experiment-runner` | Scenarios/runner, filtered history, selected results and typed remote configuration; F10, F13–F16, F36 within actual supported contracts |
+| `/fault-intelligence` | Source selection, fingerprint/replay, minimization, groups/diff and passive persisted reports; F17–F20 |
+| `/safe-path-discovery` | Evidence/discovery and recorded plans; separate path, risk, validation/export views; F21–F24 |
+| `/distributed-consistency` | History, measurement configuration and propagation/drift/cache analysis; existing measured SVG/table evidence retained; F25–F28 |
+| `/safety-and-recovery` | Capability guard and recorded restoration/snapshot/journal chronology; F29–F32 within the public evidence boundary |
+| `/visualization-and-analytics` | API-derived coverage metric cards plus shared graph/timeline inspection; F33–F36 |
+| `/developer-ecosystem` | CLI, YAML, CI/CD and MCP tabs with copy feedback and verification limits; F37–F40 |
+
+Ordinary titles omit feature numbers; mapping stays here, in source comments and acceptance
+references. All 40 targets remain. No shared acceptance/status document was modified.
+
+### Actual verification in this sprint
+
+- Full suite: **234 tests / 39 files passed**, including 14 additional tests beyond the
+  previous 220-test checkpoint. TypeScript, ESLint, production build and frontend diff
+  whitespace checks passed. Existing non-failing react-compiler-runtime bundler warning remains.
+- Regression coverage: distinct routes/no execution on mount; retained tabs and keyboard
+  navigation; result focus; identifier copy fallback; page-only filters and hidden selections;
+  cursor cancellation; comparison provenance across pages; explicit passive report reads;
+  malformed artifact indexes; compact menu/Escape; live graph inspection across tab changes.
+- Native Brave screenshots and accessibility trees were inspected at desktop, 768-pixel
+  tablet width and 390 × 844 mobile emulation. No browser automation dependency installed.
+- Real original Bank comparison again returned observed_divergence. Side-by-side evidence
+  showed activation order 2→1 versus 1→2, identical initial/final state IDs, HTTP 200 workloads
+  and the three independently violated engine-first checks. Flags remain numeric because
+  these records do not expose a separately verified feature-name mapping.
+- Lab Inspect opened/focused Results; graph edge selection exposed the failing final
+  checkpoint; grouped timeline retained all 28 ordered events. Live planning node inspection
+  survived Graph → Pairwise → Graph in the browser.
+- Analytics recalculated only the two selected originals: 384 possible directed edges,
+  eight confirmed (2.083%), one passing and one failing checkpoint, one conflict, 376 untested.
+  These values are API-derived; they are never dashboard defaults.
+- Passive index/read flow reopened replay report `3fa83390-addb-4f01-bd39-c2bcdc323fc5`
+  and minimization `ddd5fde2-cdac-487c-84c2-e78a9a6863d0`. The latter retained its actual
+  8→5 reduction, 12 attempts and exhausted budget; no new reproduction was executed.
+- Saved validated release plan opened from its index; risk displayed actual 0.906–1.746 ms
+  latency observations with exact seconds retained in expandable evidence. Validation remained
+  disabled for the already validated plan, and exports remained passive links.
+- Mobile Modules menu, labeled links, active route, automatic close and censored consistency
+  selection were inspected. The non-converged report retained Not observed and open/censored
+  windows with verified restoration. Developer MCP tab retained local/external distinctions;
+  Copy MCP configuration displayed Copied. Native keyboard Right and End selected YAML
+  and MCP tabs with focus retained. The final console view showed only React DevTools
+  information, no application errors and No issues.
+- The running backend's read-only connection response now reports connected. This differs
+  from the earlier missing_credentials checkpoint: backend integration is being managed by
+  another session. No credential was read/entered by this frontend sprint, and no authenticated
+  discovery or live mutation acceptance is inferred from that one status response.
+- No new mutation experiment, replay, reduction, validation or measurement was executed in
+  this polishing sprint. Existing evidence and running services were preserved. Disabled and
+  unavailable execution/error paths are regression-tested; the active backend was not stopped
+  to simulate outages. Earlier independent QA is historical; it was not rerun by another agent.
+
+### Changed file inventory
+
+New production files: `components/workspace/Workspace.tsx` and its CSS;
+`api/artifacts.ts`; `features/intelligence/ArtifactPicker.tsx`;
+`features/experiments/{RecordedEvidence,CoverageWorkspace,TransitionIntelligencePage,
+SafetyRecoveryPage,RemoteConfigurationPanel}.tsx`; `useExperimentAction.ts`.
+
+Updated production files: `App.tsx`, `app/Sidebar.tsx` and CSS, `components/ui/Input.tsx`,
+`styles/global.css`, experiment Lab/Analytics/CSS, Fault/Release/HistoryPicker/ResultSummary
+and intelligence CSS, Consistency, Developer Tools, Overview, State Space page and four
+live planning sections. API contracts and runtime experiment/consistency parsers were preserved.
+
+New tests: `api/artifacts.test.ts`, `components/workspace/Workspace.test.tsx`,
+`app/Sidebar.test.tsx`, `features/intelligence/HistoryPicker.test.tsx`.
+Updated route, experiment, intelligence, consistency, developer and State Space regressions.
+This README is the only documentation modified by this frontend sprint.
+
+### Remaining integration actions and limits
+
+- Keep backend ownership separate. Full snapshot/journal records and manual recovery do not
+  have a public browser API; only actual chronology/outcomes are exposed. No placeholder
+  recovery buttons were added. Scenario building remains limited to supported server fixtures.
+- The artifact index endpoint must be available for passive report browsing. Its failures
+  remain visible; manual known-ID retrieval is retained without fabricated fallback data.
+- Filters/search are page-scoped. No database-wide query or chronological sort is claimed.
+- Frontend selections survive related tab changes, not a full route departure or browser reload.
+- Maximum-size graph benchmarking, a complete screen-reader audit and external MCP client
+  integration remain follow-ups. Observed responsiveness is not a calibrated performance score.
+- Backend/source/root/shared documents and unrelated uncommitted files were left to their owners.
+  No new dependency, commit, push, live write or evidence deletion was performed.
 
 ### Complete local startup commands
 
@@ -198,7 +338,7 @@ Flagsmith is already running; reuse it. If stopped, use its existing Compose
 project (path verified from container labels; no environment/credentials inspected):
 
 ```sh
-docker compose -f /Users/jeshuaherrera/Projects/flagsmith-hackathon/flagsmith/docker-compose.yml up -d
+docker compose -f /PATH/TO/flagsmith/docker-compose.yml up -d
 ```
 
 From the Vultur Shift repository root, choose ONE backend mode. Do not run both on
@@ -263,15 +403,15 @@ private per-experiment database. No standalone Bank process was needed for this 
    honest disabled/live integration status.
 2. In State Space Explorer select two flags, generate the graph, inspect constraints,
    pairwise coverage and the two candidate activation orders. Explain these are untested.
-3. In Experiment Lab inspect existing schema-first and engine-first records. If the
+3. In Experiment Lab open History, filter Purpose to Original experiments and inspect existing schema-first and engine-first records. If the
    operator explicitly authorizes fresh runs, initiate each fixed controlled scenario.
    Show equal final configurations, different invariant outcomes, timeline and recovery.
-4. Compare the matched histories. Open Analytics and calculate recorded directed-edge
+4. Open Transition Intelligence and compare the matched histories. Open Analytics and calculate recorded directed-edge
    coverage; explain its denominator, unknown prefixes and conflicting checkpoints.
-5. In Fault Intelligence select the failed record. Inspect its signature and invariant
+5. In Fault Intelligence select the failed record, or open existing reports from Recorded reports. Inspect its signature and invariant
    checks. Explicitly initiate replay/minimization only when desired; show provenance,
    budgets, observed reduction and uncertainty.
-6. Open saved plan `60db44c6-99c6-51bb-b4c9-e9fe45364f2d`, or select recorded release evidence and initial/target states. Discover the shortest
+6. In Recorded release plans, open saved plan `60db44c6-99c6-51bb-b4c9-e9fe45364f2d`, or select recorded release evidence and initial/target states. Discover the shortest
    tested candidate, inspect risks, explicitly validate the whole path if desired,
    then export passive JSON/Markdown.
 7. Inspect a recorded consistency result: uncached versus cached observations, stale

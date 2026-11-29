@@ -29,7 +29,7 @@ export function LiveConstraintSection({ flagIds, constraints }: LiveConstraintSe
   return (
     <div>
       <LiveResultBanner>
-        Backend-generated — real F08 output from <code>POST /api/planning/constraints</code>. This is
+        Backend-generated planning output from <code>POST /api/planning/constraints</code>. This is
         mathematical feasibility, not execution evidence.
       </LiveResultBanner>
       <ConstraintResultSummary result={planning.data} />

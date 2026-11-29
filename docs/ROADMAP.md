@@ -1,5 +1,11 @@
 # Four-day roadmap
 
+## Consolidated release QA — 2026-11-29
+
+Release checkpoint:38/40 scoped accepted. Remaining F10/F16 live requirements are retained, including genuine atomic conditional writes/restoration and verified live SDK cohorts. No feature targets were removed.
+
+See [RELEASE_READINESS.md](RELEASE_READINESS.md) for commands, evidence and limitations.
+
 Final backend checkpoint2026-11-28:35/40 scoped accepted,848 backend/32 sandbox
 passing, Ruff/diff and independent QA. Complete local API/CLI/MCP workflow is
 reproducible via app.complete_demo. F10 needs genuine native/verified conditional

@@ -1,5 +1,11 @@
 # Backend release readiness — 2026-11-28
 
+## Consolidated release QA — 2026-11-29
+
+Superseding consolidated release checkpoint:38/40 scoped accepted;855 backend,32 sandbox,236 frontend and9 SDK tests passed. Historical backend-only evidence below remains valid for its date; current clean-install/browser/security evidence is in RELEASE_READINESS.md.
+
+See [RELEASE_READINESS.md](RELEASE_READINESS.md) for commands, evidence and limitations.
+
 Acceptance remains **35/40**. F10 and F16 retain their original unmet live
 criteria. F33–F35 belong to the concurrent frontend session. All40 features
 remain mandatory targets; no acceptance criterion was removed or weakened.

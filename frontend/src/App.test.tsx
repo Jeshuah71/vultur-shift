@@ -8,8 +8,8 @@ afterEach(() => { cleanup(); vi.unstubAllGlobals() })
 describe('Integrated application routes', () => {
   it.each([
     ['/experiment-runner', 'Experiment Lab'],
-    ['/transition-intelligence', 'Experiment Lab'],
-    ['/safety-and-recovery', 'Experiment Lab'],
+    ['/transition-intelligence', 'Transition Intelligence'],
+    ['/safety-and-recovery', 'Safety and Recovery'],
     ['/fault-intelligence', 'Fault Intelligence'],
     ['/safe-path-discovery', 'Validated Release Planning'],
     ['/distributed-consistency', 'Distributed Consistency'],

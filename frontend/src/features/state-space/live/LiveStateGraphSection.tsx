@@ -10,6 +10,8 @@ import styles from './LiveStateGraphSection.module.css'
 import { usePlanningData } from './usePlanningData'
 
 interface LiveStateGraphSectionProps {
+  selectedStateId?: string | null
+  onSelectNode?: (id: string) => void
   flagIds: readonly number[]
   flags: readonly FlagRef[]
   constraints: ConstraintSet
@@ -43,6 +45,8 @@ interface LiveStateGraphSectionProps {
  * deliberate action via DataSourceToggle, one level up.
  */
 export function LiveStateGraphSection({
+  selectedStateId: controlledSelection,
+  onSelectNode,
   flagIds,
   flags,
   constraints,
@@ -52,7 +56,9 @@ export function LiveStateGraphSection({
   onSetTarget,
 }: LiveStateGraphSectionProps) {
   const planning = usePlanningData(flagIds, constraints)
-  const [selectedStateId, setSelectedStateId] = useState<string | null>(null)
+  const [localSelection, setLocalSelection] = useState<string | null>(null)
+  const selectedStateId = controlledSelection === undefined ? localSelection : controlledSelection
+  const selectNode = onSelectNode ?? setLocalSelection
 
   if (planning.status === 'loading') {
     return <Spinner label="Requesting POST /api/planning/states and /graph…" />
@@ -70,7 +76,7 @@ export function LiveStateGraphSection({
   return (
     <div>
       <LiveResultBanner>
-        Backend-generated — real F05/F06 output from <code>POST /api/planning/graph</code>. Transitions
+        Backend-generated planning output from <code>POST /api/planning/graph</code>. Transitions
         shown are possible one-flag changes, not executed, tested or proven safe.
       </LiveResultBanner>
       <p className={styles.summary}>
@@ -85,7 +91,7 @@ export function LiveStateGraphSection({
           selectedStateId={effectiveSelected}
           initialStateId={effectiveInitial}
           targetStateId={effectiveTarget}
-          onSelectNode={setSelectedStateId}
+          onSelectNode={selectNode}
         />
         <NodeDetailsPanel graph={data.graph} flags={flags} selectedStateId={effectiveSelected} />
       </div>

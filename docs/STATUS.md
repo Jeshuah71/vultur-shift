@@ -1,5 +1,11 @@
 # Current status
 
+## Consolidated release QA — 2026-11-29
+
+Release QA consolidated **38/40 scoped accepted features** after F33–F35 review. Actual tests:855 backend,32 Bank Sandbox,236 frontend and9 separate SDK contracts (**1,132 total**). Local quality gate, Ruff, TypeScript, ESLint, builds and Git diff checks passed. Fresh isolated source installation and Node24 ARM64 verification passed after fixing setuptools package discovery. Actual Brave controlled-evidence inspection and independent QA support acceptance. F10/F16 live criteria remain incomplete. No live mutations or publication actions occurred.
+
+See [RELEASE_READINESS.md](RELEASE_READINESS.md) for commands, evidence and limitations.
+
 ## Final backend integration checkpoint — 2026-11-28
 
 Acceptance remains **35/40**, with all40 original criteria retained. F10 real

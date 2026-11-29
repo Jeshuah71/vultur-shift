@@ -15,6 +15,7 @@ beforeEach(() => {
 describe('controlled consistency workflow', () => {
   it('only reads capabilities/history on mount and keeps execution explicit', async () => {
     render(<DistributedConsistencyPage />)
+    fireEvent.click(screen.getByRole('tab', { name: 'Measurement configuration' }))
     expect(await screen.findByRole('button', { name: 'Run controlled measurement' })).toBeEnabled()
     expect(runConsistency).not.toHaveBeenCalled()
     expect(await screen.findByText('No consistency evidence on this page')).toBeInTheDocument()
@@ -22,11 +23,13 @@ describe('controlled consistency workflow', () => {
   it('disables execution when controlled lab is disabled', async () => {
     vi.mocked(consistencyAvailable).mockResolvedValue(false)
     render(<DistributedConsistencyPage />)
+    fireEvent.click(screen.getByRole('tab', { name: 'Measurement configuration' }))
     expect(await screen.findByText('Controlled execution is disabled')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Run controlled measurement' })).toBeDisabled()
   })
   it('runs once after explicit user initiation and displays actual returned evidence', async () => {
     render(<DistributedConsistencyPage />)
+    fireEvent.click(screen.getByRole('tab', { name: 'Measurement configuration' }))
     await waitFor(() => expect(screen.getByRole('button', { name: 'Run controlled measurement' })).toBeEnabled())
     fireEvent.click(screen.getByRole('button', { name: 'Run controlled measurement' }))
     expect(await screen.findByText('Recorded consistency result')).toBeInTheDocument()
@@ -39,13 +42,18 @@ describe('controlled consistency workflow', () => {
     vi.mocked(consistencyAvailable).mockRejectedValue(new ApiError(503, 'controlled_lab_not_configured'))
     vi.mocked(listConsistency).mockRejectedValue(new ApiError(503, 'controlled_lab_not_configured'))
     render(<DistributedConsistencyPage />)
-    expect((await screen.findAllByRole('alert')).length).toBe(2)
+    fireEvent.click(screen.getByRole('tab', { name: 'Measurement configuration' }))
+    expect((await screen.findAllByRole('alert')).length).toBe(1)
+    fireEvent.click(screen.getByRole('tab', { name: 'History' }))
+    expect(screen.getByRole('alert')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('tab', { name: 'Measurement configuration' }))
     expect(screen.getByRole('button', { name: 'Run controlled measurement' })).toBeDisabled()
     expect(screen.queryByText('Recorded consistency result')).not.toBeInTheDocument()
   })
   it('reports execution uncertainty and never automatically retries', async () => {
     vi.mocked(runConsistency).mockRejectedValue(new ApiError(409, 'experiment_busy'))
     render(<DistributedConsistencyPage />)
+    fireEvent.click(screen.getByRole('tab', { name: 'Measurement configuration' }))
     await waitFor(() => expect(screen.getByRole('button', { name: 'Run controlled measurement' })).toBeEnabled())
     fireEvent.click(screen.getByRole('button', { name: 'Run controlled measurement' }))
     expect(await screen.findByRole('alert')).toHaveTextContent('Execution is not retried')
@@ -56,6 +64,7 @@ describe('controlled consistency workflow', () => {
     render(<DistributedConsistencyPage />)
     fireEvent.click(await screen.findByRole('button', { name: /credit_limit · converged/ }))
     expect(screen.getByText('Recorded consistency result')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('tab', { name: 'History' }))
     fireEvent.click(screen.getByRole('button', { name: 'Next page' }))
     await waitFor(() => expect(listConsistency).toHaveBeenLastCalledWith(report().id, expect.any(AbortSignal)))
     expect(runConsistency).not.toHaveBeenCalled()
@@ -64,6 +73,7 @@ describe('controlled consistency workflow', () => {
     let resolve!: (value: ConsistencyReport) => void
     vi.mocked(runConsistency).mockImplementation(() => new Promise(r => { resolve = r }))
     const view = render(<DistributedConsistencyPage />)
+    fireEvent.click(screen.getByRole('tab', { name: 'Measurement configuration' }))
     await waitFor(() => expect(screen.getByRole('button', { name: 'Run controlled measurement' })).toBeEnabled())
     fireEvent.click(screen.getByRole('button', { name: 'Run controlled measurement' }))
     const signal = vi.mocked(runConsistency).mock.calls[0]![1]!
@@ -73,6 +83,7 @@ describe('controlled consistency workflow', () => {
   })
   it('rejects duplicate instance names and an excessive poll interval', async () => {
     render(<DistributedConsistencyPage />)
+    fireEvent.click(screen.getByRole('tab', { name: 'Measurement configuration' }))
     await waitFor(() => expect(screen.getByRole('button', { name: 'Run controlled measurement' })).toBeEnabled())
     fireEvent.change(screen.getByLabelText('Instance 2 name'), { target: { value: 'uncached' } })
     expect(screen.getByRole('button', { name: 'Run controlled measurement' })).toBeDisabled()

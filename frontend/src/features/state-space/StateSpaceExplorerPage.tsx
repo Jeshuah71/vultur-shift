@@ -151,6 +151,8 @@ export function StateSpaceExplorerPage() {
 
       {activeTab === 'graph' && flags.length > 0 && isLive && (
         <LiveStateGraphSection
+          selectedStateId={selectedNodeId}
+          onSelectNode={setSelectedNodeId}
           flagIds={flagIds}
           flags={flags}
           constraints={constraints}

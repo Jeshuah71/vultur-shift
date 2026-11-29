@@ -42,6 +42,8 @@ ReasonCode = Literal[
     "unexpected_status",
     "unexpected_response",
     "unsupported_path",
+    "response_too_large",
+    "unsupported_encoding",
 ]
 
 
@@ -68,6 +70,45 @@ class VersionResult(_CompatibilityModel):
     reason: Literal["no_verified_version_contract"] = "no_verified_version_contract"
 
 
+class IntegrationBoundaries(_CompatibilityModel):
+    """Discovery success is not evidence of authorization or atomic mutation.
+
+    These boundaries describe the selected live context. Separately recorded
+    offline SDK tests and controlled labs must not upgrade its live readiness.
+    """
+
+    authenticated_discovery: Literal["verified", "partial", "failed", "untested"] = (
+        "untested"
+    )
+    controlled_execution: Literal["separate_opt_in_laboratory"] = (
+        "separate_opt_in_laboratory"
+    )
+    typed_configuration: Literal["boolean_integer_string_null_controlled_only"] = (
+        "boolean_integer_string_null_controlled_only"
+    )
+    sdk_read_only: Literal["unverified_for_selected_environment"] = (
+        "unverified_for_selected_environment"
+    )
+    identity_evaluation: Literal["unverified_for_selected_environment"] = (
+        "unverified_for_selected_environment"
+    )
+    segment_evaluation: Literal["unverified_for_selected_environment"] = (
+        "unverified_for_selected_environment"
+    )
+    multivariate_evaluation: Literal["unverified_for_selected_environment"] = (
+        "unverified_for_selected_environment"
+    )
+    atomic_write: Literal["no_verified_contract"] = "no_verified_contract"
+    trusted_target_identity: Literal["not_established_by_registration"] = (
+        "not_established_by_registration"
+    )
+    restart_rebinding: Literal["not_automatically_authorized"] = (
+        "not_automatically_authorized"
+    )
+    live_restoration: Literal["unverified"] = "unverified"
+    ready_for_live_execution: Literal[False] = False
+
+
 class CompatibilityReport(_CompatibilityModel):
     scope: Literal["read_only_discovery"] = "read_only_discovery"
 
@@ -79,6 +120,8 @@ class CompatibilityReport(_CompatibilityModel):
     read_status: Literal["verified", "partial", "failed", "untested"] = "untested"
 
     version: VersionResult = Field(default_factory=VersionResult)
+
+    integration: IntegrationBoundaries = Field(default_factory=IntegrationBoundaries)
 
     # A tuple keeps the collection immutable alongside the frozen models.
     capabilities: tuple[CapabilityResult, ...] = ()

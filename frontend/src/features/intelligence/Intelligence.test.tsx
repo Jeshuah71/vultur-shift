@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import * as api from '../../api/intelligence'
 import * as experiments from '../../api/experiments'
+import { RemoteConfigurationPanel } from '../experiments/RemoteConfigurationPanel'
 import { FaultIntelligencePage } from './FaultIntelligencePage'
 import { ResultSummary } from './ResultSummary'
 import { parseExperiment } from '../../api/experiments'
@@ -17,6 +18,7 @@ describe('Fault investigation authorization', () => {
     await act(async () => { render(<FaultIntelligencePage />) })
     expect(api.intelligence).not.toHaveBeenCalled()
     expect(screen.getByRole('button', { name: 'Run controlled failure replay' })).toBeDisabled()
+    await userEvent.click(screen.getByRole('tab', { name: 'Minimization' }))
     expect(screen.getByRole('button', { name: 'Run bounded minimization' })).toBeDisabled()
   })
   it('sends replay only on explicit initiation and shows uncertain outcome', async () => {
@@ -32,15 +34,28 @@ describe('Fault investigation authorization', () => {
   it('blocks out-of-range minimization budgets', async () => {
     render(<FaultIntelligencePage />)
     await userEvent.type(screen.getByLabelText('Source experiment UUID'), id)
+    await userEvent.click(screen.getByRole('tab', { name: 'Minimization' }))
     const input = screen.getByLabelText('Maximum execution attempts (1–16)')
     await userEvent.clear(input); await userEvent.type(input, '17')
     expect(screen.getByRole('button', { name: 'Run bounded minimization' })).toBeDisabled()
   })
   it('validates scalar integer types', async () => {
-    render(<FaultIntelligencePage />)
+    render(<RemoteConfigurationPanel />)
     const input = screen.getByLabelText('Candidate values (comma separated, 1–8)')
     await userEvent.clear(input); await userEvent.type(input, 'true')
     expect(screen.getByRole('button', { name: 'Run controlled scalar candidates' })).toBeDisabled()
+  })
+})
+describe('Passive persisted investigation', () => {
+  it('retrieves a replay report without submitting a replay', async () => {
+    vi.mocked(api.intelligence).mockResolvedValue({ replay_id: id, source_experiment_id: id, replay_experiment_id: 'child', status: 'reproduced', baseline_match: true, configuration_match: true, workload_match: true, recovery_verified: true })
+    render(<FaultIntelligencePage/>)
+    await userEvent.click(screen.getByRole('tab', { name: 'Recorded reports' }))
+    await userEvent.type(screen.getByLabelText('Recorded investigation report UUID'), id)
+    await userEvent.click(screen.getByRole('button', { name: 'Open recorded investigation report' }))
+    expect(api.intelligence).toHaveBeenCalledWith(`replays/${id}`, expect.any(Object), undefined, expect.any(AbortSignal))
+    expect(await screen.findByText('reproduced')).toBeVisible()
+    expect(screen.getByRole('region', { name: 'Failure investigation result' })).toHaveFocus()
   })
 })
 describe('Passive release planning', () => {
@@ -90,7 +105,7 @@ describe('Bound result provenance and current scalar contracts', () => {
   it('sends explicitly typed boolean candidates', async () => {
     vi.mocked(experiments.getCapabilities).mockResolvedValue({ enabled: true, scenarioIds: [] })
     vi.mocked(api.intelligence).mockResolvedValue({ report_id: id, cases: [], mode: 'controlled_typed_scalar', live_integration: 'unverified', limitations: [] })
-    render(<FaultIntelligencePage />)
+    render(<RemoteConfigurationPanel />)
     await userEvent.selectOptions(screen.getByLabelText('Controlled feature'), 'lab_switch')
     await userEvent.click(screen.getByRole('button', { name: 'Run controlled scalar candidates' }))
     expect(api.intelligence).toHaveBeenCalledWith('remote-config', expect.any(Object), { feature: 'lab_switch', candidates: [{ kind: 'boolean', value: true }, { kind: 'boolean', value: false }] }, expect.any(AbortSignal))
@@ -98,7 +113,7 @@ describe('Bound result provenance and current scalar contracts', () => {
   it('distinguishes typed null from string in nullable policy candidates', async () => {
     vi.mocked(experiments.getCapabilities).mockResolvedValue({ enabled: true, scenarioIds: [] })
     vi.mocked(api.intelligence).mockResolvedValue({ report_id: id, cases: [], mode: 'controlled_typed_scalar', live_integration: 'unverified', limitations: [] })
-    render(<FaultIntelligencePage />)
+    render(<RemoteConfigurationPanel />)
     await userEvent.selectOptions(screen.getByLabelText('Controlled feature'), 'nullable_policy')
     await userEvent.click(screen.getByRole('button', { name: 'Run controlled scalar candidates' }))
     expect(api.intelligence).toHaveBeenCalledWith('remote-config', expect.any(Object), { feature: 'nullable_policy', candidates: [{ kind: 'null', value: null }, { kind: 'string', value: 'relaxed' }] }, expect.any(AbortSignal))

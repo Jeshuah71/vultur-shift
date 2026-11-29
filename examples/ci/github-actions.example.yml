@@ -1,0 +1,11 @@
+# OPTIONAL EXAMPLE ONLY: not installed under .github/workflows and not executed.
+# An existing self-hosted runner with local dependencies avoids hosted minutes.
+name: Vultur local controlled gate
+on: workflow_dispatch
+jobs:
+  quality:
+    runs-on: self-hosted
+    steps:
+      - uses: actions/checkout@v4
+      - run: sh examples/ci/pipeline.sh
+# Operator manages isolated runner/repository trust. No credentials or deployment.

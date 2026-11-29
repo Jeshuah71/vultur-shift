@@ -1,5 +1,24 @@
 # API specification
 
+## Compatibility integration boundaries — release verified 2026-11-29
+
+CompatibilityReport adds integration without changing existing capabilities or routes.
+Frontend tolerates its absence from older backends. Fields and fixed values:
+
+- authenticated_discovery: verified | partial | failed | untested (read probes only).
+- controlled_execution: separate_opt_in_laboratory.
+- typed_configuration: boolean_integer_string_null_controlled_only.
+- sdk_read_only, identity_evaluation, segment_evaluation, multivariate_evaluation:
+  unverified_for_selected_environment.
+- atomic_write: no_verified_contract.
+- trusted_target_identity: not_established_by_registration.
+- restart_rebinding: not_automatically_authorized.
+- live_restoration: unverified; ready_for_live_execution: false.
+
+Compatibility reasons include response_too_large and unsupported_encoding. These are
+redacted upstream-read failures; they do not expose body content or credentials.
+No new live execution authorization or endpoint is introduced. See RELEASE_READINESS.md.
+
 ## Final integration additions — 2026-11-28
 
 GET `/api/evidence/readiness` reports controlled mode, absence of live-write

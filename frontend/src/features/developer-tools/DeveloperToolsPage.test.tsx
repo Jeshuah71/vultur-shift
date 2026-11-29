@@ -20,6 +20,7 @@ describe('Developer Tools', () => {
   it('provides a manual copy fallback when clipboard fails', async () => {
     Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: vi.fn().mockRejectedValue(new Error('denied')) } })
     render(<DeveloperToolsPage />)
+    fireEvent.click(screen.getByRole('tab', { name: 'MCP server' }))
     fireEvent.click(screen.getByRole('button', { name: 'Copy MCP configuration' }))
     expect(await screen.findByText(/Clipboard unavailable/)).toBeInTheDocument()
   })

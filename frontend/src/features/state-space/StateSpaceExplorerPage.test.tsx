@@ -250,6 +250,11 @@ describe('StateSpaceExplorerPage — live backend integration (default mode)', (
     const setTargetButtons = screen.getAllByRole('button', { name: 'Set target' })
     fireEvent.click(setInitialButtons[0]!)
     fireEvent.click(setTargetButtons[1]!)
+    fireEvent.click(document.querySelector('.react-flow__node')!)
+    expect(screen.getByRole('heading', { name: 'Configuration' })).toBeInTheDocument()
+    await user.click(screen.getByRole('tab', { name: 'Pairwise Coverage' }))
+    await user.click(screen.getByRole('tab', { name: 'State Graph' }))
+    expect(await screen.findByRole('heading', { name: 'Configuration' })).toBeInTheDocument()
 
     await user.click(screen.getByRole('tab', { name: 'Transition Sequences' }))
 

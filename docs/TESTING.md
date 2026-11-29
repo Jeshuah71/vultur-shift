@@ -1,5 +1,11 @@
 # Testing strategy
 
+## Consolidated release QA — 2026-11-29
+
+Release QA actually passed855 backend,32 sandbox,236 frontend and9 separate SDK tests (1,132 total), local quality gate exit0 and frontend typecheck/lint/build exit0. The optional SDK suite has isolated pinned requirements at backend/sdk_contract_tests/requirements.txt. Fresh Python3.13.9 and Node24.22.3 ARM64 source-snapshot verification passed; remote clone/Linux verification is not claimed.
+
+See [RELEASE_READINESS.md](RELEASE_READINESS.md) for commands, evidence and limitations.
+
 ## Final backend integration — 2026-11-28
 
 Full regression848 backend/32 sandbox passed; Ruff/diff passed. New tests:

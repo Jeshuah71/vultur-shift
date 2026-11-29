@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "vultur-shift": {
+      "command": "/ABSOLUTE/vultur-shift/backend/.venv/bin/python",
+      "args": ["-B", "-m", "app.mcp_server", "--database", "/PRIVATE/LAB/experiments.sqlite3"],
+      "env": {"PYTHONPATH": "/ABSOLUTE/vultur-shift/backend"}
+    }
+  }
+}
