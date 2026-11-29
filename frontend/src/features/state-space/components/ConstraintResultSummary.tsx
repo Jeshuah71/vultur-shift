@@ -1,5 +1,6 @@
 import { Badge } from '../../../components/ui'
 import type { ConstraintResult } from '../../../types/stateSpace'
+import { shortStateId } from '../stateIdDisplay'
 
 interface ConstraintResultSummaryProps {
   result: ConstraintResult
@@ -32,7 +33,7 @@ export function ConstraintResultSummary({ result }: ConstraintResultSummaryProps
               .filter((row) => !row.isValid)
               .map((row) => (
                 <li key={row.state.stateId}>
-                  {row.state.stateId.replace('preview-state-', '')} — violates{' '}
+                  {shortStateId(row.state.stateId)} — violates{' '}
                   {row.violatedConstraints.join(', ')}
                 </li>
               ))}

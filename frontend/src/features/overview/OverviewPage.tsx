@@ -5,16 +5,6 @@ import { modules } from '../../app/modules'
 import { Badge, Card, ErrorState, Spinner } from '../../components/ui'
 import styles from './OverviewPage.module.css'
 
-/**
- * The accepted-feature count below is a fixed number copied from
- * docs/FEATURE_STATUS.md, not a value computed from live data — this
- * project's rules forbid fabricating metrics, and the frontend has no route
- * that reports catalog acceptance. Update this literal by hand only when
- * FEATURE_STATUS.md changes, and say where it comes from.
- */
-const ACCEPTED_FEATURE_COUNT = 15
-const TOTAL_FEATURE_COUNT = 40
-
 function BackendStatusCard() {
   const health = useAsync(() => getHealth(), [])
   const connection = useAsync(() => getConnection(), [])
@@ -51,14 +41,20 @@ export function OverviewPage() {
         Sandbox become visible.
       </p>
 
+      <Card title="Your guided workflow">
+        <ol>
+          <li><Link to="/connection-studio">Inspect connection and target capabilities</Link>. Confirm the disposable scope and available observations.</li>
+          <li><Link to="/state-space-explorer">Plan configurations and candidate orders</Link>. Generated paths are untested.</li>
+          <li><Link to="/experiment-runner">Open Experiment Lab</Link>. Inspect history or explicitly initiate an authorized controlled fixture.</li>
+          <li><Link to="/fault-intelligence">Investigate failures</Link>. Compare evidence, inspect signatures, then explicitly replay or minimize if needed.</li>
+          <li><Link to="/safe-path-discovery">Build a release plan</Link>. Review passing edges, conflicts and recovery prerequisites before fresh validation and passive export.</li>
+        </ol>
+      </Card>
+
       <div className={styles.grid}>
-        <Card title="Feature catalog">
-          <div className={styles.metric}>
-            {ACCEPTED_FEATURE_COUNT}/{TOTAL_FEATURE_COUNT}
-          </div>
-          <div className={styles.metricLabel}>
-            Accepted features, per <code>docs/FEATURE_STATUS.md</code>
-          </div>
+        <Card title="Evidence before release">
+          <p>All 40 catalog features remain targets. Backend acceptance and frontend verification have separate documented scopes. Availability in navigation does not establish live Flagsmith integration or production safety.</p>
+          <p>Planning generates possibilities. Recorded experiments establish observations within a controlled context.</p>
         </Card>
 
         <BackendStatusCard />

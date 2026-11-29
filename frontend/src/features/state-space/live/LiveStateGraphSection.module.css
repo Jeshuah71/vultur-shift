@@ -3,12 +3,6 @@
   color: var(--color-text-secondary);
 }
 
-.constraintsNote {
-  margin: calc(var(--space-4) * -1) 0 var(--space-4);
-  color: var(--color-warning);
-  font-size: var(--font-size-xs);
-}
-
 .layout {
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr);

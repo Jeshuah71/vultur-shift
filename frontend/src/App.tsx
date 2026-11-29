@@ -1,14 +1,12 @@
 import { lazy, Suspense } from 'react'
 import { Route, Routes } from 'react-router-dom'
 import { Layout } from './app/Layout'
-import { modules } from './app/modules'
 import { Spinner } from './components/ui'
 import { ConnectionStudioLayout } from './features/connection-studio/ConnectionStudioLayout'
 import { InstanceConnectorPage } from './features/connection/InstanceConnectorPage'
 import { CompatibilityCheckPage } from './features/compatibility/CompatibilityCheckPage'
 import { EnvironmentExplorerPage } from './features/environments/EnvironmentExplorerPage'
 import { OverviewPage } from './features/overview/OverviewPage'
-import { PlaceholderPage } from './features/placeholder/PlaceholderPage'
 import { TargetRegistrationPage } from './features/targets/TargetRegistrationPage'
 
 // @xyflow/react (~180KB gzipped) is only needed by this one page; lazy
@@ -19,7 +17,16 @@ const StateSpaceExplorerPage = lazy(() =>
   })),
 )
 
-const unavailableModules = modules.filter((mod) => !mod.available)
+const ExperimentLabPage = lazy(() => import('./features/experiments/ExperimentLabPage').then((m) => ({ default: m.ExperimentLabPage })))
+const AnalyticsPage = lazy(() => import('./features/experiments/AnalyticsPage').then((m) => ({ default: m.AnalyticsPage })))
+const FaultIntelligencePage = lazy(() => import('./features/intelligence/FaultIntelligencePage').then((m) => ({ default: m.FaultIntelligencePage })))
+const ReleasePlanningPage = lazy(() => import('./features/intelligence/ReleasePlanningPage').then((m) => ({ default: m.ReleasePlanningPage })))
+const DistributedConsistencyPage = lazy(() => import('./features/consistency/DistributedConsistencyPage').then((m) => ({ default: m.DistributedConsistencyPage })))
+const DeveloperToolsPage = lazy(() => import('./features/developer-tools/DeveloperToolsPage').then((m) => ({ default: m.DeveloperToolsPage })))
+
+function loading(page: React.ReactNode) {
+  return <Suspense fallback={<Spinner label="Loading module…" />}>{page}</Suspense>
+}
 
 export default function App() {
   return (
@@ -43,12 +50,15 @@ export default function App() {
           }
         />
 
-        {/* Every other module is a declared navigation target per the
-            assignment, but renders an explicit placeholder rather than
-            implying F05-F40 are built. */}
-        {unavailableModules.map((mod) => (
-          <Route key={mod.id} path={mod.path} element={<PlaceholderPage module={mod} />} />
-        ))}
+        <Route path="/experiment-runner" element={loading(<ExperimentLabPage />)} />
+        <Route path="/transition-intelligence" element={loading(<ExperimentLabPage />)} />
+        <Route path="/safety-and-recovery" element={loading(<ExperimentLabPage />)} />
+        <Route path="/fault-intelligence" element={loading(<FaultIntelligencePage />)} />
+        <Route path="/safe-path-discovery" element={loading(<ReleasePlanningPage />)} />
+        <Route path="/distributed-consistency" element={loading(<DistributedConsistencyPage />)} />
+        <Route path="/visualization-and-analytics" element={loading(<AnalyticsPage />)} />
+        <Route path="/developer-ecosystem" element={loading(<DeveloperToolsPage />)} />
+        <Route path="*" element={<p>Page not found. Choose a module from the navigation.</p>} />
       </Route>
     </Routes>
   )

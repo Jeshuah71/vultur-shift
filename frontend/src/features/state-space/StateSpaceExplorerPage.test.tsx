@@ -6,18 +6,47 @@ import { StateSpaceExplorerPage } from './StateSpaceExplorerPage'
 
 vi.mock('../../api/planning')
 
+const EMPTY_STATES_RESPONSE = { flag_ids: [], state_count: 1, states: [] }
+const EMPTY_GRAPH_RESPONSE = { flag_ids: [], node_count: 1, edge_count: 0, nodes: [], edges: [] }
+const EMPTY_PAIRWISE_RESPONSE = {
+  flag_ids: [],
+  selected_states: [],
+  coverage: {
+    exhaustive_state_count: 1,
+    feasible_state_count: 1,
+    selected_state_count: 1,
+    total_required_pairs: 0,
+    total_covered_pairs: 0,
+    required_pairs: [],
+    covered_pairs: [],
+    uncovered_pairs: [],
+    coverage_percentage: null,
+    reduction_percentage: 0,
+    feasible_reduction_percentage: null,
+  },
+  algorithm: 'deterministic_greedy_set_cover' as const,
+  optimality: 'not_proven' as const,
+}
+const EMPTY_CONSTRAINT_RESPONSE = {
+  flag_ids: [],
+  total_state_count: 1,
+  feasible_state_count: 1,
+  rejected_state_count: 0,
+  feasible_pair_count: 0,
+  impossible_pair_count: 0,
+  feasible_state_ids: [],
+  feasible_pairs: [],
+  impossible_pairs: [],
+  evaluations: [],
+}
+
 beforeEach(() => {
-  // A harmless default so tests that merely pass through the Graph tab's
-  // default (live) mode without asserting on it don't hit a real network
-  // call or hang on an unresolved promise.
-  vi.mocked(planningApi.getPlanningStates).mockResolvedValue({ flag_ids: [], state_count: 1, states: [] })
-  vi.mocked(planningApi.getPlanningGraph).mockResolvedValue({
-    flag_ids: [],
-    node_count: 1,
-    edge_count: 0,
-    nodes: [],
-    edges: [],
-  })
+  // Harmless defaults so a test that merely passes through a tab's default
+  // (live) mode without asserting on it doesn't hit an unmocked call.
+  vi.mocked(planningApi.getPlanningStates).mockResolvedValue(EMPTY_STATES_RESPONSE)
+  vi.mocked(planningApi.getPlanningGraph).mockResolvedValue(EMPTY_GRAPH_RESPONSE)
+  vi.mocked(planningApi.getPlanningPairwise).mockResolvedValue(EMPTY_PAIRWISE_RESPONSE)
+  vi.mocked(planningApi.getPlanningConstraints).mockResolvedValue(EMPTY_CONSTRAINT_RESPONSE)
 })
 
 async function selectTwoManualFlags(user: ReturnType<typeof userEvent.setup>) {
@@ -30,18 +59,24 @@ async function selectTwoManualFlags(user: ReturnType<typeof userEvent.setup>) {
   await user.click(screen.getByRole('button', { name: 'Add' }))
 }
 
+async function switchToPreview(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(screen.getByRole('tab', { name: 'State Graph' }))
+  await user.click(screen.getByRole('radio', { name: 'Local preview' }))
+}
+
 describe('StateSpaceExplorerPage — preview honesty', () => {
   const disclaimer = /computed locally in the browser for illustration/
 
-  it('shows the simulated-data disclaimer on every preview-driven tab', async () => {
+  it('shows the simulated-data disclaimer on every tab once Local preview is selected (shared, page-wide toggle)', async () => {
     const user = userEvent.setup()
     render(<StateSpaceExplorerPage />)
 
-    // Feature Selection itself has no preview/live distinction, but the
-    // disclaimer is still shown by default (nothing is backend-sourced yet).
-    expect(screen.getByText(disclaimer)).toBeInTheDocument()
+    // Live is the page-wide default, so the disclaimer is not shown yet.
+    expect(screen.queryByText(disclaimer)).not.toBeInTheDocument()
 
     await selectTwoManualFlags(user)
+    await switchToPreview(user)
+    expect(screen.getByText(disclaimer)).toBeInTheDocument()
 
     await user.click(screen.getByRole('tab', { name: 'Pairwise Coverage' }))
     expect(screen.getByText(disclaimer)).toBeInTheDocument()
@@ -51,13 +86,9 @@ describe('StateSpaceExplorerPage — preview honesty', () => {
 
     await user.click(screen.getByRole('tab', { name: 'Transition Sequences' }))
     expect(screen.getByText(disclaimer)).toBeInTheDocument()
-
-    await user.click(screen.getByRole('tab', { name: 'State Graph' }))
-    await user.click(screen.getByRole('radio', { name: 'Local preview' }))
-    expect(screen.getByText(disclaimer)).toBeInTheDocument()
   })
 
-  it('hides the simulated-data disclaimer specifically when the Graph tab shows real backend data', async () => {
+  it('hides the simulated-data disclaimer while any tab shows real backend data (the page-wide default)', async () => {
     const user = userEvent.setup()
     render(<StateSpaceExplorerPage />)
     await selectTwoManualFlags(user)
@@ -73,26 +104,19 @@ describe('StateSpaceExplorerPage — preview honesty', () => {
     expect(screen.getByText(disclaimer)).toBeInTheDocument()
   })
 
-  it('never shows a "passing" or "failing" transition/sequence status — only possible/candidate', async () => {
+  it('never shows a "passing" or "failing" transition/sequence status in preview mode — only possible/candidate', async () => {
     const user = userEvent.setup()
     render(<StateSpaceExplorerPage />)
     await selectTwoManualFlags(user)
+    await switchToPreview(user)
 
-    await user.click(screen.getByRole('tab', { name: 'State Graph' }))
-    // The Graph tab defaults to the live backend; this test exercises the
-    // local preview engine specifically, so switch explicitly.
-    await user.click(screen.getByRole('radio', { name: 'Local preview' }))
     const [firstNode] = document.querySelectorAll('.react-flow__node')
     fireEvent.click(firstNode!)
 
-    // The node details panel lists outgoing transitions with their status.
     expect(screen.queryByText('passing')).not.toBeInTheDocument()
     expect(screen.queryByText('failing')).not.toBeInTheDocument()
     expect(screen.getAllByText('possible').length).toBeGreaterThan(0)
 
-    await user.click(screen.getByRole('tab', { name: 'Transition Sequences' }))
-    // Pick initial/target via the state table on the Graph tab first.
-    await user.click(screen.getByRole('tab', { name: 'State Graph' }))
     const setInitialButtons = screen.getAllByRole('button', { name: 'Set initial' })
     const setTargetButtons = screen.getAllByRole('button', { name: 'Set target' })
     fireEvent.click(setInitialButtons[0]!)
@@ -104,10 +128,11 @@ describe('StateSpaceExplorerPage — preview honesty', () => {
     expect(screen.getAllByText('candidate').length).toBeGreaterThan(0)
   })
 
-  it('reports optimality as not_proven, never claiming a verified-minimal suite', async () => {
+  it('reports optimality as not_proven in preview mode, never claiming a verified-minimal suite', async () => {
     const user = userEvent.setup()
     render(<StateSpaceExplorerPage />)
     await selectTwoManualFlags(user)
+    await switchToPreview(user)
 
     await user.click(screen.getByRole('tab', { name: 'Pairwise Coverage' }))
     expect(screen.getByText('not_proven')).toBeInTheDocument()
@@ -121,43 +146,57 @@ describe('StateSpaceExplorerPage — preview honesty', () => {
   })
 })
 
-describe('StateSpaceExplorerPage — live/preview data source', () => {
-  it('defaults the State Graph tab to the live backend and calls both real endpoints', async () => {
+describe('StateSpaceExplorerPage — live backend integration (default mode)', () => {
+  it('defaults every computing tab to the live backend and calls its real endpoint', async () => {
     const user = userEvent.setup()
     render(<StateSpaceExplorerPage />)
     await selectTwoManualFlags(user)
-    await user.click(screen.getByRole('tab', { name: 'State Graph' }))
 
+    await user.click(screen.getByRole('tab', { name: 'State Graph' }))
     expect(screen.getByRole('radio', { name: 'Live backend' })).toHaveAttribute('aria-checked', 'true')
-    await waitFor(() => expect(planningApi.getPlanningStates).toHaveBeenCalled())
-    expect(planningApi.getPlanningGraph).toHaveBeenCalledWith(
-      expect.objectContaining({ flag_ids: [1, 2] }),
-      expect.anything(),
-    )
+    await waitFor(() => expect(planningApi.getPlanningGraph).toHaveBeenCalled())
+
+    await user.click(screen.getByRole('tab', { name: 'Pairwise Coverage' }))
+    await waitFor(() => expect(planningApi.getPlanningPairwise).toHaveBeenCalled())
+
+    await user.click(screen.getByRole('tab', { name: 'Constraints' }))
+    await waitFor(() => expect(planningApi.getPlanningConstraints).toHaveBeenCalled())
   })
 
-  it('stops calling the live endpoints once Local preview is explicitly selected, even as the selection changes further', async () => {
+  it('shares the same constraint declaration across graph, pairwise and constraints requests', async () => {
     const user = userEvent.setup()
     render(<StateSpaceExplorerPage />)
     await selectTwoManualFlags(user)
+
+    await user.click(screen.getByRole('tab', { name: 'Constraints' }))
+    await user.click(screen.getByLabelText('transaction_engine_v2'))
+    await user.type(screen.getByLabelText('Rule id'), 'mutex-1')
+    await user.click(screen.getByRole('button', { name: 'Add forbid rule' }))
+    await waitFor(() => expect(planningApi.getPlanningConstraints).toHaveBeenCalled())
+
+    const expectedConstraints = {
+      rules: [{ rule_id: 'mutex-1', kind: 'forbid', conditions: [{ flag_id: 1, value: true }] }],
+    }
+    expect(planningApi.getPlanningConstraints).toHaveBeenCalledWith(
+      expect.objectContaining({ constraints: expectedConstraints }),
+      expect.anything(),
+    )
+
     await user.click(screen.getByRole('tab', { name: 'State Graph' }))
+    await waitFor(() =>
+      expect(planningApi.getPlanningGraph).toHaveBeenCalledWith(
+        expect.objectContaining({ constraints: expectedConstraints }),
+        expect.anything(),
+      ),
+    )
 
-    // The default live mode auto-fires on mount; let it settle first.
-    await waitFor(() => expect(planningApi.getPlanningStates).toHaveBeenCalledTimes(1))
-
-    await user.click(screen.getByRole('radio', { name: 'Local preview' }))
-    expect(document.querySelectorAll('.react-flow__node').length).toBeGreaterThan(0)
-
-    // Changing the selection further must not revive any live call while
-    // preview mode is active — the switch is a sticky, deliberate choice.
-    await user.click(screen.getByRole('tab', { name: 'Feature Selection' }))
-    await user.type(screen.getByLabelText('Manual flag id'), '3')
-    await user.click(screen.getByRole('button', { name: 'Add' }))
-    await user.click(screen.getByRole('tab', { name: 'State Graph' }))
-
-    await new Promise((resolve) => setTimeout(resolve, 10))
-    expect(planningApi.getPlanningStates).toHaveBeenCalledTimes(1)
-    expect(planningApi.getPlanningGraph).toHaveBeenCalledTimes(1)
+    await user.click(screen.getByRole('tab', { name: 'Pairwise Coverage' }))
+    await waitFor(() =>
+      expect(planningApi.getPlanningPairwise).toHaveBeenCalledWith(
+        expect.objectContaining({ constraints: expectedConstraints }),
+        expect.anything(),
+      ),
+    )
   })
 
   it('does not silently fall back to the preview engine after a live request fails', async () => {
@@ -175,10 +214,94 @@ describe('StateSpaceExplorerPage — live/preview data source', () => {
     expect(document.querySelectorAll('.react-flow__node')).toHaveLength(0)
   })
 
-  it('discloses on the live Graph tab that declared constraints are not applied there', async () => {
+  it('completes the full Graph -> Sequences flow using a real canonical state id end to end', async () => {
+    vi.mocked(planningApi.getPlanningStates).mockResolvedValue({
+      flag_ids: [1, 2],
+      state_count: 4,
+      states: [],
+    })
+    vi.mocked(planningApi.getPlanningGraph).mockResolvedValue({
+      flag_ids: [1, 2],
+      node_count: 2,
+      edge_count: 1,
+      nodes: [
+        { state_id: 'state-v1-' + 'a'.repeat(64), assignments: [[1, false], [2, false]] },
+        { state_id: 'state-v1-' + 'b'.repeat(64), assignments: [[1, true], [2, true]] },
+      ],
+      edges: [],
+    })
+    vi.mocked(planningApi.getPlanningSequences).mockResolvedValue({
+      flag_ids: [1, 2],
+      initial_state_id: 'state-v1-' + 'a'.repeat(64),
+      target_state_id: 'state-v1-' + 'b'.repeat(64),
+      candidate_order_count: 2,
+      blocked_order_count: 0,
+      sequence_count: 2,
+      status: 'generated',
+      sequences: [],
+    })
+
     const user = userEvent.setup()
     render(<StateSpaceExplorerPage />)
     await selectTwoManualFlags(user)
+    await user.click(screen.getByRole('tab', { name: 'State Graph' }))
+
+    const setInitialButtons = await screen.findAllByRole('button', { name: 'Set initial' })
+    const setTargetButtons = screen.getAllByRole('button', { name: 'Set target' })
+    fireEvent.click(setInitialButtons[0]!)
+    fireEvent.click(setTargetButtons[1]!)
+
+    await user.click(screen.getByRole('tab', { name: 'Transition Sequences' }))
+
+    await waitFor(() =>
+      expect(planningApi.getPlanningSequences).toHaveBeenCalledWith(
+        expect.objectContaining({
+          initial_state_id: 'state-v1-' + 'a'.repeat(64),
+          target_state_id: 'state-v1-' + 'b'.repeat(64),
+        }),
+        expect.anything(),
+      ),
+    )
+    expect(await screen.findByText(/2 candidate order/)).toBeInTheDocument()
+  })
+
+  it('prompts for a state selection instead of calling the endpoint when no state ids are set yet', async () => {
+    const user = userEvent.setup()
+    render(<StateSpaceExplorerPage />)
+    await selectTwoManualFlags(user)
+    await user.click(screen.getByRole('tab', { name: 'Transition Sequences' }))
+
+    expect(screen.getByText(/Pick an initial and a target state/)).toBeInTheDocument()
+    expect(planningApi.getPlanningSequences).not.toHaveBeenCalled()
+  })
+})
+
+describe('StateSpaceExplorerPage — invalidation', () => {
+  it('invalidates and re-fetches live results when the flag selection changes', async () => {
+    const user = userEvent.setup()
+    render(<StateSpaceExplorerPage />)
+    await selectTwoManualFlags(user)
+    await user.click(screen.getByRole('tab', { name: 'State Graph' }))
+    await waitFor(() => expect(planningApi.getPlanningGraph).toHaveBeenCalledTimes(1))
+
+    await user.click(screen.getByRole('tab', { name: 'Feature Selection' }))
+    await user.type(screen.getByLabelText('Manual flag id'), '3')
+    await user.click(screen.getByRole('button', { name: 'Add' }))
+    await user.click(screen.getByRole('tab', { name: 'State Graph' }))
+
+    await waitFor(() => expect(planningApi.getPlanningGraph).toHaveBeenCalledTimes(2))
+    expect(planningApi.getPlanningGraph).toHaveBeenLastCalledWith(
+      expect.objectContaining({ flag_ids: [1, 2, 3] }),
+      expect.anything(),
+    )
+  })
+
+  it('invalidates and re-fetches live results when the constraint declaration changes', async () => {
+    const user = userEvent.setup()
+    render(<StateSpaceExplorerPage />)
+    await selectTwoManualFlags(user)
+    await user.click(screen.getByRole('tab', { name: 'State Graph' }))
+    await waitFor(() => expect(planningApi.getPlanningGraph).toHaveBeenCalledTimes(1))
 
     await user.click(screen.getByRole('tab', { name: 'Constraints' }))
     await user.click(screen.getByLabelText('transaction_engine_v2'))
@@ -186,6 +309,27 @@ describe('StateSpaceExplorerPage — live/preview data source', () => {
     await user.click(screen.getByRole('button', { name: 'Add forbid rule' }))
 
     await user.click(screen.getByRole('tab', { name: 'State Graph' }))
-    expect(await screen.findByText(/not applied here/)).toBeInTheDocument()
+    await waitFor(() => expect(planningApi.getPlanningGraph).toHaveBeenCalledTimes(2))
+  })
+
+  it('stops calling the live endpoints once Local preview is explicitly selected, even as the selection changes further', async () => {
+    const user = userEvent.setup()
+    render(<StateSpaceExplorerPage />)
+    await selectTwoManualFlags(user)
+    await user.click(screen.getByRole('tab', { name: 'State Graph' }))
+    await waitFor(() => expect(planningApi.getPlanningGraph).toHaveBeenCalledTimes(1))
+
+    await user.click(screen.getByRole('radio', { name: 'Local preview' }))
+    expect(document.querySelectorAll('.react-flow__node').length).toBeGreaterThan(0)
+
+    // Changing the selection further must not revive any live call while
+    // preview mode is active — the switch is a sticky, deliberate choice.
+    await user.click(screen.getByRole('tab', { name: 'Feature Selection' }))
+    await user.type(screen.getByLabelText('Manual flag id'), '3')
+    await user.click(screen.getByRole('button', { name: 'Add' }))
+    await user.click(screen.getByRole('tab', { name: 'State Graph' }))
+
+    await new Promise((resolve) => setTimeout(resolve, 10))
+    expect(planningApi.getPlanningGraph).toHaveBeenCalledTimes(1)
   })
 })

@@ -20,6 +20,8 @@ export function Sidebar() {
           <NavLink
             key={mod.id}
             to={mod.path}
+            aria-label={mod.label}
+            title={mod.label}
             end={mod.path === '/'}
             className={({ isActive }) =>
               [styles.link, isActive ? styles.linkActive : '', mod.available ? '' : styles.unavailable]

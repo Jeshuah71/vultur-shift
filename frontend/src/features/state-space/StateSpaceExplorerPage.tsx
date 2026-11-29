@@ -12,6 +12,9 @@ import { PairwiseCoveragePanel } from './components/PairwiseCoveragePanel'
 import { PreviewBanner } from './components/PreviewBanner'
 import { TransitionSequencePanel } from './components/TransitionSequencePanel'
 import type { FlagRef } from './flagRef'
+import { LiveConstraintSection } from './live/LiveConstraintSection'
+import { LivePairwiseSection } from './live/LivePairwiseSection'
+import { LiveSequenceSection } from './live/LiveSequenceSection'
 import { LiveStateGraphSection } from './live/LiveStateGraphSection'
 import { evaluatePreviewConstraints } from './preview/constraints'
 import { buildPreviewGraph } from './preview/graphBuilder'
@@ -32,15 +35,17 @@ const TABS: Array<{ id: TabId; label: string }> = [
 /**
  * F05-F09 (State Space Explorer).
  *
- * F05 (State Generator) and F06 (State Graph) now have real backend routes —
- * POST /api/planning/states and POST /api/planning/graph
- * (backend/app/planning_router.py) — and the State Graph tab defaults to
- * calling them. F07 (Pairwise), F08 (Constraints) and F09 (Sequences) still
- * have no backend route (verified against backend/app/main.py), so those
- * tabs always use the local preview engine in ./preview, which mirrors the
- * actual Python algorithms' shape and limits but is not the backend's own
- * code path. See frontend/README.md for this integration's details and the
- * remaining proposed F07-F09 contracts.
+ * All five now have real backend routes — POST /api/planning/{states,
+ * graph,pairwise,constraints,sequences} (backend/app/planning_router.py) —
+ * confirmed directly against the running backend, not just by reading
+ * source. One page-level `dataSource` toggle controls all four
+ * computing tabs (Graph/Pairwise/Constraints/Sequences) together, so the
+ * same selected flags and the same constraint declaration are always used
+ * by whichever mode is active — "maintain one consistent source of
+ * selected flags and constraint declarations." "Local preview"
+ * (./preview/) remains available as an explicit, user-chosen offline
+ * fallback; it is never selected automatically, including after a live
+ * request fails. See frontend/README.md for this integration's details.
  */
 export function StateSpaceExplorerPage() {
   const [activeTab, setActiveTab] = useState<TabId>('select')
@@ -49,16 +54,20 @@ export function StateSpaceExplorerPage() {
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null)
   const [initialStateId, setInitialStateId] = useState<string | null>(null)
   const [targetStateId, setTargetStateId] = useState<string | null>(null)
-  // Defaults to the real backend now that it implements F05/F06 — "replace
+  // Defaults to the real backend now that it implements F05-F09 — "replace
   // authoritative client-side generation with actual backend results when
   // connected." A failed request never flips this automatically; only the
-  // user switching the toggle does (see DataSourceToggle.tsx).
-  const [graphDataSource, setGraphDataSource] = useState<DataSource>('live')
+  // user switching the toggle does (see DataSourceToggle.tsx). This one
+  // toggle now governs all four computing tabs, not just the Graph tab.
+  const [dataSource, setDataSource] = useState<DataSource>('live')
 
   const flagIds = useMemo(() => flags.map((flag) => flag.id), [flags])
 
+  // The preview engine's own computation — only actually used for rendering
+  // while dataSource === 'preview', but kept available regardless so
+  // flipping the toggle back to preview never shows a stale/empty result.
   const derived = useMemo(() => {
-    if (flagIds.length === 0) return null
+    if (dataSource !== 'preview' || flagIds.length === 0) return null
     try {
       const constraintResult = evaluatePreviewConstraints(flagIds, constraints)
       const feasibleIds = constraintResult.feasibleStateIds
@@ -71,27 +80,29 @@ export function StateSpaceExplorerPage() {
       }
       throw error
     }
-  }, [flagIds, constraints])
+  }, [flagIds, constraints, dataSource])
 
   // Carry a selection forward only while it still exists in the current
-  // (possibly constraint-filtered) graph, without discarding the user's
-  // choice outright if they temporarily remove and re-add a flag.
-  const validNodeId = (id: string | null) =>
+  // preview graph, without discarding the user's choice outright if they
+  // temporarily remove and re-add a flag. Live sections do their own
+  // equivalent clamping against their own fetched graph (see
+  // LiveStateGraphSection.tsx/LiveSequenceSection.tsx) since a live graph
+  // isn't available at this level without fetching it unconditionally.
+  const validPreviewNodeId = (id: string | null) =>
     id && derived?.ok && derived.graph.nodes.has(id) ? id : null
 
-  const effectiveSelected = validNodeId(selectedNodeId)
-  const effectiveInitial = validNodeId(initialStateId)
-  const effectiveTarget = validNodeId(targetStateId)
+  const effectiveSelected = validPreviewNodeId(selectedNodeId)
+  const effectiveInitial = validPreviewNodeId(initialStateId)
+  const effectiveTarget = validPreviewNodeId(targetStateId)
 
-  // The Graph tab's live mode shows real backend data and its own
-  // LiveResultBanner; showing the simulated-data disclaimer at the same time
-  // would directly contradict it ("not generated by the backend algorithm"
-  // next to data that is). Every other tab/mode is still preview-driven.
-  const isLiveGraph = activeTab === 'graph' && graphDataSource === 'live'
+  const isLive = dataSource === 'live'
 
   return (
     <Card title="State Space Explorer">
-      {!isLiveGraph && <PreviewBanner />}
+      {/* Live sections show their own LiveResultBanner; showing the
+          simulated-data disclaimer at the same time would contradict it
+          ("not generated by the backend algorithm" next to data that is). */}
+      {!isLive && <PreviewBanner />}
       <div className={styles.tabs} role="tablist" aria-label="State Space Explorer sections">
         {TABS.map((tab) => (
           <button
@@ -99,6 +110,21 @@ export function StateSpaceExplorerPage() {
             type="button"
             role="tab"
             aria-selected={activeTab === tab.id}
+            tabIndex={activeTab === tab.id ? 0 : -1}
+            onKeyDown={(event) => {
+              const index = TABS.findIndex((item) => item.id === tab.id)
+              const next = event.key === 'ArrowRight' ? (index + 1) % TABS.length
+                : event.key === 'ArrowLeft' ? (index + TABS.length - 1) % TABS.length
+                  : event.key === 'Home' ? 0 : event.key === 'End' ? TABS.length - 1 : null
+              if (next !== null) {
+                event.preventDefault()
+                const nextTab = TABS[next]
+                if (!nextTab) return
+                setActiveTab(nextTab.id)
+                const buttons = event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[role="tab"]')
+                buttons?.[next]?.focus()
+              }
+            }}
             className={`${styles.tab} ${activeTab === tab.id ? styles.tabActive : ''}`}
             onClick={() => setActiveTab(tab.id)}
           >
@@ -113,25 +139,29 @@ export function StateSpaceExplorerPage() {
         <p>Select at least one flag in the Feature Selection tab first.</p>
       )}
 
-      {/* The live graph tab doesn't depend on the preview engine's `derived`
-          computation at all, so a preview-side error is irrelevant there. */}
-      {activeTab !== 'select' && !isLiveGraph && flags.length > 0 && derived && !derived.ok && (
+      {activeTab !== 'select' && flags.length > 0 && (
+        <DataSourceToggle value={dataSource} onChange={setDataSource} />
+      )}
+
+      {/* Live tabs don't depend on the preview engine's `derived` computation
+          at all, so a preview-side error is irrelevant while live is active. */}
+      {activeTab !== 'select' && !isLive && flags.length > 0 && derived && !derived.ok && (
         <ErrorState message={derived.message} />
       )}
 
-      {activeTab === 'graph' && flags.length > 0 && (
-        <DataSourceToggle value={graphDataSource} onChange={setGraphDataSource} />
-      )}
-
-      {activeTab === 'graph' && flags.length > 0 && graphDataSource === 'live' && (
+      {activeTab === 'graph' && flags.length > 0 && isLive && (
         <LiveStateGraphSection
           flagIds={flagIds}
           flags={flags}
-          constraintsIgnored={constraints.rules.length > 0}
+          constraints={constraints}
+          initialStateId={initialStateId}
+          targetStateId={targetStateId}
+          onSetInitial={setInitialStateId}
+          onSetTarget={setTargetStateId}
         />
       )}
 
-      {activeTab === 'graph' && graphDataSource === 'preview' && derived?.ok && (
+      {activeTab === 'graph' && !isLive && derived?.ok && (
         <>
           <div className={styles.layout}>
             <ConfigurationGraph
@@ -157,18 +187,35 @@ export function StateSpaceExplorerPage() {
         </>
       )}
 
-      {activeTab === 'pairwise' && derived?.ok && (
+      {activeTab === 'pairwise' && flags.length > 0 && isLive && (
+        <LivePairwiseSection flagIds={flagIds} flags={flags} constraints={constraints} />
+      )}
+
+      {activeTab === 'pairwise' && !isLive && derived?.ok && (
         <PairwiseCoveragePanel result={derived.pairwiseResult} flags={flags} />
       )}
 
       {activeTab === 'constraints' && (
         <div className={styles.stack}>
           <ConstraintBuilder flags={flags} constraints={constraints} onChange={setConstraints} />
-          {derived?.ok && <ConstraintResultSummary result={derived.constraintResult} />}
+          {flags.length > 0 && isLive && (
+            <LiveConstraintSection flagIds={flagIds} constraints={constraints} />
+          )}
+          {!isLive && derived?.ok && <ConstraintResultSummary result={derived.constraintResult} />}
         </div>
       )}
 
-      {activeTab === 'sequences' && derived?.ok && (
+      {activeTab === 'sequences' && flags.length > 0 && isLive && (
+        <LiveSequenceSection
+          flagIds={flagIds}
+          flags={flags}
+          constraints={constraints}
+          initialStateId={initialStateId}
+          targetStateId={targetStateId}
+        />
+      )}
+
+      {activeTab === 'sequences' && !isLive && derived?.ok && (
         <TransitionSequencePanel
           graph={derived.graph}
           flags={flags}

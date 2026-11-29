@@ -2,9 +2,12 @@ import { renderHook, waitFor } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { ApiError, NetworkError } from '../../../api/client'
 import * as planningApi from '../../../api/planning'
+import type { ConstraintSet } from '../../../types/stateSpace'
 import { usePlanningData } from './usePlanningData'
 
 vi.mock('../../../api/planning')
+
+const NO_CONSTRAINTS: ConstraintSet = { rules: [] }
 
 const SAMPLE_STATES_RESPONSE = {
   flag_ids: [1, 2, 3],
@@ -25,7 +28,7 @@ describe('usePlanningData', () => {
     vi.mocked(planningApi.getPlanningStates).mockResolvedValue(SAMPLE_STATES_RESPONSE)
     vi.mocked(planningApi.getPlanningGraph).mockResolvedValue(SAMPLE_GRAPH_RESPONSE)
 
-    const { result } = renderHook(() => usePlanningData([1, 2, 3]))
+    const { result } = renderHook(() => usePlanningData([1, 2, 3], NO_CONSTRAINTS))
 
     expect(result.current.status).toBe('loading')
     await waitFor(() => expect(result.current.status).toBe('success'))
@@ -35,11 +38,35 @@ describe('usePlanningData', () => {
     })
   })
 
+  it('forwards the declared constraints to the graph request only (not /states)', async () => {
+    vi.mocked(planningApi.getPlanningStates).mockResolvedValue(SAMPLE_STATES_RESPONSE)
+    vi.mocked(planningApi.getPlanningGraph).mockResolvedValue(SAMPLE_GRAPH_RESPONSE)
+
+    const constraints: ConstraintSet = {
+      rules: [{ ruleId: 'r1', kind: 'forbid', conditions: [{ flagId: 1, value: true }] }],
+    }
+    renderHook(() => usePlanningData([1, 2, 3], constraints))
+
+    await waitFor(() =>
+      expect(planningApi.getPlanningGraph).toHaveBeenCalledWith(
+        expect.objectContaining({
+          constraints: { rules: [{ rule_id: 'r1', kind: 'forbid', conditions: [{ flag_id: 1, value: true }] }] },
+        }),
+        expect.anything(),
+      ),
+    )
+    // F05 state generation has no notion of constraints.
+    expect(planningApi.getPlanningStates).toHaveBeenCalledWith(
+      expect.not.objectContaining({ constraints: expect.anything() }),
+      expect.anything(),
+    )
+  })
+
   it('reports a readable error when the backend is unreachable', async () => {
     vi.mocked(planningApi.getPlanningStates).mockRejectedValue(new NetworkError(new Error('offline')))
     vi.mocked(planningApi.getPlanningGraph).mockResolvedValue(SAMPLE_GRAPH_RESPONSE)
 
-    const { result } = renderHook(() => usePlanningData([1]))
+    const { result } = renderHook(() => usePlanningData([1], NO_CONSTRAINTS))
 
     await waitFor(() => expect(result.current.status).toBe('error'))
     expect(result.current).toMatchObject({
@@ -52,7 +79,9 @@ describe('usePlanningData', () => {
     vi.mocked(planningApi.getPlanningStates).mockRejectedValue(new ApiError(422, 'invalid_planning_request'))
     vi.mocked(planningApi.getPlanningGraph).mockResolvedValue(SAMPLE_GRAPH_RESPONSE)
 
-    const { result } = renderHook(() => usePlanningData(Array.from({ length: 10 }, (_, i) => i + 1)))
+    const { result } = renderHook(() =>
+      usePlanningData(Array.from({ length: 10 }, (_, i) => i + 1), NO_CONSTRAINTS),
+    )
 
     await waitFor(() => expect(result.current.status).toBe('error'))
     expect(result.current).toMatchObject({
@@ -65,7 +94,7 @@ describe('usePlanningData', () => {
     vi.mocked(planningApi.getPlanningStates).mockRejectedValue(new NetworkError(new Error('offline')))
     vi.mocked(planningApi.getPlanningGraph).mockResolvedValue(SAMPLE_GRAPH_RESPONSE)
 
-    const { result } = renderHook(() => usePlanningData([1]))
+    const { result } = renderHook(() => usePlanningData([1], NO_CONSTRAINTS))
     await waitFor(() => expect(result.current.status).toBe('error'))
 
     expect(result.current).not.toHaveProperty('data')
@@ -86,9 +115,10 @@ describe('usePlanningData', () => {
     )
     vi.mocked(planningApi.getPlanningGraph).mockResolvedValue(SAMPLE_GRAPH_RESPONSE)
 
-    const { result, rerender } = renderHook(({ flagIds }) => usePlanningData(flagIds), {
-      initialProps: { flagIds: [1] },
-    })
+    const { result, rerender } = renderHook(
+      ({ flagIds }: { flagIds: number[] }) => usePlanningData(flagIds, NO_CONSTRAINTS),
+      { initialProps: { flagIds: [1] } },
+    )
 
     rerender({ flagIds: [1, 2] })
 
@@ -102,5 +132,25 @@ describe('usePlanningData', () => {
     await new Promise((resolve) => setTimeout(resolve, 10))
 
     expect(result.current).toMatchObject({ status: 'success', data: { stateCount: 4 } })
+  })
+
+  it('invalidates the previous result when only the constraint declaration changes (same flags)', async () => {
+    vi.mocked(planningApi.getPlanningStates).mockResolvedValue(SAMPLE_STATES_RESPONSE)
+    vi.mocked(planningApi.getPlanningGraph).mockResolvedValue(SAMPLE_GRAPH_RESPONSE)
+
+    const { result, rerender } = renderHook(
+      ({ constraints }: { constraints: ConstraintSet }) => usePlanningData([1, 2], constraints),
+      { initialProps: { constraints: NO_CONSTRAINTS } },
+    )
+    await waitFor(() => expect(result.current.status).toBe('success'))
+    expect(planningApi.getPlanningGraph).toHaveBeenCalledTimes(1)
+
+    const newConstraints: ConstraintSet = {
+      rules: [{ ruleId: 'r1', kind: 'forbid', conditions: [{ flagId: 1, value: true }] }],
+    }
+    rerender({ constraints: newConstraints })
+
+    expect(result.current.status).toBe('loading')
+    await waitFor(() => expect(planningApi.getPlanningGraph).toHaveBeenCalledTimes(2))
   })
 })

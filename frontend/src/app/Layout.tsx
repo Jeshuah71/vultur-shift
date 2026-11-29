@@ -12,10 +12,11 @@ import styles from './Layout.module.css'
 export function Layout() {
   return (
     <div className={styles.shell}>
+      <a className={styles.skip} href="#main-content">Skip to content</a>
       <Sidebar />
       <div className={styles.main}>
         <Topbar />
-        <main className={styles.content}>
+        <main id="main-content" tabIndex={-1} className={styles.content}>
           <Outlet />
         </main>
       </div>

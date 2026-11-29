@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { NetworkError } from '../../../api/client'
 import * as planningApi from '../../../api/planning'
+import type { ConstraintSet } from '../../../types/stateSpace'
 import type { FlagRef } from '../flagRef'
 import { LiveStateGraphSection } from './LiveStateGraphSection'
 
@@ -12,6 +13,8 @@ const flags: FlagRef[] = [
   { id: 2, name: 'ledger_schema_v2', source: 'manual' },
   { id: 3, name: 'fraud_detection', source: 'manual' },
 ]
+
+const NO_CONSTRAINTS: ConstraintSet = { rules: [] }
 
 const REAL_GRAPH_RESPONSE = {
   flag_ids: [1, 2, 3],
@@ -38,6 +41,21 @@ const REAL_GRAPH_RESPONSE = {
   ],
 }
 
+function renderSection(overrides: Partial<Parameters<typeof LiveStateGraphSection>[0]> = {}) {
+  return render(
+    <LiveStateGraphSection
+      flagIds={[1, 2, 3]}
+      flags={flags}
+      constraints={NO_CONSTRAINTS}
+      initialStateId={null}
+      targetStateId={null}
+      onSetInitial={vi.fn()}
+      onSetTarget={vi.fn()}
+      {...overrides}
+    />,
+  )
+}
+
 describe('LiveStateGraphSection', () => {
   it('shows a loading state, then the backend-generated result with real counts', async () => {
     vi.mocked(planningApi.getPlanningStates).mockResolvedValue({
@@ -47,7 +65,7 @@ describe('LiveStateGraphSection', () => {
     })
     vi.mocked(planningApi.getPlanningGraph).mockResolvedValue(REAL_GRAPH_RESPONSE)
 
-    render(<LiveStateGraphSection flagIds={[1, 2, 3]} flags={flags} constraintsIgnored={false} />)
+    renderSection()
 
     expect(screen.getByText(/Requesting POST/)).toBeInTheDocument()
 
@@ -57,11 +75,52 @@ describe('LiveStateGraphSection', () => {
     expect(screen.getByText('24')).toBeInTheDocument()
   })
 
+  it('forwards the declared constraints in the graph request body', async () => {
+    vi.mocked(planningApi.getPlanningStates).mockResolvedValue({
+      flag_ids: [1, 2],
+      state_count: 4,
+      states: [],
+    })
+    vi.mocked(planningApi.getPlanningGraph).mockResolvedValue({
+      flag_ids: [1, 2],
+      node_count: 3,
+      edge_count: 4,
+      nodes: [],
+      edges: [],
+    })
+
+    const constraints: ConstraintSet = {
+      rules: [{ ruleId: 'impl1', kind: 'forbid', conditions: [{ flagId: 1, value: true }, { flagId: 2, value: false }] }],
+    }
+    renderSection({ flagIds: [1, 2], constraints })
+
+    await waitFor(() =>
+      expect(planningApi.getPlanningGraph).toHaveBeenCalledWith(
+        expect.objectContaining({
+          flag_ids: [1, 2],
+          constraints: {
+            rules: [
+              {
+                rule_id: 'impl1',
+                kind: 'forbid',
+                conditions: [
+                  { flag_id: 1, value: true },
+                  { flag_id: 2, value: false },
+                ],
+              },
+            ],
+          },
+        }),
+        expect.anything(),
+      ),
+    )
+  })
+
   it('shows an error with retry on backend unavailability, and retry re-issues the request', async () => {
     vi.mocked(planningApi.getPlanningStates).mockRejectedValue(new NetworkError(new Error('offline')))
     vi.mocked(planningApi.getPlanningGraph).mockRejectedValue(new NetworkError(new Error('offline')))
 
-    render(<LiveStateGraphSection flagIds={[1]} flags={flags} constraintsIgnored={false} />)
+    renderSection({ flagIds: [1] })
 
     await waitFor(() => expect(screen.getByRole('alert')).toBeInTheDocument())
     expect(screen.getByRole('alert')).toHaveTextContent('Could not reach the backend')
@@ -94,7 +153,7 @@ describe('LiveStateGraphSection', () => {
     })
     vi.mocked(planningApi.getPlanningGraph).mockResolvedValue(REAL_GRAPH_RESPONSE)
 
-    render(<LiveStateGraphSection flagIds={[1, 2, 3]} flags={flags} constraintsIgnored={false} />)
+    renderSection()
 
     await waitFor(() => expect(document.querySelectorAll('.react-flow__node')).toHaveLength(8))
     expect(screen.getByText('Select a node in the graph or table to see its configuration and transitions.')).toBeInTheDocument()
@@ -105,7 +164,7 @@ describe('LiveStateGraphSection', () => {
     expect(await screen.findByText('Configuration')).toBeInTheDocument()
   })
 
-  it('discloses that declared constraints are not applied to the live graph', async () => {
+  it('shows "Set initial"/"Set target" actions using the real canonical state id — F09 now has a live endpoint', async () => {
     vi.mocked(planningApi.getPlanningStates).mockResolvedValue({
       flag_ids: [1, 2, 3],
       state_count: 8,
@@ -113,28 +172,14 @@ describe('LiveStateGraphSection', () => {
     })
     vi.mocked(planningApi.getPlanningGraph).mockResolvedValue(REAL_GRAPH_RESPONSE)
 
-    const { rerender } = render(
-      <LiveStateGraphSection flagIds={[1, 2, 3]} flags={flags} constraintsIgnored={false} />,
-    )
-    await waitFor(() => expect(document.querySelectorAll('.react-flow__node')).toHaveLength(8))
-    expect(screen.queryByText(/not applied here/)).not.toBeInTheDocument()
-
-    rerender(<LiveStateGraphSection flagIds={[1, 2, 3]} flags={flags} constraintsIgnored={true} />)
-    expect(screen.getByText(/not applied here/)).toBeInTheDocument()
-  })
-
-  it('never shows a "Set initial"/"Set target" action — F09 sequences remain preview-only', async () => {
-    vi.mocked(planningApi.getPlanningStates).mockResolvedValue({
-      flag_ids: [1, 2, 3],
-      state_count: 8,
-      states: REAL_GRAPH_RESPONSE.nodes,
-    })
-    vi.mocked(planningApi.getPlanningGraph).mockResolvedValue(REAL_GRAPH_RESPONSE)
-
-    render(<LiveStateGraphSection flagIds={[1, 2, 3]} flags={flags} constraintsIgnored={false} />)
+    const onSetInitial = vi.fn()
+    renderSection({ onSetInitial })
 
     await waitFor(() => expect(document.querySelectorAll('.react-flow__node')).toHaveLength(8))
-    expect(screen.queryByRole('button', { name: 'Set initial' })).not.toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Set target' })).not.toBeInTheDocument()
+    const setInitialButtons = screen.getAllByRole('button', { name: 'Set initial' })
+    expect(setInitialButtons.length).toBeGreaterThan(0)
+
+    fireEvent.click(setInitialButtons[0]!)
+    expect(onSetInitial).toHaveBeenCalledWith('state-v1-node0')
   })
 })

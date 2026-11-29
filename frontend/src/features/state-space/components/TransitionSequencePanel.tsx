@@ -1,10 +1,10 @@
 import { useMemo } from 'react'
-import { Badge, ErrorState } from '../../../components/ui'
+import { ErrorState } from '../../../components/ui'
 import type { StateGraph } from '../../../types/stateSpace'
-import { flagLabel, type FlagRef } from '../flagRef'
+import type { FlagRef } from '../flagRef'
 import { generatePreviewSequences } from '../preview/sequences'
 import { StateSpaceValidationError } from '../preview/stateGeneration'
-import styles from './TransitionSequencePanel.module.css'
+import { SequenceResultView } from './SequenceResultView'
 
 interface TransitionSequencePanelProps {
   graph: StateGraph
@@ -14,11 +14,12 @@ interface TransitionSequencePanelProps {
 }
 
 /**
- * Mirrors F09 (backend/app/sequence_generator.py): every order of the flags
- * that differ between the chosen initial and target state, each one a
- * "candidate" — generated, never executed. Order sensitivity (F11) is a
- * separate, unimplemented feature: this view only enumerates candidates, it
- * does not claim any order was run or behaves differently at runtime.
+ * Local-preview counterpart to live/LiveSequenceSection.tsx. Mirrors F09
+ * (backend/app/sequence_generator.py): every order of the flags that differ
+ * between the chosen initial and target state, each one a "candidate" —
+ * generated, never executed. Order sensitivity (F11) is a separate,
+ * unimplemented feature: this view only enumerates candidates, it does not
+ * claim any order was run or behaves differently at runtime.
  */
 export function TransitionSequencePanel({
   graph,
@@ -50,32 +51,5 @@ export function TransitionSequencePanel({
   if (!result) return null
   if (!result.ok) return <ErrorState message={result.message} />
 
-  const { value } = result
-
-  return (
-    <div>
-      <p>
-        {/* "generated" means a candidate permutation existed, never that
-            anything executed — always "neutral", never "passed". */}
-        Status: <Badge tone="neutral">{value.status}</Badge> ·{' '}
-        {value.candidateOrderCount} candidate order(s), {value.blockedOrderCount} blocked,{' '}
-        {value.sequences.length} reached the target.
-      </p>
-
-      {value.sequences.map((sequence) => (
-        <div key={sequence.sequenceId} className={styles.sequence}>
-          <Badge tone="untested">{sequence.status}</Badge>
-          <div className={styles.steps}>
-            <code>{sequence.initialStateId.replace('preview-state-', '')}</code>
-            {sequence.transitions.map((transition) => (
-              <span key={transition.targetId + transition.flagId}>
-                <span className={styles.arrow}>→</span>{' '}
-                {flagLabel(flags, transition.flagId)}={transition.newValue ? 'on' : 'off'}
-              </span>
-            ))}
-          </div>
-        </div>
-      ))}
-    </div>
-  )
+  return <SequenceResultView result={result.value} flags={flags} />
 }

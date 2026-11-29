@@ -39,9 +39,9 @@ const STATUS_COLOR: Record<TransitionStatus, string> = {
 const STATUS_LABEL: Record<TransitionStatus, string> = {
   possible: 'Possible (generated, not executed)',
   untested: 'Untested (reachable, no run recorded)',
-  passing: 'Observed passing (future F10/F11 data)',
-  failing: 'Observed failing (future F10/F11 data)',
-  unknown: 'Unknown outcome (future F10/F11 data)',
+  passing: 'Observed passing checkpoint',
+  failing: 'Observed failing checkpoint',
+  unknown: 'Unknown business outcome',
 }
 
 /**
@@ -140,6 +140,7 @@ export function ConfigurationGraph({
           nodesDraggable={false}
           nodesConnectable={false}
           fitView
+          onlyRenderVisibleElements
           proOptions={{ hideAttribution: true }}
         >
           <Background />

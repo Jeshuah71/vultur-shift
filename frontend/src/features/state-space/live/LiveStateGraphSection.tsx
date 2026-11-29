@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { ErrorState, Spinner } from '../../../components/ui'
+import type { ConstraintSet } from '../../../types/stateSpace'
 import { ConfigurationGraph } from '../components/ConfigurationGraph'
 import { ConfigurationStateTable } from '../components/ConfigurationStateTable'
 import { LiveResultBanner } from '../components/LiveResultBanner'
@@ -11,37 +12,46 @@ import { usePlanningData } from './usePlanningData'
 interface LiveStateGraphSectionProps {
   flagIds: readonly number[]
   flags: readonly FlagRef[]
-  /**
-   * True when the Constraints tab has at least one rule declared. The real
-   * POST /api/planning/graph request never includes a constraints field —
-   * F08 has no backend route yet — so the live graph is always the full
-   * unconstrained space, unlike the preview graph (which the Constraints
-   * tab does filter). Surfacing this explicitly avoids the reasonable
-   * assumption that switching to "Live backend" keeps applying rules
-   * configured elsewhere on the page.
-   */
-  constraintsIgnored: boolean
+  constraints: ConstraintSet
+  initialStateId: string | null
+  targetStateId: string | null
+  onSetInitial: (stateId: string) => void
+  onSetTarget: (stateId: string) => void
 }
 
 /**
  * Backend-connected counterpart to the local preview graph: calls the real
  * POST /api/planning/states and POST /api/planning/graph endpoints
  * (backend/app/planning_router.py) for the current flag selection and
- * renders their result through the same ConfigurationGraph/
- * NodeDetailsPanel/ConfigurationStateTable components the preview engine
- * uses — only the data source differs.
+ * constraint declaration, and renders their result through the same
+ * ConfigurationGraph/NodeDetailsPanel/ConfigurationStateTable components the
+ * preview engine uses — only the data source differs.
  *
- * No "Set initial/target" actions here: F09 Transition Sequences has no
- * backend endpoint yet and always plans over the local preview graph (see
- * StateSpaceExplorerPage.tsx), so this table omits those props entirely
- * rather than wiring a real backend state id into preview-only logic.
+ * `constraints` is forwarded to the graph request — F08 now has a real
+ * backend route, so the live graph is correctly filtered the same way the
+ * Constraints tab's preview graph already was (superseding milestone 2.1's
+ * "constraints aren't applied to the live graph" limitation notice, which
+ * no longer applies).
+ *
+ * Set initial/target now sets a REAL canonical backend state id, usable
+ * directly by live/LiveSequenceSection.tsx's POST /api/planning/sequences
+ * call — F09 also has a real endpoint now, so there is no longer a need to
+ * keep these ids preview-only.
  *
  * On error, this renders ErrorState with Retry — it never falls back to the
  * preview engine automatically. Switching data sources is only ever a
  * deliberate action via DataSourceToggle, one level up.
  */
-export function LiveStateGraphSection({ flagIds, flags, constraintsIgnored }: LiveStateGraphSectionProps) {
-  const planning = usePlanningData(flagIds)
+export function LiveStateGraphSection({
+  flagIds,
+  flags,
+  constraints,
+  initialStateId,
+  targetStateId,
+  onSetInitial,
+  onSetTarget,
+}: LiveStateGraphSectionProps) {
+  const planning = usePlanningData(flagIds, constraints)
   const [selectedStateId, setSelectedStateId] = useState<string | null>(null)
 
   if (planning.status === 'loading') {
@@ -54,35 +64,40 @@ export function LiveStateGraphSection({ flagIds, flags, constraintsIgnored }: Li
   const { data } = planning
   const effectiveSelected =
     selectedStateId && data.graph.nodes.has(selectedStateId) ? selectedStateId : null
+  const effectiveInitial = initialStateId && data.graph.nodes.has(initialStateId) ? initialStateId : null
+  const effectiveTarget = targetStateId && data.graph.nodes.has(targetStateId) ? targetStateId : null
 
   return (
     <div>
-      <LiveResultBanner />
+      <LiveResultBanner>
+        Backend-generated — real F05/F06 output from <code>POST /api/planning/graph</code>. Transitions
+        shown are possible one-flag changes, not executed, tested or proven safe.
+      </LiveResultBanner>
       <p className={styles.summary}>
         <strong>{data.stateCount}</strong> configurations confirmed by <code>POST /api/planning/states</code>{' '}
         · <strong>{data.nodeCount}</strong> nodes / <strong>{data.edgeCount}</strong> directed edges from{' '}
         <code>POST /api/planning/graph</code>.
       </p>
 
-      {constraintsIgnored && (
-        <p className={styles.constraintsNote} role="note">
-          Rules declared in the Constraints tab are not applied here — F08 has no backend
-          endpoint yet, so this graph is always the full unconstrained space.
-        </p>
-      )}
-
       <div className={styles.layout}>
         <ConfigurationGraph
           graph={data.graph}
           selectedStateId={effectiveSelected}
-          initialStateId={null}
-          targetStateId={null}
+          initialStateId={effectiveInitial}
+          targetStateId={effectiveTarget}
           onSelectNode={setSelectedStateId}
         />
         <NodeDetailsPanel graph={data.graph} flags={flags} selectedStateId={effectiveSelected} />
       </div>
 
-      <ConfigurationStateTable states={[...data.graph.nodes.values()]} flags={flags} />
+      <ConfigurationStateTable
+        states={[...data.graph.nodes.values()]}
+        flags={flags}
+        initialStateId={effectiveInitial}
+        targetStateId={effectiveTarget}
+        onSetInitial={onSetInitial}
+        onSetTarget={onSetTarget}
+      />
     </div>
   )
 }

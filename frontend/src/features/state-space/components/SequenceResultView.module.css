@@ -17,3 +17,7 @@
 .arrow {
   color: var(--color-text-muted);
 }
+
+.showMore {
+  margin-top: var(--space-3);
+}
